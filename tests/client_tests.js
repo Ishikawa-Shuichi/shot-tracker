@@ -606,6 +606,40 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.ok(h.calls.some((x) => x.action === 'getMyStats' && x.body.targetUserId === X), 'ホストが相手の成績を取りに行っていない');
   });
 
+  // ---- 運営が表示名を固定している人(だいちゃん): ヘッダー・設定・記録に付く名前が、LINEの表示名ではなく固定名になる ----
+  await test('名前の固定: initが固定名を返す人は、ヘッダー・設定の名前欄・端末の控えが固定名になり、記録にもその名前が付く。固定が無い人は変わらない', async () => {
+    const c = await boot({ patchInit: (d) => { d.displayNameOverride = 'だいちゃん'; return d; } });
+    assert.strictEqual(c.el('who').textContent, 'だいちゃん さん');
+    assert.strictEqual(c.el('displayNameInput').value, 'だいちゃん');
+    assert.strictEqual(c.ctx.state.user.displayName, 'だいちゃん');
+    assert.strictEqual(c.store.get('displayNameOverride_' + ME), 'だいちゃん');
+    c.handlers.recordShot = (b) => ({ id: b.clientId, myStats: stats(YM, { s1: [7, 15], s2: [6, 10] }), history: JSON.parse(JSON.stringify(HIST)), streak: 2 });
+    c.run("openRecord(state.spots[0], {attempts:5, makes:3})");
+    c.el('recDate').value = '2026-09-25';
+    c.fire('recSave');
+    await flush(150);
+    assert.strictEqual(c.calls.find((x) => x.action === 'recordShot').body.displayName, 'だいちゃん');
+    const plain = await boot();
+    assert.strictEqual(plain.el('who').textContent, '自分 さん', '固定のない人の名前が変わった: ' + plain.el('who').textContent);
+    assert.strictEqual(plain.store.get('displayNameOverride_' + ME), undefined, '固定のない人に名前の控えが作られた');
+  });
+
+  await test('名前の固定: 設定で別の名前を入れて保存しても、サーバーが決めた名前(固定名)が画面に出る。固定のない人は入れた名前になる', async () => {
+    const c = await boot({ patchInit: (d) => { d.displayNameOverride = 'だいちゃん'; return d; } });
+    c.handlers.renameUser = () => ({ updated: 0, displayName: 'だいちゃん' });
+    c.el('displayNameInput').value = 'ほかの名前';
+    await c.fire('saveNameBtn');
+    await flush(80);
+    assert.strictEqual(c.el('who').textContent, 'だいちゃん さん');
+    assert.strictEqual(c.el('displayNameInput').value, 'だいちゃん');
+    const p = await boot();
+    p.handlers.renameUser = (b) => ({ updated: 3, displayName: b.displayName });
+    p.el('displayNameInput').value = '新しい名前';
+    await p.fire('saveNameBtn');
+    await flush(80);
+    assert.strictEqual(p.el('who').textContent, '新しい名前 さん');
+  });
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();

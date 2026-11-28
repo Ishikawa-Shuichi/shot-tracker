@@ -385,6 +385,84 @@ test('代理記録だけできる人: 選手として一覧・本数ランキン
   assert.ok(ctx.broadcastTargets_({ [A]: 'A', [E]: '瑛祐' }, null).indexOf(E) !== -1, '通知が届かなくなっている');
 });
 
+// ---- 選手でもあるホスト(だいちゃん): ホスト権限はそのまま、選手として一覧・ランキングに出る。表示名は「だいちゃん」に固定 ----
+test('だいちゃん: ホスト権限は残り(全員の閲覧・利用状況)、閲覧専用ホストではなくなる。他の選手には権限が無い', () => {
+  const { ctx } = setup();
+  const D = ctx.PLAYER_HOST_USER_IDS[0];
+  assert.ok(D, '選手ホストの登録が空');
+  assert.strictEqual(ctx.isHost_(D), true);
+  assert.strictEqual(ctx.isViewerHost_(D), false, '閲覧専用ホスト扱い(選手として消える)のまま');
+  assert.strictEqual(ctx.actionInit_({ userId: D }).isHost, true);
+  assert.ok(ctx.actionGetMyStats_({ userId: D, targetUserId: B, ym: '2026-09' }).total, '他人のスタッツが見られない');
+  assert.ok(Array.isArray(ctx.actionGetHistory_({ userId: D, targetUserId: B, limit: 5 }).items));
+  assert.ok(Array.isArray(ctx.actionGetUsage_({ userId: D }).weeks), '利用状況が見られない(従来どおり見られるべき)');
+  assert.strictEqual(ctx.isHost_(A), false);
+});
+
+test('だいちゃん: 記録が無くてもライセンス一覧に「だいちゃん」として載り、他の選手の画面にも出る。他の人の並びは変わらない', () => {
+  const { ctx } = setup();
+  const D = ctx.PLAYER_HOST_USER_IDS[0];
+  const forA = ctx.actionGetAllLicenses_({ userId: A }).licenses;
+  const d = forA.find((m) => m.userId === D);
+  assert.ok(d, '他の選手の一覧に出ていない');
+  assert.strictEqual(d.name, 'だいちゃん');
+  assert.strictEqual(d.totalAttempts, 0);
+  assert.ok(forA.some((m) => m.userId === A) && forA.some((m) => m.userId === B), '他の人が消えた');
+  const forD = ctx.actionGetAllLicenses_({ userId: D }).licenses;
+  assert.strictEqual(forD.find((m) => m.userId === D).name, 'だいちゃん', '本人の画面で「自分」になっている');
+  assert.strictEqual(forD.filter((m) => m.userId === D).length, 1, '重複して出ている');
+});
+
+test('だいちゃん: 記録するとランキング・週次・フェスの貢献に入り、LINEの表示名が違っていても「だいちゃん」で出る', () => {
+  const { ctx, shots } = setup();
+  const D = ctx.PLAYER_HOST_USER_IDS[0];
+  const range = ctx.festDateRange_();
+  shots.appendRow(['d1', '2026-09-06T10:00:00.000Z', '2026-09', '2026-09-06', D, '早川大志', 's-lc', 6, 10, '']); // 古い表示名のまま保存された記録
+  shots.appendRow(['d2', range.monday + 'T02:00:00.000Z', range.monday.slice(0, 7), range.monday, D, '早川大志', 's-top', 7, 10, '']);
+  ctx.invalidateShotsCache_();
+  const s = ctx.getShots_();
+  assert.ok(s.filter((x) => x.userId === D).every((x) => x.displayName === 'だいちゃん'), '保存済みの古い表示名がそのまま出ている');
+  assert.ok(ctx.uniqueMembers_(s).some((m) => m.userId === D && m.name === 'だいちゃん'));
+  const rankA = ctx.actionGetTeamStats_({ userId: A, ym: '2026-09' }).countRanking;
+  assert.ok(rankA.some((r) => r.name === 'だいちゃん' && r.attempts === 10), '本数ランキング(選手の画面)に出ていない');
+  assert.ok(ctx.actionGetTeamStats_({ userId: HOST, ym: '2026-09' }).countRanking.some((r) => r.userId === D && r.name === 'だいちゃん'), '本数ランキング(ホストの画面)に出ていない');
+  assert.ok(ctx.computeMonthlyRanking_(s, '2026-09').ranked.some((r) => r.userId === D && r.name === 'だいちゃん'), '月間ランキングに出ていない');
+  assert.ok(ctx.festTotals_(s).byUser[D] >= 7, 'フェスの貢献に入っていない');
+});
+
+test('だいちゃん: 記録を保存しても名前は「だいちゃん」で保存される。設定で名前を変えても戻る。KnownUsersの古い名前も置き換わる', () => {
+  const { ctx, env } = setup();
+  const D = ctx.PLAYER_HOST_USER_IDS[0];
+  ctx.actionRecordShot_({ actingUserId: D, userId: D, displayName: '早川大志', spotId: 's-lc', makes: 3, attempts: 5, date: '2026-09-08', clientId: 'c-d1', viewYm: '2026-09' });
+  const saved = env.sheets.Shots._data.find((r) => r[0] === 'c-d1');
+  assert.strictEqual(saved[5], 'だいちゃん', 'シートに保存された名前: ' + saved[5]);
+  const res = ctx.actionRenameUser_({ userId: D, displayName: 'ほかの名前' });
+  assert.strictEqual(res.displayName, 'だいちゃん');
+  assert.strictEqual(env.sheets.Shots._data.find((r) => r[0] === 'c-d1')[5], 'だいちゃん');
+  ctx.getSheet_('KnownUsers').appendRow([D, '早川大志', '2026-08-01T00:00:00Z']);
+  assert.strictEqual(ctx.getKnownUsers_().find((m) => m.userId === D).name, 'だいちゃん');
+});
+
+test('名前の固定: initが本人にだけ名前を返す。他の人の名前は一切変わらず、userIdが「constructor」のような値でも壊れない', () => {
+  const { ctx } = setup();
+  const D = ctx.PLAYER_HOST_USER_IDS[0];
+  assert.strictEqual(ctx.actionInit_({ userId: D }).displayNameOverride, 'だいちゃん');
+  assert.strictEqual(ctx.actionInit_({ userId: A }).displayNameOverride, '');
+  assert.strictEqual(ctx.displayNameFor_(A, 'Aさん'), 'Aさん');
+  assert.strictEqual(ctx.displayNameFor_('constructor', 'x'), 'x');
+  assert.strictEqual(ctx.displayNameFor_('__proto__', 'x'), 'x');
+  const res = ctx.actionRenameUser_({ userId: A, displayName: '新しいA' });
+  assert.strictEqual(res.displayName, '新しいA');
+});
+
+test('だいちゃん: 一覧・ランキングには出るが、LINEの一斉配信の宛先には入らない(従来どおり。届けたければBROADCAST_EXCLUDED_USER_IDSから外す)', () => {
+  const { ctx } = setup();
+  const D = ctx.PLAYER_HOST_USER_IDS[0];
+  const t = ctx.broadcastTargets_({ [A]: 'A', [B]: 'B', [D]: 'だいちゃん' }, null);
+  assert.ok(t.indexOf(D) === -1, '通知が届く設定になっている');
+  assert.ok(t.indexOf(A) !== -1 && t.indexOf(B) !== -1);
+});
+
 // ---- 退会する人(HIDDEN_USERS)を、指定日から一覧・ランキング・合計・通知から外す(記録データは残す) ----
 test('退会日まで: 非表示の指定日の前日は、一覧・集計・通知のすべてに普通に出る(11月いっぱいは残す)', () => {
   const { ctx, shots } = setupAt('2026-11-30T21:45:00+09:00');

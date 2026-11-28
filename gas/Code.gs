@@ -13,19 +13,34 @@ var API_TOKEN = '';
 
 // 本番に「どの版が貼られているか」を確認するための印。貼り付けのたびに日付を更新する。
 // init の返り値(codeVersion)と、ブラウザで /exec を開いたとき(doGet)の version に出る。
-var CODE_VERSION = '2026-10-20d';
+var CODE_VERSION = '2026-11-29a';
 
 // ホストのLINEユーザーID。この人だけ全員のランキング閲覧・代理記録・個人スポットの閲覧ができる。
 var HOST_USER_ID = 'Ub47dc7fc4f136b8bd1551dbb2df86d68';
 
 // 閲覧専用ホスト: 権限は柊一と同じ(全員のスタッツ閲覧・代理記録など)だが、選手として記録はしないため、
-// ライセンス一覧・ランキング・連続記録・通知の対象には一切含めない。
-var VIEWER_HOST_USER_IDS = [
-  'U6649616e07ce4ed757c851dab596e6b8'  // だいちゃん(代表・早川大史)
-];
+// ライセンス一覧・ランキング・連続記録・通知の対象には一切含めない。現在は該当者なし(だいちゃんは2026-11-29に選手ホストへ移した)。
+var VIEWER_HOST_USER_IDS = [];
 function isViewerHost_(userId) { return VIEWER_HOST_USER_IDS.indexOf(String(userId)) !== -1; }
 
-function isHost_(userId) { return userId === HOST_USER_ID || isViewerHost_(userId); }
+// 選手でもあるホスト: 権限は運営(柊一)と同じ(全員のスタッツ閲覧・代理記録・修正・スポット変更・利用状況など)で、
+// 選手としてライセンス一覧・ランキング・フェスにも普通に出る(柊一と同じ扱い)。LINEの一斉配信だけは下のBROADCAST_EXCLUDED_USER_IDSで別に外している。
+var PLAYER_HOST_USER_IDS = [
+  'U6649616e07ce4ed757c851dab596e6b8'  // だいちゃん(代表)
+];
+function isPlayerHost_(userId) { return PLAYER_HOST_USER_IDS.indexOf(String(userId)) !== -1; }
+
+function isHost_(userId) { return userId === HOST_USER_ID || isViewerHost_(userId) || isPlayerHost_(userId); }
+
+// 運営が表示名を固定している人。LINEの表示名やこれまでに保存された名前に関わらず、全画面・ランキング・通知文でこの名前を使う。
+// 記録や KnownUsers が無くても、ライセンス一覧には載せる(「みんなに見える」ようにするため)。本人が設定で名前を変えても、この名前に戻る。
+var DISPLAY_NAME_OVERRIDES = {
+  'U6649616e07ce4ed757c851dab596e6b8': 'だいちゃん'
+};
+function displayNameFor_(userId, name) {
+  var id = String(userId);
+  return Object.prototype.hasOwnProperty.call(DISPLAY_NAME_OVERRIDES, id) ? DISPLAY_NAME_OVERRIDES[id] : name;
+}
 
 // 代理記録だけできる人(チームのキャプテンなど): 他の人の記録を「追加」することだけができる。
 // 全員の成績・履歴を見ること、他人の記録の修正・削除、共通スポットの変更、代理メンバーの作成、運営向けの情報(利用状況・LINE通数)は
@@ -92,7 +107,7 @@ var BROADCAST_EXCLUDED_USER_IDS = [
   'U6882c6acc6c7e206fd4baefad8af74e3', // テスト中
   HOST_USER_ID,                        // 柊一(運営)
   'Ued2c31e2ef57dbac6865029d145fdda8', // 祥吾
-  'U6649616e07ce4ed757c851dab596e6b8'  // だいちゃん(代表・閲覧専用ホスト)
+  'U6649616e07ce4ed757c851dab596e6b8'  // だいちゃん(代表)。一覧・ランキングには出るが、通知は従来どおり送らない(届けたい場合はこの行を消す)
 ];
 function broadcastTargets_(memberMap, excludeUserId) {
   return Object.keys(memberMap).filter(function (uid) {
@@ -207,6 +222,7 @@ function actionInit_(body) {
     serverTime: new Date().toISOString(),
     isHost: isHost,
     canProxy: canProxyRecord_(userId), // 他の人の記録を追加できるか(ホスト+代理記録だけできる人)。画面の「記録対象」選択の表示に使う
+    displayNameOverride: displayNameFor_(userId, ''), // 運営が表示名を固定している人は、その名前(画面のヘッダーをLINEの表示名でなくこの名前にする)。他の人は空
     myStats: computeMyStats_(spotsMine, shots, userId, 'month', ym),
     history: computeHistory_(spots, shots, userId, 20),
     streak: computeStreak_(shots, userId),
@@ -458,7 +474,7 @@ function actionRecordShot_(body) {
   // userId: この記録の持ち主(通常はactingUserIdと同じ。ホストの代理記録時のみ別人)
   var actingUserId = String(body.actingUserId || body.userId || '').trim();
   var userId = String(body.userId || '').trim();
-  var displayName = String(body.displayName || '名無し').trim();
+  var displayName = displayNameFor_(userId, String(body.displayName || '名無し').trim()); // 名前を固定している人は、その名前で保存する
   if (!actingUserId) throw new Error('userId が空です');
   if (userId !== actingUserId && !canProxyRecord_(actingUserId)) {
     throw new Error('他の人の記録を追加する権限がありません');
@@ -628,6 +644,7 @@ function actionRenameUser_(body) {
   var newName = String(body.displayName || '').trim();
   if (!userId) throw new Error('userId が空です');
   if (!newName) throw new Error('表示名が空です');
+  newName = displayNameFor_(userId, newName); // 運営が名前を固定している人は、設定で変えてもその名前のまま
   var updated = withShotsWriteLock_(function () {
     var sh = getSheet_(SHEET_SHOTS);
     var rows = sh.getDataRange().getValues();
@@ -1265,6 +1282,8 @@ function actionGetAllLicenses_(body) {
   var memberMap = {};
   getKnownUsers_().forEach(function (m) { memberMap[m.userId] = m.name; });
   uniqueMembers_(shots).forEach(function (m) { memberMap[m.userId] = m.name; });
+  // 表示名を固定している人は、記録もKnownUsersも無くても一覧に載せる(だいちゃんが「みんなに見える」ように)
+  Object.keys(DISPLAY_NAME_OVERRIDES).forEach(function (uid) { if (!isHiddenUser_(uid)) memberMap[uid] = DISPLAY_NAME_OVERRIDES[uid]; });
   if (!memberMap[requesterId]) memberMap[requesterId] = '自分';
 
   // 以前はメンバー1人ごとにトロフィー・目標シートを読み直し(人数×2回のシート読み込み)、
@@ -1473,7 +1492,7 @@ function actionGetFestStatus_(body) {
 
 function actionFestParticipate_(body) {
   var userId = String(body.userId || '');
-  var displayName = String(body.displayName || '名無し').trim();
+  var displayName = displayNameFor_(userId, String(body.displayName || '名無し').trim());
   if (!userId) throw new Error('userId が空です');
   // 閲覧専用ホストは記録しないため、参加表明でエクストラ目標(+100本/人)だけ増えてしまうのを防ぐ
   if (isViewerHost_(userId)) return getFestStatus_(userId, getShots_());
@@ -1915,7 +1934,7 @@ function shotsFromRows_(rows) {
     out.push({
       // getShotsRawRows_ が返す行は ts/ym/date を既に正規化済みの文字列にしているので String() で十分
       id: String(r[0]), ts: String(r[1]), ym: String(r[2]), date: String(r[3]),
-      userId: String(r[4]), displayName: String(r[5]), spotId: String(r[6]),
+      userId: String(r[4]), displayName: displayNameFor_(r[4], String(r[5])), spotId: String(r[6]),
       makes: Number(r[7]) || 0, attempts: Number(r[8]) || 0,
       // situation列(10列目)は後から追加されたため、古い行には存在しない('' = 指定なし)
       situation: r[9] != null ? String(r[9]) : ''
@@ -2149,7 +2168,7 @@ function getKnownUsers_() {
     if (!rows[i][0]) continue;
     if (isViewerHost_(rows[i][0])) continue; // 閲覧専用ホストは一覧・配信の対象外
     if (isHiddenUser_(rows[i][0])) continue; // 退部した人も一覧・配信の対象外
-    out.push({ userId: String(rows[i][0]), name: String(rows[i][1]) });
+    out.push({ userId: String(rows[i][0]), name: displayNameFor_(rows[i][0], String(rows[i][1])) });
   }
   return out;
 }
