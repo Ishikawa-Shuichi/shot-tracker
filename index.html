@@ -573,7 +573,7 @@ var LIFF_ID = '2010830232-G909qxQO';          // LINE Developers の LIFF ID
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbzPTkVAbbZZqNdctGd8bi-GVE2MGaTbhLpmOQCqHZ2vyjO4q3ngSM96mB2jZoFmPFpw/exec';          // GASウェブアプリの /exec URL
 var API_TOKEN = '';                           // GAS側 API_TOKEN と一致(未使用なら空)
 // 画面側の版。利用状況の記録に載せて「選手の端末が新しい版を使っているか」を確かめる(GitHub Pagesは反映に時間がかかるため)
-var APP_VERSION = '2026-11-29a';
+var APP_VERSION = '2026-11-29b';
 // 初めて開いた端末(前回の控えが無い)でも、サーバーの返事を待たずに記録を始められるように内蔵している共通スポット。
 // 2026-10-08に本番から読み取った値。サーバーの返事が届いたら本物に置き換わる。
 // スポットを追加・削除しても壊れはしない(サーバーは見つからないIDを名前で今のスポットに付け替える)が、ずれたら更新する
@@ -870,7 +870,7 @@ function applyOptimisticFest(payload){
   // 倍になるのもエクストラに数えるのも「日曜の日付の記録」だけ(サーバーと同じ)。日曜に過去の日付で入れた記録は倍にしない。
   // 編集・削除は差分(削除や減らした分はattemptsが負)で呼ばれ、同じ規則で日曜の日付の記録だけ倍になる
   var sundayRec = payload.date === f.range.sunday;
-  if(sundayRec && f.mode === 'double') add *= 2;
+  if(sundayRec && f.mode === 'double') add *= (f.multiplier || 2);   // 倍率はサーバーが決めて返す(2倍か3倍)。古いサーバーが返さないときは2倍
   if(f.extra && f.isSunday && sundayRec){ f.extra.progress = (f.extra.progress||0) + payload.attempts; f.extra.achieved = f.extra.participants > 0 && f.extra.progress >= f.extra.target; }
   f.rawTotal += payload.attempts;
   f.displayTotal += add;
@@ -1900,6 +1900,8 @@ function renderFestCard(fest){
   var doubleBanner = document.getElementById('festDoubleBanner');
   var extraCard = document.getElementById('festExtraCard');
   doubleBanner.classList.toggle('hidden', fest.mode !== 'double');
+  var mult = fest.multiplier || 2;
+  doubleBanner.textContent = '🔥 本日は' + mult + '倍デー！今打った本数が' + mult + '倍でチーム目標に加算されます';
   // エクストラは日曜に参加表明でき、月曜以降も結果だけ見える(extraが付いていれば表示。ボタンは日曜=modeがextraの時だけ)
   extraCard.classList.toggle('hidden', !fest.extra);
   if(fest.extra){

@@ -13,7 +13,7 @@ var API_TOKEN = '';
 
 // 本番に「どの版が貼られているか」を確認するための印。貼り付けのたびに日付を更新する。
 // init の返り値(codeVersion)と、ブラウザで /exec を開いたとき(doGet)の version に出る。
-var CODE_VERSION = '2026-11-29a';
+var CODE_VERSION = '2026-11-29b';
 
 // ホストのLINEユーザーID。この人だけ全員のランキング閲覧・代理記録・個人スポットの閲覧ができる。
 var HOST_USER_ID = 'Ub47dc7fc4f136b8bd1551dbb2df86d68';
@@ -95,6 +95,16 @@ var FEST_SUNDAY_MULTIPLIER = 2;  // 倍チャンスの倍率(日曜分の本数�
 // 倍チャンスは「土曜までの合計がこの本数に届かなかった週」だけ発動する(日曜分は含めない=日曜の途中で条件が変わらない)。
 // 放っておいても届きそうな週にまで倍を出すと達成が簡単になりすぎるため(2026-09-27、8月・9月の実績から)。
 var FEST_DOUBLE_IF_BELOW = 2200;
+// 2026-11-29 ユーザー提案「1200本未満だったら3倍にしない？」: 土曜までの合計が大きく遅れた週は、倍率をさらに上げて、日曜に追いつけるようにする。
+//   土曜までの合計が FEST_TRIPLE_IF_BELOW 未満 → FEST_TRIPLE_MULTIPLIER 倍 / それ以外で FEST_DOUBLE_IF_BELOW 未満 → FEST_SUNDAY_MULTIPLIER 倍 / それ以上 → 倍なし
+var FEST_TRIPLE_MULTIPLIER = 3;
+var FEST_TRIPLE_IF_BELOW = 1200;
+// 日曜の倍率(土曜までの合計から決める。1 = 倍なし)
+function festSundayMultiplierFor_(monToSat) {
+  if (monToSat < FEST_TRIPLE_IF_BELOW) return FEST_TRIPLE_MULTIPLIER;
+  if (monToSat < FEST_DOUBLE_IF_BELOW) return FEST_SUNDAY_MULTIPLIER;
+  return 1;
+}
 // 通常はすべてfalse(通知する)。無料メッセージ枠が逼迫した時だけtrueにして通数を節約する。
 // 2026-09-10: 有料化の目処が立つまで、トロフィー・ライブ解放の通知はどちらも停止中。
 var NOTIFY_LIVE_UNLOCK_PAUSED = true;
@@ -1400,11 +1410,12 @@ function festTotals_(shots) {
   var tier3Value = FEST_TIERS[FEST_TIERS.length - 1];
   // 日曜のルールは「土曜までの合計」だけで決める(日曜の途中で倍が付いたり消えたり、エクストラが突然開いたりしないように)。
   //   土曜までに3段階目クリア            → エクストラミッション(倍なし)
-  //   土曜までに FEST_DOUBLE_IF_BELOW 未満 → 倍チャンス
+  //   土曜までに FEST_DOUBLE_IF_BELOW 未満 → 倍チャンス(FEST_TRIPLE_IF_BELOW 未満なら3倍、それ以外は2倍。festSundayMultiplierFor_)
   //   その間                              → 通常(倍なし)
   var monToSat = total - sundayRaw;
   var extraMode = monToSat >= tier3Value;
-  var doubleDay = !extraMode && monToSat < FEST_DOUBLE_IF_BELOW;
+  var multiplier = extraMode ? 1 : festSundayMultiplierFor_(monToSat);
+  var doubleDay = multiplier > 1;
   var displayTotal = total;
   var multiplierApplied = false;
   if (doubleDay) {
@@ -1413,12 +1424,12 @@ function festTotals_(shots) {
     // 週が終わった後もアプリにフェスカードを残す運用があるため、月曜に生本数へ後退して
     // 「日曜に達成したはずなのに未達に見える」という矛盾が起きないようにする
     if (todayStr >= range.sunday) {
-      displayTotal = monToSat + sundayRaw * FEST_SUNDAY_MULTIPLIER;
+      displayTotal = monToSat + sundayRaw * multiplier;
       multiplierApplied = sundayRaw > 0;
     }
   }
   return { range: range, rawTotal: total, displayTotal: displayTotal, multiplierApplied: multiplierApplied, byUser: byUser,
-           monToSat: monToSat, sundayRaw: sundayRaw, extraMode: extraMode, doubleDay: doubleDay };
+           monToSat: monToSat, sundayRaw: sundayRaw, extraMode: extraMode, doubleDay: doubleDay, multiplier: multiplier };
 }
 
 function festTierReached_(displayTotal) {
@@ -1478,7 +1489,7 @@ function getFestStatus_(userId, shots) {
   return {
     enabled: true, name: FEST_NAME, range: range, isSunday: isSunday, isOver: isOver,
     tiers: FEST_TIERS, tierReached: tierReached,
-    rawTotal: t.rawTotal, displayTotal: t.displayTotal, multiplierApplied: t.multiplierApplied,
+    rawTotal: t.rawTotal, displayTotal: t.displayTotal, multiplierApplied: t.multiplierApplied, multiplier: t.multiplier,
     myContribution: userId ? (t.byUser[userId] || 0) : 0,
     mode: mode, extra: extra,
     next: isOver ? nextFestInfo_(todayStr) : null // 終了後の結果表示の間も「次回は◯/◯〜」が見えるように

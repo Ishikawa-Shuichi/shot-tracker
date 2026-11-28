@@ -228,6 +228,39 @@ test('フェス終了後: 結果(enabled:true, isOver)と一緒に来月のnext�
   assert.deepStrictEqual(JSON.parse(JSON.stringify(c2.nextFestInfo_('2026-12-30'))), { name: 'シュートフェス', monday: '2027-01-25', sunday: '2027-01-31', daysUntil: 26, tiers: [1000, 2000, 3000] });
 });
 
+
+// ---- 日曜の倍率(2026-11-29 ユーザー提案「1200本未満だったら3倍にしない？」) ----
+test('日曜の倍率: 土曜までの合計が 1200本未満→3倍 / 2200本未満→2倍 / それ以上→倍なし。境目の1本で切り替わる', () => {
+  const { ctx } = setupAt('2026-09-27T10:00:00+09:00');
+  [[0, 3], [1199, 3], [1200, 2], [2199, 2], [2200, 1], [2999, 1], [3000, 1], [5000, 1]].forEach(([v, m]) => assert.strictEqual(ctx.festSundayMultiplierFor_(v), m, v + '本のとき'));
+});
+test('日曜の倍率: 表示本数・モード・倍率が、土曜までの合計(1199/1200/2199/2200/3000)どおりになる(3000本以上はエクストラで倍なし)', () => {
+  // 月曜の既存の記録(10本)に、水曜の記録を足して「土曜までの合計」を作る。日曜は100本
+  [[1189, 1199, 3, 'double'], [1190, 1200, 2, 'double'], [2189, 2199, 2, 'double'], [2190, 2200, 1, 'normal'], [2990, 3000, 1, 'extra']].forEach(([wed, monToSat, mult, mode]) => {
+    const { ctx, shots } = setupAt('2026-09-27T10:00:00+09:00');
+    shots.appendRow(['t-wed', '2026-09-23T10:00:00.000Z', '2026-09', '2026-09-23', A, 'Aさん', 's-lc', 5, wed, '']);
+    shots.appendRow(['t-sun', '2026-09-27T01:00:00.000Z', '2026-09', '2026-09-27', B, 'Bさん', 's-lc', 5, 100, '']);
+    ctx.invalidateShotsCache_();
+    const t = ctx.festTotals_(ctx.getShots_());
+    const label = '土曜までに' + monToSat + '本';
+    assert.strictEqual(t.monToSat, monToSat, label + ': 合計');
+    assert.strictEqual(t.multiplier, mult, label + ': 倍率');
+    assert.strictEqual(t.displayTotal, monToSat + 100 * mult, label + ': 表示本数(日曜の100本に倍率が掛かる)');
+    assert.strictEqual(t.rawTotal, monToSat + 100, label + ': 実際の本数は倍にしない');
+    const s = ctx.getFestStatus_(A, ctx.getShots_());
+    assert.strictEqual(s.mode, mode, label + ': モード'); assert.strictEqual(s.multiplier, mult, label + ': 画面に返す倍率');
+    assert.strictEqual(t.multiplierApplied, mult > 1, label + ': 倍を掛けたか');
+  });
+});
+test('日曜の倍率: 日曜に記録が0本でも、倍の日なら「何倍か」が分かる(3倍の日は3倍と返す)。土曜までは、倍をかけない', () => {
+  const { ctx, shots } = setupAt('2026-09-27T10:00:00+09:00');
+  const s = ctx.getFestStatus_(A, ctx.getShots_());   // 土曜までの合計は10本(月曜の記録だけ)
+  assert.strictEqual(s.mode, 'double'); assert.strictEqual(s.multiplier, 3);
+  const { ctx: c2 } = setupAt('2026-09-25T10:00:00+09:00');   // 金曜
+  const f = c2.getFestStatus_(A, c2.getShots_());
+  assert.strictEqual(f.mode, 'normal', '日曜より前は、倍の日ではない'); assert.strictEqual(f.displayTotal, f.rawTotal, '日曜より前は、倍をかけない');
+});
+
 // LINE送信を捕まえる(トークンあり・HTTP 200の体で、送った本文を集める)
 function capturePushes(ctx) {
   const pushes = [];

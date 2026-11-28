@@ -129,6 +129,21 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(c.ctx.state.fest.displayTotal - before, 30, '日曜の記録が倍になっていない');
   });
 
+
+  await test('フェスの即時反映: 3倍デーのときは日曜の記録が3倍・バナーも「3倍デー」と出る(倍率が返らない古いサーバーなら2倍のまま)', async () => {
+    const c = await boot({ patchInit: (d) => { d.fest.multiplier = 3; return d; } });
+    assert.ok(c.el('festDoubleBanner').textContent.includes('本日は3倍デー') && c.el('festDoubleBanner').textContent.includes('3倍でチーム目標'), 'バナー: ' + c.el('festDoubleBanner').textContent);
+    const before = c.ctx.state.fest.displayTotal;
+    c.run("applyOptimisticFest({date:'2026-09-24', attempts:10, userId:'Uself'})");
+    assert.strictEqual(c.ctx.state.fest.displayTotal - before, 10, '平日の記録は倍にならない');
+    c.run("applyOptimisticFest({date:'2026-09-27', attempts:10, userId:'Uself'})");
+    assert.strictEqual(c.ctx.state.fest.displayTotal - before, 40, '日曜の記録は3倍(10 + 30)');
+    const old = await boot();   // fest() は multiplier を持たない(古いサーバー)
+    assert.ok(old.el('festDoubleBanner').textContent.includes('本日は2倍デー'), '倍率が返らないときは2倍');
+    const b2 = old.ctx.state.fest.displayTotal; old.run("applyOptimisticFest({date:'2026-09-27', attempts:10, userId:'Uself'})");
+    assert.strictEqual(old.ctx.state.fest.displayTotal - b2, 20, '倍率が返らないときは2倍');
+  });
+
   await test('送信済み記録の編集: その場で閉じて反映し、通信は裏で(完了を待たない)', async () => {
     const c = await boot();
     c.handlers.updateShot = (b) => ({ id: b.shotId, myStats: stats(YM, { s1: [8, 10], s2: [6, 10] }), history: HIST.map((h) => (h.id === 'h1' ? Object.assign({}, h, { makes: 8, pct: 80 }) : h)), streak: 2, fest: fest() });
