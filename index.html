@@ -21,19 +21,22 @@ var SKIN_TONE_IDS = {
   gbgreen: ['standard'],
   scoreboard: ['amber', 'green', 'red', 'blue', 'white'],
   chalk: ['standard'],
-  round: ['teal', 'blue', 'pink', 'orange', 'purple'],
+  round: ['teal', 'blue', 'pink', 'orange', 'purple', 'green'],
   hardwood: ['standard'],
   jersey: ['navy', 'red', 'green', 'purple', 'black', 'blue'],
   sakura: ['standard'],
-  sunset: ['standard']
+  sunset: ['standard'],
+  galaxy: ['violet', 'blue', 'pink', 'green'],
+  candy: ['pink', 'mint', 'lemon', 'grape'],
+  christmas: ['tree', 'snow', 'gold']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
 var currentSkinId = 'classic';
 var currentToneId = 'orange';
 var skinFontLoaded = {};
 var SKIN_FONTS = {
-  pixel: 'family=DotGothic16', arcade: 'family=DotGothic16', gbgreen: 'family=DotGothic16', scoreboard: 'family=DotGothic16',
-  chalk: 'family=Yomogi', round: 'family=M+PLUS+Rounded+1c:wght@400;700;800', sakura: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
+  pixel: 'family=DotGothic16', arcade: 'family=DotGothic16', gbgreen: 'family=DotGothic16', scoreboard: 'family=DotGothic16', galaxy: 'family=DotGothic16',
+  chalk: 'family=Yomogi', round: 'family=M+PLUS+Rounded+1c:wght@400;700;800', sakura: 'family=M+PLUS+Rounded+1c:wght@400;700;800', candy: 'family=M+PLUS+Rounded+1c:wght@400;700;800', christmas: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
   jersey: 'family=Dela+Gothic+One'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
@@ -245,6 +248,55 @@ function setSkinAttr(id, tone){
     --toast-bg:#FFF4E8; --toast-fg:#2A1245; --chart-grid:#4A2E75;
     --gold:#FFD166; --tier-green:#7CF0A0; --tier-purple:#C9A7FF; --goal-low:#8F7AA8;
   }
+  /* ギャラクシー: 深い宇宙色に星明かりの水色と紫。星屑は背景の点描で表す */
+  html[data-skin="galaxy"]{
+    --bg:#050914; --card:#0B1230; --card2:#141D42; --line:#2E3E7A;
+    --fg:#EEF2FF; --muted:#B9C4EE; --accent:#8B7CFF; --accent2:#4DE3FF;
+    --good:#5CF2B8; --bad:#FF7A9E; --court:#4DE3FF;
+    --on-accent:#0A0E24; --on-accent-chip:#0A0E24;
+    --font:"DotGothic16","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:radial-gradient(circle at 18% 22%, rgba(255,255,255,.55) 0 1px, transparent 2px), radial-gradient(circle at 72% 12%, rgba(255,255,255,.4) 0 1px, transparent 2px), radial-gradient(circle at 85% 58%, rgba(255,255,255,.45) 0 1px, transparent 2px), radial-gradient(circle at 34% 74%, rgba(255,255,255,.35) 0 1px, transparent 2px), radial-gradient(circle at 55% 40%, rgba(139,124,255,.28), transparent 55%);
+    --radius:14px; --radius-sm:10px; --card-border:1px solid #2E3E7A; --card-shadow:0 0 12px rgba(77,227,255,.12);
+    --spot-bg:#0B1230; --spot-border:3px solid #4DE3FF; --spot-fg:#4DE3FF; --spot-shadow:0 0 10px rgba(77,227,255,.55);
+    --label-shadow:1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000;
+    --court-floor:#070D24; --court-paint:#141D42; --court-line:#8FA2E8; --court-3p:#4DE3FF; --court-board:#FFFFFF; --court-rim:#FF7AC8;
+    --nav-bg:#0B1230; --nav-border:1px solid #2E3E7A; --nav-fg:#B9C4EE; --nav-active:#4DE3FF;
+    --toast-bg:#EEF2FF; --toast-fg:#0A0E24; --chart-grid:#232F5E;
+    --gold:#FFE066; --tier-green:#5CF2B8; --tier-purple:#C3A0FF; --goal-low:#5A6899;
+  }
+  html[data-skin="galaxy"] h1{text-shadow:0 0 8px var(--accent2);}
+  /* キャンディ: パステルのお菓子色。丸みと太めの枠でポップに、文字は濃い色で読みやすく */
+  html[data-skin="candy"]{
+    --bg:#FFF6FB; --card:#FFFFFF; --card2:#FFF0F6; --line:#FFD3E8;
+    --fg:#4A2340; --muted:#8A5A78; --accent:#C2185B; --accent2:#6C4BD8;
+    --good:#146636; --bad:#D61C4E; --court:#E8590C;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:radial-gradient(circle at 12% 18%, rgba(255,92,168,.10) 0 14px, transparent 15px), radial-gradient(circle at 88% 30%, rgba(108,75,216,.08) 0 18px, transparent 19px), radial-gradient(circle at 70% 85%, rgba(255,176,32,.10) 0 12px, transparent 13px);
+    --radius:22px; --radius-sm:14px; --card-border:2px solid #FFD3E8; --card-shadow:0 4px 0 rgba(194,24,91,.14);
+    --spot-bg:#C2185B; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-shadow:0 3px 0 rgba(74,35,64,.22);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFFDF5; --court-paint:#FFE3F1; --court-line:#E8A8C8; --court-3p:#E8A8C8; --court-board:#4A2340; --court-rim:#C2185B;
+    --nav-bg:#FFFFFF; --nav-border:2px solid #FFD3E8; --nav-fg:#8A5A78; --nav-active:#C2185B;
+    --toast-bg:#4A2340; --chart-grid:#F3DCE9;
+    --gold:#B45309; --tier-green:#146636; --tier-purple:#6C4BD8; --goal-low:#C9A7BC;
+  }
+  /* クリスマス: 深緑の夜に赤と金の飾り。丸みのある字で温かく、文字は読める濃さに */
+  html[data-skin="christmas"]{
+    --bg:#0C241A; --card:#123324; --card2:#1A4530; --line:#2C5B40;
+    --fg:#FFF6E9; --muted:#C4DCC8; --accent:#FF8585; --accent2:#FFD166;
+    --good:#4BE08A; --bad:#FF8FA3; --court:#FFD166;
+    --on-accent:#2B0D0D; --on-accent-chip:#2B0D0D;
+    --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:radial-gradient(circle at 16% 20%, rgba(255,209,102,.35) 0 1.5px, transparent 2.5px), radial-gradient(circle at 74% 14%, rgba(255,107,107,.3) 0 1.5px, transparent 2.5px), radial-gradient(circle at 86% 62%, rgba(255,209,102,.28) 0 1.5px, transparent 2.5px), radial-gradient(circle at 36% 78%, rgba(255,107,107,.22) 0 1.5px, transparent 2.5px), radial-gradient(circle at 56% 42%, rgba(255,209,102,.14), transparent 55%);
+    --radius:18px; --radius-sm:12px; --card-border:2px solid #7A5C14; --card-shadow:0 4px 14px rgba(0,0,0,.35);
+    --spot-bg:#C8102E; --spot-border:3px solid #FFD166; --spot-fg:#FFFFFF; --spot-shadow:0 2px 8px rgba(0,0,0,.45);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#0F2D1E; --court-paint:#1A4530; --court-line:#E8F2E4; --court-3p:#FFD166; --court-board:#FFFFFF; --court-rim:#FF6B6B;
+    --nav-bg:#0A1D13; --nav-border:1px solid #2C5B40; --nav-fg:#C4DCC8; --nav-active:#FFD166;
+    --toast-bg:#FFD166; --toast-fg:#2A1503; --chart-grid:#26503A;
+    --gold:#FFD166; --tier-green:#4BE08A; --tier-purple:#D0A8FF; --goal-low:#6E9377;
+  }
   /* ===== 色違い: ジャンルの設定のうち、変わる値だけを上書きする ===== */
   html[data-skin="classic"][data-tone="blue"]{ /* ブルー */
     --accent:#3aa0ff; --accent2:#ff7a1a; --spot-bg:rgba(58,160,255,.9);
@@ -350,6 +402,64 @@ function setSkinAttr(id, tone){
   html[data-skin="round"][data-tone="purple"]{ /* パープル */
     --accent:#6D28D9; --accent2:#0F766E; --spot-bg:#6D28D9;
   }
+  html[data-skin="round"][data-tone="green"]{ /* グリーン */
+    --accent:#15803D; --accent2:#C2410C; --spot-bg:#15803D;
+  }
+  html[data-skin="galaxy"][data-tone="blue"]{ /* ブルー */
+    --accent:#4DE3FF; --accent2:#8B7CFF; --card-border:1px solid #2E5E7A; --card-shadow:0 0 12px rgba(139,124,255,.14);
+    --spot-border:3px solid #8B7CFF; --spot-fg:#8B7CFF; --spot-shadow:0 0 10px rgba(139,124,255,.55); --court-3p:#8B7CFF; --court-rim:#FFE066;
+    --nav-active:#8B7CFF; --gold:#8B7CFF; --court:#8B7CFF;
+  }
+  html[data-skin="galaxy"][data-tone="pink"]{ /* ピンク */
+    --accent:#FF7AC8; --accent2:#4DE3FF; --card-border:1px solid #7A2E5E; --card-shadow:0 0 12px rgba(255,122,200,.14);
+    --spot-border:3px solid #FF7AC8; --spot-fg:#FF7AC8; --spot-shadow:0 0 10px rgba(255,122,200,.55); --court-3p:#FF7AC8; --court-rim:#4DE3FF;
+    --nav-active:#FF7AC8; --gold:#FF7AC8; --court:#FF7AC8;
+  }
+  html[data-skin="galaxy"][data-tone="green"]{ /* グリーン */
+    --accent:#5CF2B8; --accent2:#4DE3FF; --card-border:1px solid #2E7A5E; --card-shadow:0 0 12px rgba(92,242,184,.14);
+    --spot-border:3px solid #5CF2B8; --spot-fg:#5CF2B8; --spot-shadow:0 0 10px rgba(92,242,184,.55); --court-3p:#5CF2B8; --court-rim:#FFE066;
+    --nav-active:#5CF2B8; --gold:#FFE066; --court:#5CF2B8;
+  }
+  html[data-skin="candy"][data-tone="mint"]{ /* ミント */
+    --accent:#0B6E4F; --accent2:#C2185B; --line:#BDEEDD; --card-border:2px solid #BDEEDD; --card-shadow:0 4px 0 rgba(11,110,79,.14);
+    --spot-bg:#0B6E4F; --court-paint:#DFF7EE; --court-line:#8FD8C0; --court-3p:#8FD8C0; --court-rim:#0B6E4F; --nav-border:2px solid #BDEEDD; --nav-active:#0B6E4F;
+  }
+  html[data-skin="candy"][data-tone="lemon"]{ /* レモン */
+    --accent:#9A5B00; --accent2:#C2185B; --line:#F5DFA8; --card-border:2px solid #F5DFA8; --card-shadow:0 4px 0 rgba(154,91,0,.14);
+    --spot-bg:#9A5B00; --court-paint:#FFF3D6; --court-line:#E3C078; --court-3p:#E3C078; --court-rim:#9A5B00; --nav-border:2px solid #F5DFA8; --nav-active:#9A5B00;
+  }
+  html[data-skin="candy"][data-tone="grape"]{ /* グレープ */
+    --accent:#7C3AED; --accent2:#C2185B; --line:#DCCBFA; --card-border:2px solid #DCCBFA; --card-shadow:0 4px 0 rgba(124,58,237,.14);
+    --spot-bg:#7C3AED; --court-paint:#EFE7FD; --court-line:#B79CED; --court-3p:#B79CED; --court-rim:#7C3AED; --nav-border:2px solid #DCCBFA; --nav-active:#7C3AED;
+  }
+  html[data-skin="christmas"][data-tone="snow"]{ /* 雪: 白にアイスブルーとシルバー、差し色に赤 */
+    --bg:#F4F9FC; --card:#FFFFFF; --card2:#EAF3F9; --line:#C9DCE8;
+    --fg:#173A4A; --muted:#47687A; --accent:#0E6BA8; --accent2:#C8102E;
+    --good:#0B6E4F; --bad:#D61C4E; --court:#C8102E;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --bg-image:radial-gradient(circle at 14% 22%, rgba(14,107,168,.14) 0 2px, transparent 3px), radial-gradient(circle at 78% 16%, rgba(14,107,168,.1) 0 1.5px, transparent 2.5px), radial-gradient(circle at 88% 66%, rgba(14,107,168,.12) 0 2px, transparent 3px), radial-gradient(circle at 32% 80%, rgba(14,107,168,.09) 0 1.5px, transparent 2.5px);
+    --card-border:1px solid #C9DCE8; --card-shadow:0 4px 14px rgba(23,58,74,.08);
+    --spot-bg:#0E6BA8; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(23,58,74,.3);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFFFFF; --court-paint:#EAF3F9; --court-line:#9DBFD4; --court-3p:#9DBFD4; --court-board:#173A4A; --court-rim:#C8102E;
+    --nav-bg:#FFFFFF; --nav-border:1px solid #C9DCE8; --nav-fg:#47687A; --nav-active:#0E6BA8;
+    --toast-bg:#173A4A; --toast-fg:#FFFFFF; --chart-grid:#DCE9F1;
+    --gold:#9A5B00; --tier-green:#0B6E4F; --tier-purple:#6C4BD8; --goal-low:#9DB8C6;
+  }
+  html[data-skin="christmas"][data-tone="gold"]{ /* ゴールド: 濃紺の夜に金 */
+    --bg:#0B1026; --card:#131A38; --card2:#1B2447; --line:#3A4470;
+    --fg:#FBF3D9; --muted:#CFC79F; --accent:#FFC53D; --accent2:#FF6B6B;
+    --good:#4BE08A; --bad:#FF8FA3; --court:#FFC53D;
+    --on-accent:#241A02; --on-accent-chip:#241A02;
+    --bg-image:radial-gradient(circle at 18% 20%, rgba(255,197,61,.4) 0 1.5px, transparent 2.5px), radial-gradient(circle at 72% 12%, rgba(255,197,61,.3) 0 1.5px, transparent 2.5px), radial-gradient(circle at 85% 58%, rgba(255,243,196,.3) 0 1.5px, transparent 2.5px), radial-gradient(circle at 34% 76%, rgba(255,197,61,.25) 0 1.5px, transparent 2.5px), radial-gradient(circle at 55% 40%, rgba(255,197,61,.12), transparent 55%);
+    --card-border:1px solid #3A4470; --card-shadow:0 0 12px rgba(255,197,61,.12);
+    --spot-bg:#FFC53D; --spot-border:3px solid #FFF3C4; --spot-fg:#241A02; --spot-shadow:0 0 10px rgba(255,197,61,.5);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#0E1430; --court-paint:#1B2447; --court-line:#8E97C4; --court-3p:#FFC53D; --court-board:#FFFFFF; --court-rim:#FF6B6B;
+    --nav-bg:#0E1430; --nav-border:1px solid #3A4470; --nav-fg:#CFC79F; --nav-active:#FFC53D;
+    --toast-bg:#FFC53D; --toast-fg:#241A02; --chart-grid:#2A3358;
+    --gold:#FFC53D; --tier-green:#4BE08A; --tier-purple:#D0A8FF; --goal-low:#6A7194;
+  }
   html[data-skin="jersey"][data-tone="red"]{ /* レッド */
     --accent:#B3122B; --accent2:#1D4ED8; --on-accent:#FFD23F; --on-accent-chip:#FFD23F; --spot-bg:#B3122B; --spot-border:3px solid #FFD23F; --spot-fg:#FFD23F;
     --court-3p:#B3122B; --court-board:#B3122B; --nav-bg:#B3122B; --nav-border:4px solid #FFD23F; --nav-fg:#F0F2F8; --nav-active:#FFD23F; --toast-bg:#B3122B;
@@ -371,9 +481,9 @@ function setSkinAttr(id, tone){
     --court-3p:#1E4FD8; --court-board:#1E4FD8; --nav-bg:#1E4FD8; --nav-border:4px solid #FFD23F; --nav-fg:#F0F2F8; --nav-active:#FFD23F; --toast-bg:#1E4FD8;
   }
   /* ドット系: 太字はドットフォントだと潰れるので、太さを機械的に付けない。コートの線もにじませない */
-  html[data-skin="pixel"] body, html[data-skin="arcade"] body, html[data-skin="gbgreen"] body, html[data-skin="scoreboard"] body{font-synthesis:none;}
+  html[data-skin="pixel"] body, html[data-skin="arcade"] body, html[data-skin="gbgreen"] body, html[data-skin="scoreboard"] body, html[data-skin="galaxy"] body{font-synthesis:none;}
   html[data-skin="pixel"] .toast{border:3px solid #F2F2F2; border-radius:4px;}
-  html[data-skin="pixel"] svg.court, html[data-skin="arcade"] svg.court, html[data-skin="gbgreen"] svg.court, html[data-skin="scoreboard"] svg.court{shape-rendering:crispEdges;}
+  html[data-skin="pixel"] svg.court, html[data-skin="arcade"] svg.court, html[data-skin="gbgreen"] svg.court, html[data-skin="scoreboard"] svg.court, html[data-skin="galaxy"] svg.court{shape-rendering:crispEdges;}
   /* ユニフォーム: ヘッダーを主色の帯+差し色の2本線にする(色違いでも変数で追従する) */
   html[data-skin="jersey"] header{background:var(--accent); color:#FFFFFF; margin-bottom:12px;
     box-shadow:0 4px 0 var(--on-accent), 0 7px 0 var(--bg), 0 9px 0 var(--on-accent);}
@@ -489,6 +599,23 @@ function setSkinAttr(id, tone){
   th{color:var(--muted); font-weight:600; font-size:12px;}
   .barbg{background:var(--card2); border-radius:6px; height:8px; overflow:hidden;}
   .bar{height:100%; background:var(--accent); transition:width .35s ease, background-color .35s ease;}
+  /* レベルメーター(記録タブ上部): 記録するたびに少しずつ貯まるのを見せる。色は着せ替えの変数だけを使う */
+  .level-meter-track{height:14px; border-radius:7px; border:1px solid var(--line);}
+  .level-meter-bar{height:100%; border-radius:6px; background:linear-gradient(90deg, var(--accent2), var(--accent)); transition:width .6s cubic-bezier(.2,.8,.2,1);}
+  @keyframes meterPop{0%{transform:scale(1)} 40%{transform:scale(1.025)} 100%{transform:scale(1)}}
+  .meter-pop{animation:meterPop .45s cubic-bezier(.2,1.4,.4,1) both;}
+  .level-meter-remain{font-size:20px; font-weight:800; color:var(--accent);}
+  /* ===== UI見直し(2026-12): 選手のみんなが開いた瞬間に「打ちたい」と思えるように =====
+     触る場所は大きく、言葉は短く。「あと少し」が目に入る位置と大きさにする。色は全て着せ替え変数経由 */
+  h1{font-size:18px;}
+  nav button{min-height:52px;}
+  nav button.active{font-weight:700; box-shadow:inset 0 3px 0 var(--nav-active);}
+  nav .ic{font-size:21px;}
+  .btn{min-height:48px;}
+  .quick button{min-height:40px; padding:9px 14px;}
+  .spot .dot{transition:transform .15s ease;}
+  .spot:active .dot{transform:scale(1.14);}
+  #courtHint{text-align:center; font-weight:700; color:var(--fg);}
   @keyframes goalPop{0%{transform:scaleY(1)} 40%{transform:scaleY(1.8)} 100%{transform:scaleY(1)}}
   .goal-pop{animation:goalPop .5s ease;}
   .center{text-align:center;}
@@ -509,7 +636,8 @@ function setSkinAttr(id, tone){
   .skin-now{display:flex; align-items:center; gap:12px; width:100%; margin-top:10px; padding:8px; min-height:56px; text-align:left;
     background:var(--card2); border:2px solid var(--line); border-radius:var(--radius-sm);}
   .skin-now:focus-visible, .skin-back:focus-visible, .tone-opt:focus-visible, .skin-opt:focus-visible{outline:3px solid var(--accent2); outline-offset:2px;}
-  .skin-swatch{flex:0 0 auto; width:56px; height:40px; border-radius:6px; border:1px solid var(--line);}
+  .skin-swatch{flex:0 0 auto; width:78px; height:46px; position:relative; overflow:hidden; border-radius:6px; border:1px solid var(--line);}
+  .skin-mini svg{position:absolute; inset:0; width:100%; height:100%; display:block;}
   .skin-now-text{flex:1; display:flex; flex-direction:column; gap:2px; min-width:0;}
   .skin-change{flex:0 0 auto; font-weight:700; font-size:13px; color:var(--accent);}
   .skin-sheet{max-height:82vh; overflow-y:auto;}
@@ -526,7 +654,7 @@ function setSkinAttr(id, tone){
   .tone-grid{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-top:12px;}
   .tone-opt{display:flex; flex-direction:column; gap:6px; padding:6px; text-align:left; min-height:44px;
     background:var(--card2); border:2px solid var(--line); border-radius:var(--radius-sm);}
-  .tone-swatch{display:block; height:36px; border-radius:6px; border:1px solid var(--line);}
+  .tone-mini{height:56px; border:1px solid var(--line); border-radius:6px;}
   .tone-name{font-weight:700; font-size:13px;}
 </style>
 </head>
@@ -547,6 +675,20 @@ function setSkinAttr(id, tone){
 <div class="wrap">
   <!-- ===== 記録タブ ===== -->
   <section id="tab-record">
+    <!-- レベルメーター: 記録するたびに少しずつ貯まるのを見せ、「あと◯本でレベルアップ」を開いた瞬間に伝える。
+         レベル情報(prev/total)が無い間は出さない -->
+    <div class="card hidden" id="levelMeterCard">
+      <div class="row">
+        <span class="pill" id="levelMeterPill" style="font-weight:800">Lv.1</span>
+        <span class="grow" style="font-weight:700; margin-left:2px">次のレベルまで</span>
+        <span class="level-meter-remain" id="levelMeterRemain"></span>
+      </div>
+      <div class="barbg level-meter-track" style="margin-top:10px"><div class="level-meter-bar" id="levelMeterBar" style="width:0%"></div></div>
+      <div class="row" style="margin-top:6px">
+        <span class="muted grow" id="levelMeterSub" style="font-size:12px"></span>
+        <span class="muted" id="levelMeterPct" style="font-size:12px"></span>
+      </div>
+    </div>
     <!-- 初回案内: まだ1本も記録していない人にだけ出す(最初の1記録をその場で終えてもらうため)。記録が1件できたら消える -->
     <div class="card hidden" id="firstRunCard" style="border-color:var(--accent)">
       <div class="row"><b class="grow">🏀 はじめまして！まずは1回だけ記録してみよう</b></div>
@@ -809,7 +951,7 @@ function setSkinAttr(id, tone){
       <b>🎨 きせかえ</b>
       <div class="muted" style="margin-top:6px">好きな見た目を選べます。変わるのはこのスマホの画面だけで、記録やほかの人の画面には影響しません。</div>
       <button type="button" class="skin-now" id="skinOpenBtn">
-        <span class="skin-swatch" id="skinNowSwatch" aria-hidden="true"></span>
+        <span class="skin-swatch skin-mini" id="skinNowSwatch" aria-hidden="true"></span>
         <span class="skin-now-text"><span class="skin-name" id="skinNowName"></span><span class="skin-state">いまのきせかえ</span></span>
         <span class="skin-change">変える ›</span>
       </button>
@@ -1382,6 +1524,55 @@ function renderLevelBadge(){
   b.style.color = color; b.style.borderColor = color;
   b.classList.remove('hidden');
 }
+// 記録タブ上部のレベルメーター。進捗は表示レベル(shown)基準で計算する:
+//   進捗率 = (累計試投数 total - 現レベルの開始本数 prev) / (次レベルの開始本数 next - prev)
+// 追いつき中(累計が次レベル分を既に超えている)は満タンにし、ライセンスと同じ「次の練習でレベルアップ」と出す。
+// animate=true は自分の記録を保存した直後だけ: 前回表示していた幅からアニメーションで伸ばし、
+// 「あと◯本」の数字も数えながら減らす(積み上がっている感覚を毎回の記録で得られるように)。
+// 代理記録のときは操作者自身の値は動かないので、呼び出し側で animate=false にする
+var levelMeterShownPct = null, levelMeterShownRemain = null, levelMeterCountTimer = null;
+function renderLevelMeter(animate){
+  var card = document.getElementById('levelMeterCard');
+  if(!card) return;
+  var lv = state.myLevel;
+  if(!lv || !lv.num || lv.prev == null || lv.next == null || lv.total == null){ card.classList.add('hidden'); return; }
+  var span = lv.next - lv.prev;
+  var remain = lv.next - lv.total;
+  var full = !!lv.catchingUp || remain <= 0;
+  var pct = full ? 100 : (span > 0 ? Math.max(0, Math.min(100, (lv.total - lv.prev) / span * 100)) : 100);
+  var remainText = full ? '次の練習でレベルアップ！' : 'あと' + remain + '本';
+  card.classList.remove('hidden');
+  var pill = document.getElementById('levelMeterPill');
+  var color = LEVEL_BADGE_COLORS[lv.tier] || LEVEL_BADGE_COLORS.green;
+  pill.textContent = 'Lv.' + lv.num; pill.style.color = color; pill.style.borderColor = color;
+  document.getElementById('levelMeterSub').textContent = full ? '本数はもう十分たまっています' : ('このレベルで ' + Math.max(0, lv.total - lv.prev) + '本 / ' + span + '本');
+  document.getElementById('levelMeterPct').textContent = Math.floor(pct) + '%';
+  var bar = document.getElementById('levelMeterBar');
+  var remainEl = document.getElementById('levelMeterRemain');
+  if(animate && levelMeterShownPct != null && pct !== levelMeterShownPct){
+    bar.style.transition = 'none'; bar.style.width = levelMeterShownPct + '%';
+    void bar.offsetWidth; // 前の幅を確実に描画させてから伸ばす
+    bar.style.transition = ''; bar.style.width = pct + '%';
+    card.classList.remove('meter-pop'); void card.offsetWidth; card.classList.add('meter-pop');
+    if(levelMeterShownRemain != null && remain > 0 && levelMeterShownRemain > remain){
+      var from = levelMeterShownRemain, to = remain, t0 = Date.now();
+      if(levelMeterCountTimer) clearInterval(levelMeterCountTimer);
+      remainEl.textContent = 'あと' + from + '本';
+      levelMeterCountTimer = setInterval(function(){
+        var k = Math.min(1, (Date.now() - t0) / 500);
+        remainEl.textContent = 'あと' + Math.round(from + (to - from) * k) + '本';
+        if(k >= 1){ clearInterval(levelMeterCountTimer); levelMeterCountTimer = null; }
+      }, 30);
+    } else {
+      remainEl.textContent = remainText;
+    }
+  } else {
+    bar.style.width = pct + '%';
+    remainEl.textContent = remainText;
+  }
+  levelMeterShownPct = pct;
+  levelMeterShownRemain = remain > 0 ? remain : null;
+}
 // レベルアップの演出。1回の保存で複数段階まとめて上がることがあるため、
 // メーターが0%→100%まで伸びて弾ける→即0%に戻ってまた伸びる、を段階の数だけ自動で連続再生する
 // (「メーターが増えてレベル上がって」の連続を狙った演出。追いつき中の選手ほど一気に何段も見せて盛り上げる)。
@@ -1483,6 +1674,7 @@ function applyBootData(d, fromCache){
   state.trophyFamilies = d.trophyFamilies || [];
   state.myLevel = d.myLevel || null;
   renderLevelBadge();
+  renderLevelMeter(false);
   state.trophyTotal = d.trophyTotal || 0;
   state.myGoal = d.myGoal || { weeklyGoal: 0, public: false };
   renderTrophyNav();
@@ -2141,7 +2333,7 @@ onTap(document.getElementById('recSave'), async function(){
       // 進み具合(あと◯)は新規獲得が無くても毎回変わる。自分の記録の時だけ反映する(代理記録では相手の値なので使わない)
       if(res.trophyFamilies && res.trophyOwner === state.user.userId) state.trophyFamilies = res.trophyFamilies;
       // 表示レベル: myLevelは操作者自身の値なので常に反映。レベルアップの祝いは記録の持ち主が自分の時だけ
-      if(res.myLevel){ state.myLevel = res.myLevel; renderLevelBadge(); }
+      if(res.myLevel){ state.myLevel = res.myLevel; renderLevelBadge(); renderLevelMeter(res.trophyOwner === state.user.userId); }
       if(res.levelUp && res.trophyOwner === state.user.userId) celebrateLevelUp(res.levelUp);
       // トロフィーの新規獲得(記録の持ち主が対象。代理記録なら相手の獲得としてホスト画面でも祝う)
       if(res.newTrophies && res.newTrophies.length){
@@ -3686,7 +3878,7 @@ var SKINS = [
     'left:32px;top:14px;width:56px;height:6px;border-radius:999px;background:#0F766E',
     'left:18px;top:36px;width:22px;height:22px;border-radius:50%;background:#0F766E;border:2px solid #FFFFFF',
     'right:16px;top:38px;width:22px;height:22px;border-radius:50%;background:#0F766E;border:2px solid #FFFFFF' ] },
-    tones: [{ id: 'teal', name: 'ティール', sw: ['#EEF4FF', '#0F766E', '#FFFFFF'] }, { id: 'blue', name: 'ブルー', sw: ['#EEF4FF', '#1D4ED8', '#FFFFFF'] }, { id: 'pink', name: 'ピンク', sw: ['#EEF4FF', '#BE185D', '#FFFFFF'] }, { id: 'orange', name: 'オレンジ', sw: ['#EEF4FF', '#C2410C', '#FFFFFF'] }, { id: 'purple', name: 'パープル', sw: ['#EEF4FF', '#6D28D9', '#FFFFFF'] }] },
+    tones: [{ id: 'teal', name: 'ティール', sw: ['#EEF4FF', '#0F766E', '#FFFFFF'] }, { id: 'blue', name: 'ブルー', sw: ['#EEF4FF', '#1D4ED8', '#FFFFFF'] }, { id: 'pink', name: 'ピンク', sw: ['#EEF4FF', '#BE185D', '#FFFFFF'] }, { id: 'orange', name: 'オレンジ', sw: ['#EEF4FF', '#C2410C', '#FFFFFF'] }, { id: 'purple', name: 'パープル', sw: ['#EEF4FF', '#6D28D9', '#FFFFFF'] }, { id: 'green', name: 'グリーン', sw: ['#EEF4FF', '#15803D', '#FFFFFF'] }] },
   { id: 'hardwood', name: '体育館の床', prev: { bg: 'repeating-linear-gradient(90deg,#E3B87F 0 18px,#C99A5E 18px 19px,#DCAE73 19px 37px,#C99A5E 37px 38px)', parts: [
     'left:50%;top:0;width:40px;margin-left:-20px;height:32px;background:#B42318;border:2px solid #FFFFFF;border-top:none',
     'left:10px;right:10px;top:-40px;height:92px;border:2px solid #FFFFFF;border-top:none;border-radius:0 0 999px 999px',
@@ -3712,7 +3904,26 @@ var SKINS = [
     'left:16px;top:34px;width:22px;height:22px;border-radius:50%;background:#FFB347;border:2px solid #FFFFFF',
     'left:56px;top:40px;width:22px;height:22px;border-radius:50%;background:#FFB347;border:2px solid #FFFFFF',
     'right:14px;top:32px;width:22px;height:22px;border-radius:50%;background:#FFB347;border:2px solid #FFFFFF' ] },
-    tones: [{ id: 'standard', name: '標準', sw: ['#2A1245', '#FFB347', '#2B1647'] }] }
+    tones: [{ id: 'standard', name: '標準', sw: ['#2A1245', '#FFB347', '#2B1647'] }] },
+  { id: 'galaxy', name: 'ギャラクシー', prev: { bg: '#050914', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:6px;background:#0B1230;border:1px solid #2E3E7A',
+    'left:16px;top:32px;width:22px;height:22px;border-radius:50%;background:#0B1230;border:2px solid #4DE3FF;box-shadow:0 0 6px #4DE3FF',
+    'left:56px;top:40px;width:22px;height:22px;border-radius:50%;background:#0B1230;border:2px solid #4DE3FF;box-shadow:0 0 6px #4DE3FF',
+    'right:14px;top:30px;width:22px;height:22px;border-radius:50%;background:#0B1230;border:2px solid #4DE3FF;box-shadow:0 0 6px #4DE3FF' ] },
+    tones: [{ id: 'violet', name: 'バイオレット', sw: ['#050914', '#8B7CFF', '#0B1230'] }, { id: 'blue', name: 'ブルー', sw: ['#050914', '#4DE3FF', '#0B1230'] }, { id: 'pink', name: 'ピンク', sw: ['#050914', '#FF7AC8', '#0B1230'] }, { id: 'green', name: 'グリーン', sw: ['#050914', '#5CF2B8', '#0B1230'] }] },
+  { id: 'candy', name: 'キャンディ', prev: { bg: '#FFF6FB', parts: [
+    'left:6px;right:6px;top:6px;height:22px;border-radius:12px;background:#FFFFFF;border:2px solid #FFD3E8',
+    'left:12px;top:10px;width:14px;height:14px;border-radius:50%;background:#C2185B',
+    'left:32px;top:14px;width:56px;height:6px;border-radius:999px;background:#FFB3D9',
+    'left:18px;top:36px;width:22px;height:22px;border-radius:50%;background:#C2185B;border:2px solid #FFFFFF',
+    'right:16px;top:38px;width:22px;height:22px;border-radius:50%;background:#C2185B;border:2px solid #FFFFFF' ] },
+    tones: [{ id: 'pink', name: 'ピンク', sw: ['#FFF6FB', '#C2185B', '#FFFFFF'] }, { id: 'mint', name: 'ミント', sw: ['#FFF6FB', '#0B6E4F', '#FFFFFF'] }, { id: 'lemon', name: 'レモン', sw: ['#FFF6FB', '#9A5B00', '#FFFFFF'] }, { id: 'grape', name: 'グレープ', sw: ['#FFF6FB', '#7C3AED', '#FFFFFF'] }] },
+  { id: 'christmas', name: 'クリスマス', prev: { bg: '#0C241A', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:6px;background:#123324;border:1px solid #7A5C14',
+    'left:16px;top:32px;width:22px;height:22px;border-radius:50%;background:#C8102E;border:2px solid #FFD166',
+    'left:56px;top:38px;width:22px;height:22px;border-radius:50%;background:#C8102E;border:2px solid #FFD166',
+    'right:14px;top:30px;width:22px;height:22px;border-radius:50%;background:#C8102E;border:2px solid #FFD166' ] },
+    tones: [{ id: 'tree', name: 'ツリー', sw: ['#0C241A', '#FF8585', '#123324'] }, { id: 'snow', name: '雪', sw: ['#F4F9FC', '#0E6BA8', '#FFFFFF'] }, { id: 'gold', name: 'ゴールド', sw: ['#0B1026', '#FFC53D', '#131A38'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
 function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
@@ -3729,15 +3940,81 @@ function syncSkinAccess(){
     try{ localStorage.removeItem(SKIN_STORAGE_KEY); localStorage.removeItem(TONE_STORAGE_KEY); }catch(e){}
   }
 }
-function skinSwatchStyle(t){
-  return 'background:linear-gradient(90deg,'+t.sw[0]+' 0 34%,'+t.sw[1]+' 34% 67%,'+t.sw[2]+' 67% 100%)';
+// 色違いの見本: 3色を並べただけでは実際の色使いが伝わらないため、そのトーンの色で描いた
+// 「記録画面のミニチュア」(ヘッダー+コート+スポット+ボタン)を見本にする。
+// 形の個性はジャンルごとの SKIN_MINI_PROFILES、色はトーンの sw(背景/アクセント/サーフェス)から取る
+var SKIN_MINI_PROFILES = {
+  classic:    { rx: 3, dot: 'fill' },
+  pixel:      { rx: 0, dot: 'ring', line: '#F2F2F2' },
+  arcade:     { rx: 1, dot: 'ring2', glow: true },
+  gbgreen:    { rx: 0, dot: 'ink' },
+  scoreboard: { rx: 3, dot: 'ringbg', glow: true },
+  chalk:      { rx: 3, dot: 'ring', dotWidth: 2.5, line: '#CFE3D8', dash: true },
+  round:      { rx: 6, dot: 'fill' },
+  hardwood:   { rx: 3, dot: 'paper', line: '#FFFFFF', bgPrev: true, courtClear: true },
+  jersey:     { rx: 0, dot: 'jersey', band: true },
+  sakura:     { rx: 6, dot: 'fill' },
+  sunset:     { rx: 4, dot: 'fill', bgPrev: true },
+  galaxy:     { rx: 3, dot: 'ring', glow: true },
+  candy:      { rx: 6, dot: 'fill', headerStroke: true },
+  christmas:  { rx: 6, dot: 'fill' }
+};
+function skinMiniBg(sk, t){
+  var p = SKIN_MINI_PROFILES[sk.id] || {};
+  return p.bgPrev ? sk.prev.bg : t.sw[0]; // 床や夕焼けなど背景自体が絵のジャンルは、ジャンル見本の背景を使う
+}
+function skinMiniSvg(sk, t){
+  var p = SKIN_MINI_PROFILES[sk.id] || { rx: 3, dot: 'fill' };
+  var bg = t.sw[0], ac = t.sw[1], sf = t.sw[2];
+  var line = p.line || ac;
+  var s = '<svg viewBox="0 0 120 64" aria-hidden="true" focusable="false">';
+  // ヘッダー(タイトルの帯)。ユニフォームだけは主色の帯+差し色の線という専用の形
+  if(p.band){
+    s += '<rect x="0" y="0" width="120" height="12" fill="'+ac+'"/>'
+      + '<rect x="0" y="12" width="120" height="2.5" fill="'+sf+'"/>'
+      + '<circle cx="10" cy="6" r="3.2" fill="'+sf+'"/>'
+      + '<rect x="17" y="4" width="30" height="4" fill="'+sf+'" opacity=".65"/>';
+  } else {
+    var hStroke = p.dash ? ' stroke="'+line+'" stroke-width="1.2" stroke-dasharray="3 2"'
+      : p.headerStroke ? ' stroke="'+ac+'" stroke-opacity=".45" stroke-width="2"'
+      : p.line ? ' stroke="'+p.line+'" stroke-width="1.2"'
+      : ' stroke="'+ac+'" stroke-opacity=".3"';
+    s += '<rect x="5" y="4" width="110" height="12" rx="'+p.rx+'" fill="'+sf+'"'+(p.dash ? ' fill-opacity=".3"' : '')+hStroke+'/>'
+      + '<circle cx="12" cy="10" r="3.2" fill="'+ac+'"/>'
+      + '<rect x="19" y="8" width="30" height="4" fill="'+ac+'" opacity=".55"/>'
+      + '<rect x="99" y="7.5" width="12" height="5" rx="2.5" fill="'+ac+'"/>';
+  }
+  // コート(枠とセンターラインとサークル)
+  s += '<rect x="5" y="20" width="110" height="31" rx="'+Math.min(p.rx, 4)+'" fill="'+sf+'" fill-opacity="'+(p.courtClear ? '0' : '.55')+'" stroke="'+line+'" stroke-opacity=".6" stroke-width="1.5"/>'
+    + '<line x1="60" y1="20" x2="60" y2="51" stroke="'+line+'" stroke-opacity=".6" stroke-width="1.2"/>'
+    + '<circle cx="60" cy="35.5" r="7" fill="none" stroke="'+line+'" stroke-opacity=".6" stroke-width="1.2"/>';
+  // スポットのドット(描き方はジャンルの実際のスポットに合わせる)
+  var dotAttr = {
+    fill:   'fill="'+ac+'" stroke="#FFFFFF" stroke-width="1.5"',
+    ring:   'fill="'+sf+'" stroke="'+ac+'" stroke-width="'+(p.dotWidth || 2)+'"',
+    ring2:  'fill="'+bg+'" stroke="'+sf+'" stroke-width="2"',
+    ringbg: 'fill="'+bg+'" stroke="'+ac+'" stroke-width="2"',
+    ink:    'fill="'+ac+'"',
+    paper:  'fill="'+sf+'" stroke="'+ac+'" stroke-width="2"',
+    jersey: 'fill="'+ac+'" stroke="'+sf+'" stroke-width="2"'
+  }[p.dot] || ('fill="'+ac+'" stroke="#FFFFFF" stroke-width="1.5"');
+  [[30, 29], [50, 43], [88, 30]].forEach(function(pt){
+    if(p.glow) s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="7.5" fill="'+(p.dot === 'ring2' ? sf : ac)+'" opacity=".3"/>';
+    s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" '+dotAttr+'/>';
+  });
+  // 下部のボタン風の帯
+  s += '<rect x="38" y="54" width="44" height="6" rx="3" fill="'+ac+'"/>';
+  return s + '</svg>';
+}
+function skinMiniHtml(sk, t){
+  return '<span class="skin-prev skin-mini tone-mini" aria-hidden="true" style="background:'+skinMiniBg(sk, t)+'">'+skinMiniSvg(sk, t)+'</span>';
 }
 function skinLabel(sk, t){ return sk.tones.length > 1 ? sk.name + '／' + t.name : sk.name; }
 // 設定のカード: いまの見た目の見本と名前
 function renderSkinNow(){
   var sk = skinById(currentSkinId), t = toneById(sk, currentToneId);
   var sw = document.getElementById('skinNowSwatch'), nm = document.getElementById('skinNowName');
-  if(sw) sw.setAttribute('style', skinSwatchStyle(t));
+  if(sw){ sw.style.background = skinMiniBg(sk, t); sw.innerHTML = skinMiniSvg(sk, t); }
   if(nm) nm.textContent = skinLabel(sk, t);
 }
 var skinSheetFamily = null; // 色を選ぶ画面で開いているジャンル(nullならジャンル一覧)
@@ -3779,7 +4056,7 @@ function renderSkinSheet(){
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'tone-opt'; b.dataset.skin = fam.id; b.dataset.tone = t.id;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.innerHTML = '<span class="tone-swatch" aria-hidden="true" style="'+skinSwatchStyle(t)+'"></span>'
+      b.innerHTML = skinMiniHtml(fam, t)
         + '<span class="tone-name">'+esc(t.name)+'</span>'
         + '<span class="skin-state">'+(on ? '✓ 使用中' : 'えらぶ')+'</span>';
       onTap(b, function(){

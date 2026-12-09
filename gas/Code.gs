@@ -1186,7 +1186,9 @@ function levelInfo_(shown, totalAttempts) {
   var trueLv = computeLicenseLevel_(totalAttempts);
   var tier = LICENSE_LEVEL_COLORS[0].tier;
   LICENSE_LEVEL_COLORS.forEach(function (c) { if (shown >= c.minLevel) tier = c.tier; });
-  return { num: shown, tier: tier, next: licenseLevelNeed_(shown + 1), trueNum: trueLv.num, catchingUp: shown < trueLv.num };
+  // prev/total は記録タブのレベルメーター用(現レベルの開始本数と本人の累計試投数)。
+  // 表示レベル基準の進捗をクライアント側で計算できるよう、myLevelを返す全経路で共通に含める
+  return { num: shown, tier: tier, next: licenseLevelNeed_(shown + 1), prev: licenseLevelNeed_(shown), total: totalAttempts, trueNum: trueLv.num, catchingUp: shown < trueLv.num };
 }
 function getShownLevel_(userId, totalAttempts, map) {
   var m = map || shownLevelMap_();
