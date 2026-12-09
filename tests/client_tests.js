@@ -655,67 +655,109 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(p.el('who').textContent, '新しい名前 さん');
   });
 
-  // ---- 着せ替え(端末ごとに保存・サーバーには送らない) ----
-  const skinAttr = (c) => c.document.documentElement.getAttribute('data-skin');
+  // ---- 着せ替え(ジャンル+色違い。端末ごとに保存・サーバーには送らない) ----
+  const attr = (c, k) => c.document.documentElement.getAttribute(k);
+  const skinAttr = (c) => attr(c, 'data-skin');
+  const toneAttr = (c) => attr(c, 'data-tone');
   const fontLinks = (c) => c.document.head._children.filter((x) => x.rel === 'stylesheet').map((x) => x.href);
-  const pickerBtn = (c, id) => c.el('skinPicker')._children.find((b) => b.dataset.skin === id);
+  const sheetBtns = (c) => c.el('skinSheetBody')._children[0]._children;
+  const genreBtn = (c, id) => sheetBtns(c).find((b) => b.dataset.skin === id);
+  const toneBtn = (c, id) => sheetBtns(c).find((b) => b.dataset.tone === id);
+  const isOpen = (c) => c.el('skinSheetBg').classList.contains('open');
   const tapEl = (el) => Promise.all((el._listeners.click || []).map((f) => f({ preventDefault() {}, target: el })));
   const TESTER = 'Ub47dc7fc4f136b8bd1551dbb2df86d68'; // 試験期間中に着せ替えを使える人(index.html の SKIN_TESTER_IDS)
 
-  await test('着せ替え(試験期間): 対象のID以外には、カードが隠れ、端末に残っていた着せ替えも「いつもの」に戻る。対象のIDだけカードが出る', async () => {
-    const c = await boot({ localStorage: { skin_v1: 'pixel' } }); // 対象外のID(Uself)で、着せ替えが残っている端末
-    assert.ok(c.el('skinCard').classList.contains('hidden'), '対象外の人にカードが出ている');
-    assert.strictEqual(skinAttr(c), null, '対象外の人に着せ替えが残っている');
-    assert.strictEqual(c.store.get('skin_v1'), undefined);
-    c.run("SKIN_TESTER_IDS.push('Uself'); syncSkinAccess()");
-    assert.ok(!c.el('skinCard').classList.contains('hidden'), '対象のIDなのにカードが出ない');
-    c.run('renderSkinPicker()');
-    await tapEl(pickerBtn(c, 'round'));
-    assert.strictEqual(skinAttr(c), 'round');
-    assert.strictEqual(c.run("SKIN_TESTER_IDS.length"), 2);
-  });
-
-  await test('着せ替え: 何も選んでいない端末は「いつもの」のまま。印(data-skin)も付けず、フォントも読み込まない', async () => {
+  await test('着せ替え: 何も選んでいない端末は「いつもの」のまま。印(data-skin/data-tone)も付けず、フォントも読み込まない', async () => {
     const c = await boot({ userId: TESTER });
     assert.strictEqual(c.ctx.currentSkinId, 'classic');
     assert.strictEqual(skinAttr(c), null);
+    assert.strictEqual(toneAttr(c), null);
     assert.deepStrictEqual(fontLinks(c), []);
   });
 
-  await test('着せ替え: 保存済みの「ドット」は起動直後に当たり、ドット用のフォントだけ1回読み込む', async () => {
-    const c = await boot({ userId: TESTER, localStorage: { skin_v1: 'pixel' } });
+  await test('着せ替え: 保存済みの「ドット/ピンク」は起動直後に当たり、ドット用のフォントだけ1回読み込む', async () => {
+    const c = await boot({ userId: TESTER, localStorage: { skin_v1: 'pixel', tone_v1: 'pink' } });
     assert.strictEqual(skinAttr(c), 'pixel');
+    assert.strictEqual(toneAttr(c), 'pink');
     const links = fontLinks(c);
     assert.strictEqual(links.length, 1, 'フォントの読み込みが1回でない: ' + links.join(','));
     assert.ok(/DotGothic16/.test(links[0]), links[0]);
   });
 
-  await test('着せ替え: 知らない値が保存されていたら「いつもの」に戻す(壊れた見た目で起動しない)', async () => {
-    const c = await boot({ userId: TESTER, localStorage: { skin_v1: 'neon<script>' } });
+  await test('着せ替え: 色違いが標準・未保存・別ジャンルの色なら、そのジャンルの標準色になる。知らないジャンルは「いつもの」に戻す', async () => {
+    const a = await boot({ userId: TESTER, localStorage: { skin_v1: 'pixel' } });
+    assert.strictEqual(skinAttr(a), 'pixel');
+    assert.strictEqual(toneAttr(a), null, '色違いが未保存なのに印が付いた');
+    const b = await boot({ userId: TESTER, localStorage: { skin_v1: 'pixel', tone_v1: 'amber' } }); // amberはスコアボードの色
+    assert.strictEqual(skinAttr(b), 'pixel');
+    assert.strictEqual(toneAttr(b), null, '別ジャンルの色違いが当たった');
+    const c = await boot({ userId: TESTER, localStorage: { skin_v1: 'neon<script>', tone_v1: 'pink' } });
     assert.strictEqual(c.ctx.currentSkinId, 'classic');
     assert.strictEqual(skinAttr(c), null);
+    assert.strictEqual(toneAttr(c), null);
+    const d = await boot({ userId: TESTER, localStorage: { skin_v1: 'classic', tone_v1: 'blue' } });
+    assert.strictEqual(skinAttr(d), 'classic', '「いつもの」の色違いはジャンルの印も要る');
+    assert.strictEqual(toneAttr(d), 'blue');
   });
 
-  await test('着せ替え: 設定で選ぶと、その場で見た目が変わり、端末に保存され、通信は発生しない。いつものに戻すと印が消える', async () => {
+  await test('着せ替え(試験期間): 対象のID以外には、カードが隠れ、端末に残っていた着せ替えも「いつもの」に戻る。対象のIDだけカードが出る', async () => {
+    const c = await boot({ localStorage: { skin_v1: 'pixel', tone_v1: 'pink' } }); // 対象外のID(Uself)で、着せ替えが残っている端末
+    assert.ok(c.el('skinCard').classList.contains('hidden'), '対象外の人にカードが出ている');
+    assert.strictEqual(skinAttr(c), null, '対象外の人に着せ替えが残っている');
+    assert.strictEqual(toneAttr(c), null, '対象外の人に色違いが残っている');
+    assert.strictEqual(c.store.get('skin_v1'), undefined);
+    assert.strictEqual(c.store.get('tone_v1'), undefined);
+    c.run("SKIN_TESTER_IDS.push('Uself'); syncSkinAccess()");
+    assert.ok(!c.el('skinCard').classList.contains('hidden'), '対象のIDなのにカードが出ない');
+  });
+
+  await test('着せ替え: 「変える」でシートが開き、ジャンル→色の順に選べる。選ぶとその場で変わり端末に保存され、通信は発生しない', async () => {
     const c = await boot({ userId: TESTER });
     c.reset();
-    c.run('renderSkinPicker()');
-    assert.strictEqual(c.el('skinPicker')._children.length, 5);
-    assert.strictEqual(pickerBtn(c, 'classic')._attrs['aria-pressed'], 'true');
-    assert.strictEqual(pickerBtn(c, 'jersey')._attrs['aria-pressed'], 'false');
-    await tapEl(pickerBtn(c, 'jersey'));
-    assert.strictEqual(skinAttr(c), 'jersey');
-    assert.strictEqual(c.store.get('skin_v1'), 'jersey');
-    assert.ok(/ユニフォーム/.test(c.el('toast').textContent), c.el('toast').textContent);
-    assert.strictEqual(pickerBtn(c, 'jersey')._attrs['aria-pressed'], 'true', '選んだものが「使用中」になっていない');
-    assert.strictEqual(pickerBtn(c, 'classic')._attrs['aria-pressed'], 'false');
-    await tapEl(pickerBtn(c, 'hardwood'));
-    await tapEl(pickerBtn(c, 'jersey'));
-    assert.strictEqual(fontLinks(c).filter((h) => /Dela/.test(h)).length, 1, '同じフォントを二度読み込んだ');
-    assert.ok(!fontLinks(c).some((h) => /family=$|undefined/.test(h)), '体育館の床でフォントを読み込もうとした');
-    await tapEl(pickerBtn(c, 'classic'));
+    await tapEl(c.el('skinOpenBtn'));
+    assert.ok(isOpen(c), 'シートが開かない');
+    assert.strictEqual(sheetBtns(c).length, c.run('SKINS.length'), 'ジャンル一覧の数が合わない');
+    assert.strictEqual(genreBtn(c, 'classic')._attrs['aria-pressed'], 'true');
+    assert.ok(c.el('skinSheetBack').classList.contains('hidden'), 'ジャンル一覧に「もどる」が出ている');
+    // 色違いのあるジャンルを押す → 色の一覧になる(まだ変わらない)
+    await tapEl(genreBtn(c, 'pixel'));
+    assert.strictEqual(skinAttr(c), null, 'ジャンルを押しただけで変わった');
+    assert.ok(!c.el('skinSheetBack').classList.contains('hidden'), '色の一覧に「もどる」が無い');
+    assert.strictEqual(sheetBtns(c).length, 8, 'ドットの色は8種類のはず');
+    await tapEl(toneBtn(c, 'pink'));
+    assert.strictEqual(skinAttr(c), 'pixel');
+    assert.strictEqual(toneAttr(c), 'pink');
+    assert.strictEqual(c.store.get('skin_v1'), 'pixel');
+    assert.strictEqual(c.store.get('tone_v1'), 'pink');
+    assert.ok(/ドット／ピンク/.test(c.el('toast').textContent), c.el('toast').textContent);
+    assert.ok(isOpen(c), '色を選んだらシートは開いたまま(続けて試せる)');
+    assert.strictEqual(toneBtn(c, 'pink')._attrs['aria-pressed'], 'true');
+    assert.strictEqual(toneBtn(c, 'gold')._attrs['aria-pressed'], 'false');
+    assert.strictEqual(c.el('skinNowName').textContent, 'ドット／ピンク');
+    await tapEl(toneBtn(c, 'gold')); // 標準色に戻す → 色の印だけ消える
+    assert.strictEqual(skinAttr(c), 'pixel');
+    assert.strictEqual(toneAttr(c), null);
+    // もどる → ジャンル一覧。1種類だけのジャンルは、押すとそのまま変わってシートが閉じる
+    await tapEl(c.el('skinSheetBack'));
+    assert.strictEqual(sheetBtns(c).length, c.run('SKINS.length'));
+    await tapEl(genreBtn(c, 'chalk'));
+    assert.strictEqual(skinAttr(c), 'chalk');
+    assert.strictEqual(toneAttr(c), null);
+    assert.ok(!isOpen(c), '1種類のジャンルを選んだらシートが閉じる');
+    // 「いつもの」の標準色に戻すと、印が全部消える
+    await tapEl(c.el('skinOpenBtn'));
+    await tapEl(genreBtn(c, 'classic'));
+    await tapEl(toneBtn(c, 'blue'));
+    assert.strictEqual(skinAttr(c), 'classic');
+    assert.strictEqual(toneAttr(c), 'blue');
+    await tapEl(toneBtn(c, 'orange'));
     assert.strictEqual(skinAttr(c), null);
+    assert.strictEqual(toneAttr(c), null);
     assert.strictEqual(c.store.get('skin_v1'), 'classic');
+    assert.strictEqual(fontLinks(c).filter((h) => /DotGothic16/.test(h)).length, 1, '同じフォントを二度読み込んだ');
+    // 背景(シートの外)を押すと閉じる
+    await Promise.all((c.el('skinSheetBg')._listeners.click || []).map((f) => f({ target: { id: 'skinSheetBg' } })));
+    assert.ok(!isOpen(c), '背景を押しても閉じない');
     await flush(30);
     assert.strictEqual(c.calls.length, 0, '着せ替えで通信が発生した: ' + c.calls.map((x) => x.action).join(','));
   });
@@ -724,6 +766,60 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     const c = await boot({ userId: TESTER });
     assert.strictEqual(c.run("colorWithAlpha('#ff7a1a', .15)"), 'rgba(255,122,26,0.15)');
     assert.strictEqual(c.run("skinColor('--accent', '#ff7a1a')"), '#ff7a1a', '色を読めない環境で いつもの色にならない');
+  });
+
+  await test('着せ替え: 一覧・許可リスト・見た目の定義(CSS)・見本がそろい、全種類で文字と背景の読みやすさ(コントラスト比4.5以上)を満たす', async () => {
+    const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+    const c = await boot({ userId: TESTER });
+    const skins = JSON.parse(JSON.stringify(c.run('SKINS')));
+    const toneIds = JSON.parse(JSON.stringify(c.run('SKIN_TONE_IDS')));
+    assert.deepStrictEqual(skins.map((x) => x.id), Object.keys(toneIds), '一覧(SKINS)と許可リストの順番・中身がずれている');
+    skins.forEach((sk) => {
+      assert.deepStrictEqual(sk.tones.map((t) => t.id), toneIds[sk.id], sk.id + ' の色違いの一覧がずれている');
+      assert.ok(sk.prev.parts.length >= 3, sk.id + ' の見本が空');
+      sk.tones.forEach((t) => assert.strictEqual(t.sw.length, 3, sk.id + '/' + t.id + ' の見本の色が3つでない'));
+    });
+    // CSSの切り出し(ブロックの先頭〜次の「改行+2スペース+}」)
+    const blockAt = (head) => { const from = html.indexOf(head); if (from < 0) return null; return html.slice(from + head.length, html.indexOf('\n  }', from)); };
+    const varsOf = (body) => { const o = {}; (body.match(/--[a-z0-9-]+:[^;]+;/g) || []).forEach((d) => { const i = d.indexOf(':'); o[d.slice(0, i)] = d.slice(i + 1, -1).trim(); }); return o; };
+    const root = varsOf(blockAt(':root{'));
+    const mustHave = ['--bg', '--card', '--fg', '--muted', '--accent', '--on-accent', '--spot-bg', '--spot-fg', '--nav-bg', '--toast-bg', '--court-line'];
+    const hexToRgb = (h) => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map((x) => x + x).join(''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+    const lum = (rgb) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); };
+    const ratio = (a, b) => { const la = lum(hexToRgb(a)), lb = lum(hexToRgb(b)); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+    const PAIRS = [['--fg', '--bg'], ['--fg', '--card'], ['--fg', '--card2'], ['--muted', '--bg'], ['--muted', '--card'], ['--muted', '--card2'],
+      ['--accent', '--card'], ['--accent', '--card2'], ['--accent2', '--card'], ['--good', '--card'], ['--bad', '--card'], ['--gold', '--card'],
+      ['--tier-green', '--card'], ['--tier-purple', '--card'], ['--on-accent', '--accent'], ['--on-accent-chip', '--accent'],
+      ['--spot-fg', '--spot-bg'], ['--nav-fg', '--nav-bg'], ['--nav-active', '--nav-bg'], ['--toast-fg', '--toast-bg']];
+    const bad = [];
+    skins.forEach((sk) => {
+      const famBody = sk.id === 'classic' ? '' : blockAt('html[data-skin="' + sk.id + '"]{');
+      assert.ok(famBody !== null, sk.id + ' の見た目の定義がない');
+      const fam = varsOf(famBody);
+      sk.tones.forEach((t, idx) => {
+        let toneVars = {};
+        if (idx > 0) {
+          const tb = blockAt('html[data-skin="' + sk.id + '"][data-tone="' + t.id + '"]{');
+          assert.ok(tb !== null, sk.id + '/' + t.id + ' の色違いの定義がない');
+          toneVars = varsOf(tb);
+        }
+        const merged = Object.assign({}, root, fam, toneVars);
+        const ver = Object.assign({}, merged);
+        // 定義していない変数名を使っていないか(打ち間違いで色が効かなくなるのを防ぐ)
+        Object.keys(fam).concat(Object.keys(toneVars)).forEach((v) => assert.ok(Object.prototype.hasOwnProperty.call(root, v), sk.id + '/' + t.id + ' が未定義の変数 ' + v + ' を使っている'));
+        if (sk.id !== 'classic') mustHave.forEach((v) => assert.ok(Object.prototype.hasOwnProperty.call(merged, v), sk.id + ' に ' + v + ' がない'));
+        const val = (name) => { let v = ver[name]; for (let i = 0; i < 5 && v && v.indexOf('var(') === 0; i++) v = ver[v.slice(4, v.indexOf(')'))]; return v; };
+        PAIRS.forEach((p) => {
+          const a = val(p[0]), b = val(p[1]);
+          const isHex = (x) => typeof x === 'string' && /^#[0-9a-fA-F]{3,6}$/.test(x);
+          if (!isHex(a) || !isHex(b)) return; // 半透明などは対象外
+          if (sk.id === 'classic' && p[0] === '--on-accent-chip') return; // 「いつもの」は変更前と同じ見た目を保つ約束(前からの白文字)なので対象外
+          const r = ratio(a, b);
+          if (r < 4.5) bad.push(sk.id + '/' + t.id + ' ' + p[0] + ' ' + a + ' on ' + p[1] + ' ' + b + ' = ' + r.toFixed(2));
+        });
+      });
+    });
+    assert.deepStrictEqual(bad, [], '読みにくい組み合わせ:\n     ' + bad.join('\n     '));
   });
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');

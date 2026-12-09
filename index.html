@@ -7,19 +7,45 @@
 <!-- 着せ替え: 画面を描く前に、この端末で選ばれている着せ替えを当てる(一瞬いつもの色が見えてから変わる「ちらつき」を防ぐため)。
      文字の形(フォント)が要る着せ替えだけ、その時にだけ読み込む(選んでいない人の通信を増やさないため) -->
 <script>
-var SKIN_STORAGE_KEY = 'skin_v1';
+var SKIN_STORAGE_KEY = 'skin_v1';   // ジャンル
+var TONE_STORAGE_KEY = 'tone_v1';   // ジャンルの中の色違い
 // 公開前の試験期間: 「きせかえ」は下のIDの人にだけ出す(他の人には、カードも見た目の切り替えも出ない)。
 // 全員に出すときは SKIN_TESTER_IDS を null にする。IDはサーバー側の運営IDと同じ(すでに公開リポジトリにある値)。
 // 起動時の控え描画はこのスクリプトより前の位置では走らないよう、必ずここ(<head>)に置く
 var SKIN_TESTER_IDS = ['Ub47dc7fc4f136b8bd1551dbb2df86d68'];
+// ジャンルごとの色違いの一覧。先頭が標準(標準は html に印を付けない)。見本と名前は下のメインスクリプトの SKINS にある
+var SKIN_TONE_IDS = {
+  classic: ['orange', 'blue', 'green', 'pink', 'purple', 'red', 'yellow', 'teal'],
+  pixel: ['gold', 'pink', 'mint', 'red', 'orange', 'blue', 'purple', 'mono'],
+  arcade: ['blue', 'green', 'orange', 'purple', 'red'],
+  gbgreen: ['standard'],
+  scoreboard: ['amber', 'green', 'red', 'blue', 'white'],
+  chalk: ['standard'],
+  round: ['teal', 'blue', 'pink', 'orange', 'purple'],
+  hardwood: ['standard'],
+  jersey: ['navy', 'red', 'green', 'purple', 'black', 'blue'],
+  sakura: ['standard'],
+  sunset: ['standard']
+};
+var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
 var currentSkinId = 'classic';
+var currentToneId = 'orange';
 var skinFontLoaded = {};
-var SKIN_FONTS = { pixel: 'family=DotGothic16', round: 'family=M+PLUS+Rounded+1c:wght@400;700;800', jersey: 'family=Dela+Gothic+One' };
-function skinIsKnown(id){ return id === 'classic' || id === 'pixel' || id === 'round' || id === 'hardwood' || id === 'jersey'; }
-function setSkinAttr(id){
-  currentSkinId = id;
+var SKIN_FONTS = {
+  pixel: 'family=DotGothic16', arcade: 'family=DotGothic16', gbgreen: 'family=DotGothic16', scoreboard: 'family=DotGothic16',
+  chalk: 'family=Yomogi', round: 'family=M+PLUS+Rounded+1c:wght@400;700;800', sakura: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
+  jersey: 'family=Dela+Gothic+One'
+};
+function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
+function toneIsKnown(id, t){ return skinIsKnown(id) && SKIN_TONE_IDS[id].indexOf(t) !== -1; }
+function setSkinAttr(id, tone){
+  if(!skinIsKnown(id)) id = 'classic';
+  if(!toneIsKnown(id, tone)) tone = SKIN_TONE_IDS[id][0];
+  currentSkinId = id; currentToneId = tone;
   var root = document.documentElement;
-  if(id === 'classic') root.removeAttribute('data-skin'); else root.setAttribute('data-skin', id);
+  var isDefaultTone = tone === SKIN_TONE_IDS[id][0];
+  if(id === 'classic' && isDefaultTone) root.removeAttribute('data-skin'); else root.setAttribute('data-skin', id);
+  if(isDefaultTone) root.removeAttribute('data-tone'); else root.setAttribute('data-tone', tone);
   // 同じフォントを二度読み込まない(着せ替えを行ったり来たりしても通信は1回だけ)
   if(SKIN_FONTS[id] && !skinFontLoaded[id] && document.head){
     var l = document.createElement('link'); l.rel = 'stylesheet';
@@ -29,9 +55,10 @@ function setSkinAttr(id){
   }
 }
 (function(){
-  var s = 'classic';
-  try{ s = localStorage.getItem(SKIN_STORAGE_KEY) || 'classic'; }catch(e){}
-  setSkinAttr(skinIsKnown(s) ? s : 'classic');
+  var s = 'classic', t = '';
+  try{ s = localStorage.getItem(SKIN_STORAGE_KEY) || 'classic'; t = localStorage.getItem(TONE_STORAGE_KEY) || ''; }catch(e){}
+  if(!skinIsKnown(s)){ s = 'classic'; t = ''; } // 知らないジャンルが保存されていたら、色違いの値も使わない
+  setSkinAttr(s, t);
 })();
 </script>
 <!-- 接続先へ事前にTLS接続しておき、スマホ回線での初回通信を速くする -->
@@ -97,7 +124,7 @@ function setSkinAttr(id){
   }
   html[data-skin="hardwood"]{
     --bg:#DCAE73; --card:#FFFDF8; --card2:#F5EDE1; --line:#E2D3BD;
-    --fg:#2A1B0F; --muted:#5A4634; --accent:#1E3A5F; --accent2:#B42318;
+    --fg:#2A1B0F; --muted:#4E3A28; --accent:#1E3A5F; --accent2:#B42318;
     --good:#15803D; --bad:#B42318; --court:#B42318;
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --bg-image:repeating-linear-gradient(90deg, #E3B87F 0 38px, #C99A5E 38px 39px, #DCAE73 39px 77px, #C99A5E 77px 78px);
@@ -121,16 +148,236 @@ function setSkinAttr(id){
     --court-floor:#FFFFFF; --court-paint:#E8ECF5; --court-line:#9AA6C2; --court-3p:#0E1F47; --court-board:#0E1F47; --court-rim:#D97706;
     --nav-bg:#0E1F47; --nav-border:4px solid #F5B700; --nav-fg:#C9D3EA; --nav-active:#F5B700;
     --toast-bg:#0E1F47; --chart-grid:#E3E8F1;
-    --gold:#A86E00; --tier-green:#15803D; --tier-purple:#6D28D9; --goal-low:#9AA6C2;
+    --gold:#946000; --tier-green:#15803D; --tier-purple:#6D28D9; --goal-low:#9AA6C2;
   }
-  /* ドット: 太字はドットフォントだと潰れるので、太さを機械的に付けない */
-  html[data-skin="pixel"] body{font-synthesis:none;}
+  /* ネオンアーケード: 黒地に光る水色とピンク(昔のゲームセンターの筐体) */
+  html[data-skin="arcade"]{
+    --bg:#07040F; --card:#120B24; --card2:#1E1238; --line:#5B2E9E;
+    --fg:#F5F0FF; --muted:#C9B8F0; --accent:#00F0FF; --accent2:#FF6FD0;
+    --good:#39FF88; --bad:#FF6B86; --court:#FF3DBE;
+    --on-accent:#07040F; --on-accent-chip:#07040F;
+    --font:"DotGothic16","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --radius:4px; --radius-sm:2px; --card-border:2px solid #00F0FF; --card-shadow:0 0 10px rgba(0,240,255,.35);
+    --spot-bg:#120B24; --spot-border:3px solid #FF3DBE; --spot-fg:#00F0FF; --spot-radius:0; --spot-shadow:0 0 10px #FF3DBE;
+    --label-shadow:1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000;
+    --court-floor:#0D0620; --court-paint:#1E1238; --court-line:#00F0FF; --court-3p:#FF3DBE; --court-board:#FFFFFF; --court-rim:#FFE600;
+    --nav-bg:#120B24; --nav-border:2px solid #00F0FF; --nav-fg:#C9B8F0; --nav-active:#00F0FF;
+    --toast-bg:#120B24; --toast-fg:#F5F0FF; --chart-grid:#2E1B54;
+    --gold:#FFE600; --tier-green:#39FF88; --tier-purple:#C792FF; --goal-low:#6B5B95;
+  }
+  html[data-skin="arcade"] h1{text-shadow:0 0 8px var(--accent);}
+  /* みどり4色: 昔の携帯ゲーム機の画面のように、濃淡の緑だけで組む(レベルの色分けも濃淡になる) */
+  html[data-skin="gbgreen"]{
+    --bg:#8BAC0F; --card:#9BBC0F; --card2:#8BAC0F; --line:#306230;
+    --fg:#0F380F; --muted:#173F17; --accent:#0F380F; --accent2:#1F4A1F;
+    --good:#0F380F; --bad:#6B1414; --court:#306230;
+    --on-accent:#9BBC0F; --on-accent-chip:#9BBC0F;
+    --font:"DotGothic16","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --radius:4px; --radius-sm:2px; --card-border:3px solid #0F380F;
+    --spot-bg:#0F380F; --spot-border:3px solid #306230; --spot-fg:#9BBC0F; --spot-radius:0; --spot-shadow:3px 3px 0 #306230;
+    --label-shadow:0 0 2px #8BAC0F, 0 0 2px #8BAC0F;
+    --court-floor:#8BAC0F; --court-paint:#9BBC0F; --court-line:#0F380F; --court-3p:#0F380F; --court-board:#0F380F; --court-rim:#306230;
+    --nav-bg:#9BBC0F; --nav-border:3px solid #0F380F; --nav-fg:#1B471B; --nav-active:#0F380F;
+    --toast-bg:#0F380F; --toast-fg:#9BBC0F; --chart-grid:#7F9F0B;
+    --gold:#0F380F; --tier-green:#0F380F; --tier-purple:#1F4A1F; --goal-low:#5C7F10;
+  }
+  html[data-skin="gbgreen"] nav button.active{font-weight:700;}
+  html[data-skin="gbgreen"] .toast{border:2px solid #9BBC0F;}
+  /* スコアボード: 黒地に琥珀色の電光表示 */
+  html[data-skin="scoreboard"]{
+    --bg:#0A0A0A; --card:#141414; --card2:#1F1F1F; --line:#3A3A3A;
+    --fg:#F2F2F2; --muted:#B8B8B8; --accent:#FFB000; --accent2:#FF7A6B;
+    --good:#5CFF7A; --bad:#FF6B5E; --court:#FFB000;
+    --on-accent:#0A0A0A; --on-accent-chip:#0A0A0A;
+    --font:"DotGothic16","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --radius:6px; --radius-sm:4px; --card-border:2px solid #3A3A3A;
+    --spot-bg:#0A0A0A; --spot-border:2px solid #FFB000; --spot-fg:#FFB000; --spot-radius:6px; --spot-shadow:0 0 8px rgba(255,176,0,.45);
+    --label-shadow:1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000;
+    --court-floor:#101010; --court-paint:#1F1F1F; --court-line:#5A5A5A; --court-3p:#FFB000; --court-board:#FFFFFF; --court-rim:#FF7A6B;
+    --nav-bg:#0F0F0F; --nav-border:2px solid #FFB000; --nav-fg:#B8B8B8; --nav-active:#FFB000;
+    --toast-bg:#FFB000; --toast-fg:#0A0A0A; --chart-grid:#2A2A2A;
+    --gold:#FFB000; --tier-green:#5CFF7A; --tier-purple:#C792FF; --goal-low:#666666;
+  }
+  html[data-skin="scoreboard"] h1{color:var(--accent);}
+  /* 作戦ボード: 黒板(深緑)に白とクリーム色のチョーク */
+  html[data-skin="chalk"]{
+    --bg:#1F4D3A; --card:#245843; --card2:#2D6B52; --line:#5E9A82;
+    --fg:#F7F7F0; --muted:#CFE3D8; --accent:#FFE066; --accent2:#FFB3C6;
+    --good:#8FF0A4; --bad:#FFB0BC; --court:#FFE066;
+    --on-accent:#1F3A2D; --on-accent-chip:#1F3A2D;
+    --font:"Yomogi","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.07), transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(0,0,0,.18), transparent 60%);
+    --radius:10px; --radius-sm:8px; --card-border:2px dashed #CFE3D8;
+    --spot-bg:#245843; --spot-border:3px solid #FFE066; --spot-fg:#FFE066; --spot-shadow:none;
+    --label-shadow:0 0 3px #1F4D3A, 0 0 3px #1F4D3A;
+    --court-floor:#1B4634; --court-paint:#2D6B52; --court-line:#F7F7F0; --court-3p:#FFE066; --court-board:#F7F7F0; --court-rim:#FF9EB5;
+    --nav-bg:#1B4634; --nav-border:2px dashed #CFE3D8; --nav-fg:#CFE3D8; --nav-active:#FFE066;
+    --toast-bg:#F7F7F0; --toast-fg:#1F3A2D; --chart-grid:#3F7A62;
+    --gold:#FFE066; --tier-green:#8FF0A4; --tier-purple:#D4B8FF; --goal-low:#7FA896;
+  }
+  /* さくら: 淡いピンクとやわらかい丸み */
+  html[data-skin="sakura"]{
+    --bg:#FFF1F5; --card:#FFFFFF; --card2:#FFE4EC; --line:#F7CFDC;
+    --fg:#4A2B3A; --muted:#7A5568; --accent:#C2255C; --accent2:#6741D9;
+    --good:#237A35; --bad:#C92A2A; --court:#E8590C;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --radius:20px; --radius-sm:14px; --card-border:1px solid #F7CFDC; --card-shadow:0 4px 14px rgba(194,37,92,.08);
+    --spot-bg:#C2255C; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(194,37,92,.35);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFF8FA; --court-paint:#FFE4EC; --court-line:#E5A3B8; --court-3p:#E5A3B8; --court-board:#4A2B3A; --court-rim:#C2255C;
+    --nav-bg:#FFFFFF; --nav-border:1px solid #F7CFDC; --nav-fg:#7A5568; --nav-active:#C2255C;
+    --toast-bg:#4A2B3A; --chart-grid:#F3DCE4;
+    --gold:#B45309; --tier-green:#237A35; --tier-purple:#6741D9; --goal-low:#C9A7B5;
+  }
+  /* 夕焼け: 紫からオレンジへ変わる空。カードは濃い色の不透明にして、どこでも文字が読めるようにする */
+  html[data-skin="sunset"]{
+    --bg:#2A1245; --card:#2B1647; --card2:#3B2260; --line:#5A3A85;
+    --fg:#FFF4E8; --muted:#E6CFE0; --accent:#FFB347; --accent2:#7FD4FF;
+    --good:#7CF0A0; --bad:#FF8FA3; --court:#FFB347;
+    --on-accent:#2A1245; --on-accent-chip:#2A1245;
+    --bg-image:linear-gradient(180deg, #2A1245 0%, #6B2A6B 45%, #D9486B 80%, #FF9A3C 100%);
+    --radius:16px; --radius-sm:12px; --card-border:1px solid #5A3A85; --card-shadow:0 4px 16px rgba(20,6,36,.45);
+    --spot-bg:#FFB347; --spot-border:3px solid #FFFFFF; --spot-fg:#2A1245; --spot-shadow:0 2px 8px rgba(20,6,36,.5);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#1D0C33; --court-paint:#3B2260; --court-line:#E6CFE0; --court-3p:#FFB347; --court-board:#FFFFFF; --court-rim:#FF6B9A;
+    --nav-bg:#2B1647; --nav-border:1px solid #5A3A85; --nav-fg:#E6CFE0; --nav-active:#FFB347;
+    --toast-bg:#FFF4E8; --toast-fg:#2A1245; --chart-grid:#4A2E75;
+    --gold:#FFD166; --tier-green:#7CF0A0; --tier-purple:#C9A7FF; --goal-low:#8F7AA8;
+  }
+  /* ===== 色違い: ジャンルの設定のうち、変わる値だけを上書きする ===== */
+  html[data-skin="classic"][data-tone="blue"]{ /* ブルー */
+    --accent:#3aa0ff; --accent2:#ff7a1a; --spot-bg:rgba(58,160,255,.9);
+  }
+  html[data-skin="classic"][data-tone="green"]{ /* グリーン */
+    --accent:#2ec76b; --accent2:#3aa0ff; --spot-bg:rgba(46,199,107,.9);
+  }
+  html[data-skin="classic"][data-tone="pink"]{ /* ピンク */
+    --accent:#ff6fae; --accent2:#3aa0ff; --spot-bg:rgba(255,111,174,.9);
+  }
+  html[data-skin="classic"][data-tone="purple"]{ /* パープル */
+    --accent:#b79cff; --accent2:#ff7a1a; --spot-bg:rgba(183,156,255,.9);
+  }
+  html[data-skin="classic"][data-tone="red"]{ /* レッド */
+    --accent:#ff5b6e; --accent2:#3aa0ff; --spot-bg:rgba(255,91,110,.9);
+  }
+  html[data-skin="classic"][data-tone="yellow"]{ /* イエロー */
+    --accent:#f5c518; --accent2:#3aa0ff; --spot-bg:rgba(245,197,24,.9);
+  }
+  html[data-skin="classic"][data-tone="teal"]{ /* ターコイズ */
+    --accent:#1fd1c0; --accent2:#ff7a1a; --spot-bg:rgba(31,209,192,.9);
+  }
+  html[data-skin="pixel"][data-tone="pink"]{ /* ピンク */
+    --bg:#1E0B26; --card:#2B1038; --card2:#3A1650; --line:#8A3FA8; --muted:#E3C4F0; --accent:#FF7AC8; --accent2:#7FE3FF;
+    --spot-bg:#2B1038; --spot-border:3px solid #FF7AC8; --spot-fg:#FF7AC8; --court-floor:#26102F; --court-paint:#3A1650; --court-rim:#7FE3FF;
+    --nav-bg:#2B1038; --nav-fg:#E3C4F0; --nav-active:#FF7AC8; --toast-bg:#2B1038; --chart-grid:#8A3FA8; --gold:#FF7AC8;
+  }
+  html[data-skin="pixel"][data-tone="mint"]{ /* ミント */
+    --bg:#04201C; --card:#0A2F2A; --card2:#11423B; --line:#2E8A7C; --muted:#BFEDE2; --accent:#5CF2C4; --accent2:#FFD23F;
+    --spot-bg:#0A2F2A; --spot-border:3px solid #5CF2C4; --spot-fg:#5CF2C4; --court-floor:#072A25; --court-paint:#11423B; --court-rim:#FFD23F;
+    --nav-bg:#0A2F2A; --nav-fg:#BFEDE2; --nav-active:#5CF2C4; --toast-bg:#0A2F2A; --chart-grid:#2E8A7C; --gold:#5CF2C4;
+  }
+  html[data-skin="pixel"][data-tone="red"]{ /* レッド */
+    --bg:#1F0A0C; --card:#301013; --card2:#43181C; --line:#A33A40; --muted:#F0C4C6; --accent:#FF6B6B; --accent2:#FFD23F;
+    --spot-bg:#301013; --spot-border:3px solid #FF6B6B; --spot-fg:#FF6B6B; --court-floor:#280D10; --court-paint:#43181C; --court-rim:#FFD23F;
+    --nav-bg:#301013; --nav-fg:#F0C4C6; --nav-active:#FF6B6B; --toast-bg:#301013; --chart-grid:#A33A40; --gold:#FF6B6B;
+  }
+  html[data-skin="pixel"][data-tone="orange"]{ /* オレンジ */
+    --bg:#1F1204; --card:#301C07; --card2:#442A0D; --line:#A8681F; --muted:#F0D6B8; --accent:#FFA640; --accent2:#5BC0FF;
+    --spot-bg:#301C07; --spot-border:3px solid #FFA640; --spot-fg:#FFA640; --court-floor:#281707; --court-paint:#442A0D; --court-rim:#5BC0FF;
+    --nav-bg:#301C07; --nav-fg:#F0D6B8; --nav-active:#FFA640; --toast-bg:#301C07; --chart-grid:#A8681F; --gold:#FFA640;
+  }
+  html[data-skin="pixel"][data-tone="blue"]{ /* ブルー */
+    --bg:#06122E; --card:#0B1C45; --card2:#122A63; --line:#3D6FD0; --muted:#C0D6F7; --accent:#6FB5FF; --accent2:#FFD23F;
+    --spot-bg:#0B1C45; --spot-border:3px solid #6FB5FF; --spot-fg:#6FB5FF; --court-floor:#081838; --court-paint:#122A63; --court-rim:#FFD23F;
+    --nav-bg:#0B1C45; --nav-fg:#C0D6F7; --nav-active:#6FB5FF; --toast-bg:#0B1C45; --chart-grid:#3D6FD0; --gold:#6FB5FF;
+  }
+  html[data-skin="pixel"][data-tone="purple"]{ /* パープル */
+    --bg:#140A2E; --card:#1E1045; --card2:#2C1865; --line:#7A52D6; --muted:#D6C8F7; --accent:#B794FF; --accent2:#FFD23F;
+    --spot-bg:#1E1045; --spot-border:3px solid #B794FF; --spot-fg:#B794FF; --court-floor:#190D38; --court-paint:#2C1865; --court-rim:#FFD23F;
+    --nav-bg:#1E1045; --nav-fg:#D6C8F7; --nav-active:#B794FF; --toast-bg:#1E1045; --chart-grid:#7A52D6; --gold:#B794FF;
+  }
+  html[data-skin="pixel"][data-tone="mono"]{ /* モノクロ */
+    --bg:#101010; --card:#1A1A1A; --card2:#262626; --line:#666666; --muted:#CFCFCF; --accent:#F2F2F2; --accent2:#FFD23F;
+    --spot-bg:#1A1A1A; --spot-border:3px solid #F2F2F2; --spot-fg:#F2F2F2; --court-floor:#151515; --court-paint:#262626; --court-rim:#FFD23F;
+    --nav-bg:#1A1A1A; --nav-fg:#CFCFCF; --nav-active:#F2F2F2; --toast-bg:#1A1A1A; --chart-grid:#666666; --gold:#F2F2F2;
+  }
+  html[data-skin="arcade"][data-tone="green"]{ /* グリーン */
+    --accent:#39FF88; --accent2:#FFE600; --card-border:2px solid #39FF88; --card-shadow:0 0 10px rgba(57,255,136,.35);
+    --spot-border:3px solid #FFE600; --spot-fg:#39FF88; --spot-shadow:0 0 10px #FFE600; --court-line:#39FF88; --court-3p:#FFE600;
+    --nav-border:2px solid #39FF88; --nav-active:#39FF88; --gold:#FFE600; --court:#FFE600;
+  }
+  html[data-skin="arcade"][data-tone="orange"]{ /* オレンジ */
+    --accent:#FFA31F; --accent2:#FF6B84; --card-border:2px solid #FFA31F; --card-shadow:0 0 10px rgba(255,163,31,.35);
+    --spot-border:3px solid #FF3D5A; --spot-fg:#FFA31F; --spot-shadow:0 0 10px #FF3D5A; --court-line:#FFA31F; --court-3p:#FF3D5A;
+    --nav-border:2px solid #FFA31F; --nav-active:#FFA31F; --gold:#FF6B84; --court:#FF3D5A;
+  }
+  html[data-skin="arcade"][data-tone="purple"]{ /* パープル */
+    --accent:#C792FF; --accent2:#00F0FF; --card-border:2px solid #C792FF; --card-shadow:0 0 10px rgba(199,146,255,.35);
+    --spot-border:3px solid #00F0FF; --spot-fg:#C792FF; --spot-shadow:0 0 10px #00F0FF; --court-line:#C792FF; --court-3p:#00F0FF;
+    --nav-border:2px solid #C792FF; --nav-active:#C792FF; --gold:#00F0FF; --court:#00F0FF;
+  }
+  html[data-skin="arcade"][data-tone="red"]{ /* レッド */
+    --accent:#FF4D6D; --accent2:#FFE600; --card-border:2px solid #FF4D6D; --card-shadow:0 0 10px rgba(255,77,109,.35);
+    --spot-border:3px solid #FFE600; --spot-fg:#FF4D6D; --spot-shadow:0 0 10px #FFE600; --court-line:#FF4D6D; --court-3p:#FFE600;
+    --nav-border:2px solid #FF4D6D; --nav-active:#FF4D6D; --gold:#FFE600; --court:#FFE600;
+  }
+  html[data-skin="scoreboard"][data-tone="green"]{ /* グリーン */
+    --accent:#39FF6A; --accent2:#FFB000; --spot-border:2px solid #39FF6A; --spot-fg:#39FF6A; --spot-shadow:0 0 8px rgba(57,255,106,.45);
+    --court-3p:#39FF6A; --court-rim:#FFB000; --nav-border:2px solid #39FF6A; --nav-active:#39FF6A; --toast-bg:#39FF6A; --gold:#39FF6A;
+  }
+  html[data-skin="scoreboard"][data-tone="red"]{ /* レッド */
+    --accent:#FF5B4D; --accent2:#FFB000; --spot-border:2px solid #FF5B4D; --spot-fg:#FF5B4D; --spot-shadow:0 0 8px rgba(255,91,77,.45);
+    --court-3p:#FF5B4D; --court-rim:#FFB000; --nav-border:2px solid #FF5B4D; --nav-active:#FF5B4D; --toast-bg:#FF5B4D; --gold:#FF5B4D;
+  }
+  html[data-skin="scoreboard"][data-tone="blue"]{ /* ブルー */
+    --accent:#4DB8FF; --accent2:#FFB000; --spot-border:2px solid #4DB8FF; --spot-fg:#4DB8FF; --spot-shadow:0 0 8px rgba(77,184,255,.45);
+    --court-3p:#4DB8FF; --court-rim:#FFB000; --nav-border:2px solid #4DB8FF; --nav-active:#4DB8FF; --toast-bg:#4DB8FF; --gold:#4DB8FF;
+  }
+  html[data-skin="scoreboard"][data-tone="white"]{ /* ホワイト */
+    --accent:#F2F2F2; --accent2:#FFB000; --spot-border:2px solid #F2F2F2; --spot-fg:#F2F2F2; --spot-shadow:0 0 8px rgba(242,242,242,.45);
+    --court-3p:#F2F2F2; --court-rim:#FFB000; --nav-border:2px solid #F2F2F2; --nav-active:#F2F2F2; --toast-bg:#F2F2F2; --gold:#F2F2F2;
+  }
+  html[data-skin="round"][data-tone="blue"]{ /* ブルー */
+    --accent:#1D4ED8; --accent2:#0F766E; --spot-bg:#1D4ED8;
+  }
+  html[data-skin="round"][data-tone="pink"]{ /* ピンク */
+    --accent:#BE185D; --accent2:#2563EB; --spot-bg:#BE185D;
+  }
+  html[data-skin="round"][data-tone="orange"]{ /* オレンジ */
+    --accent:#C2410C; --accent2:#1D4ED8; --spot-bg:#C2410C;
+  }
+  html[data-skin="round"][data-tone="purple"]{ /* パープル */
+    --accent:#6D28D9; --accent2:#0F766E; --spot-bg:#6D28D9;
+  }
+  html[data-skin="jersey"][data-tone="red"]{ /* レッド */
+    --accent:#B3122B; --accent2:#1D4ED8; --on-accent:#FFD23F; --on-accent-chip:#FFD23F; --spot-bg:#B3122B; --spot-border:3px solid #FFD23F; --spot-fg:#FFD23F;
+    --court-3p:#B3122B; --court-board:#B3122B; --nav-bg:#B3122B; --nav-border:4px solid #FFD23F; --nav-fg:#F0F2F8; --nav-active:#FFD23F; --toast-bg:#B3122B;
+  }
+  html[data-skin="jersey"][data-tone="green"]{ /* グリーン */
+    --accent:#0B5D3B; --accent2:#1D4ED8; --on-accent:#FFC72C; --on-accent-chip:#FFC72C; --spot-bg:#0B5D3B; --spot-border:3px solid #FFC72C; --spot-fg:#FFC72C;
+    --court-3p:#0B5D3B; --court-board:#0B5D3B; --nav-bg:#0B5D3B; --nav-border:4px solid #FFC72C; --nav-fg:#F0F2F8; --nav-active:#FFC72C; --toast-bg:#0B5D3B;
+  }
+  html[data-skin="jersey"][data-tone="purple"]{ /* パープル */
+    --accent:#4B1D7A; --accent2:#1D4ED8; --on-accent:#FFB400; --on-accent-chip:#FFB400; --spot-bg:#4B1D7A; --spot-border:3px solid #FFB400; --spot-fg:#FFB400;
+    --court-3p:#4B1D7A; --court-board:#4B1D7A; --nav-bg:#4B1D7A; --nav-border:4px solid #FFB400; --nav-fg:#F0F2F8; --nav-active:#FFB400; --toast-bg:#4B1D7A;
+  }
+  html[data-skin="jersey"][data-tone="black"]{ /* ブラック */
+    --accent:#141414; --accent2:#1D4ED8; --on-accent:#FF7A1A; --on-accent-chip:#FF7A1A; --spot-bg:#141414; --spot-border:3px solid #FF7A1A; --spot-fg:#FF7A1A;
+    --court-3p:#141414; --court-board:#141414; --nav-bg:#141414; --nav-border:4px solid #FF7A1A; --nav-fg:#F0F2F8; --nav-active:#FF7A1A; --toast-bg:#141414;
+  }
+  html[data-skin="jersey"][data-tone="blue"]{ /* ブルー */
+    --accent:#1E4FD8; --accent2:#C2410C; --on-accent:#FFD23F; --on-accent-chip:#FFD23F; --spot-bg:#1E4FD8; --spot-border:3px solid #FFD23F; --spot-fg:#FFD23F;
+    --court-3p:#1E4FD8; --court-board:#1E4FD8; --nav-bg:#1E4FD8; --nav-border:4px solid #FFD23F; --nav-fg:#F0F2F8; --nav-active:#FFD23F; --toast-bg:#1E4FD8;
+  }
+  /* ドット系: 太字はドットフォントだと潰れるので、太さを機械的に付けない。コートの線もにじませない */
+  html[data-skin="pixel"] body, html[data-skin="arcade"] body, html[data-skin="gbgreen"] body, html[data-skin="scoreboard"] body{font-synthesis:none;}
   html[data-skin="pixel"] .toast{border:3px solid #F2F2F2; border-radius:4px;}
-  html[data-skin="pixel"] svg.court{shape-rendering:crispEdges;}
-  /* ユニフォーム: ヘッダーを紺の帯+金の2本線にする */
-  html[data-skin="jersey"] header{background:#0E1F47; color:#FFFFFF; margin-bottom:12px;
-    box-shadow:0 4px 0 #F5B700, 0 7px 0 #F2F4F8, 0 9px 0 #F5B700;}
-  html[data-skin="jersey"] header .who{color:#C9D3EA;}
+  html[data-skin="pixel"] svg.court, html[data-skin="arcade"] svg.court, html[data-skin="gbgreen"] svg.court, html[data-skin="scoreboard"] svg.court{shape-rendering:crispEdges;}
+  /* ユニフォーム: ヘッダーを主色の帯+差し色の2本線にする(色違いでも変数で追従する) */
+  html[data-skin="jersey"] header{background:var(--accent); color:#FFFFFF; margin-bottom:12px;
+    box-shadow:0 4px 0 var(--on-accent), 0 7px 0 var(--bg), 0 9px 0 var(--on-accent);}
+  html[data-skin="jersey"] header .who{color:var(--nav-fg);}
   html[data-skin="jersey"] h1,
   html[data-skin="jersey"] .card > b,
   html[data-skin="jersey"] .card > .row > b{font-family:var(--font-head); font-weight:400; letter-spacing:.02em;}
@@ -258,17 +505,29 @@ function setSkinAttr(id){
   svg.court .c-3p{fill:none; stroke:var(--court-3p);}
   svg.court .c-board{stroke:var(--court-board);}
   svg.court .c-rim{fill:none; stroke:var(--court-rim);}
-  /* 着せ替えを選ぶカード */
-  .skin-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:10px;}
+  /* 着せ替え: 設定のカード(いまの見た目+「変える」)と、下から出る選択シート(ジャンル→色) */
+  .skin-now{display:flex; align-items:center; gap:12px; width:100%; margin-top:10px; padding:8px; min-height:56px; text-align:left;
+    background:var(--card2); border:2px solid var(--line); border-radius:var(--radius-sm);}
+  .skin-now:focus-visible, .skin-back:focus-visible, .tone-opt:focus-visible, .skin-opt:focus-visible{outline:3px solid var(--accent2); outline-offset:2px;}
+  .skin-swatch{flex:0 0 auto; width:56px; height:40px; border-radius:6px; border:1px solid var(--line);}
+  .skin-now-text{flex:1; display:flex; flex-direction:column; gap:2px; min-width:0;}
+  .skin-change{flex:0 0 auto; font-weight:700; font-size:13px; color:var(--accent);}
+  .skin-sheet{max-height:82vh; overflow-y:auto;}
+  .skin-back{min-height:44px; padding:0 10px 0 0; font-weight:700; color:var(--accent);}
+  .skin-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:12px;}
   .skin-opt{display:flex; flex-direction:column; gap:6px; padding:6px; text-align:left; min-height:44px;
     background:var(--card2); border:2px solid var(--line); border-radius:var(--radius-sm);}
-  .skin-opt[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent);}
-  .skin-opt:focus-visible{outline:3px solid var(--accent2); outline-offset:2px;}
+  .skin-opt[aria-pressed="true"], .tone-opt[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent);}
   .skin-prev{position:relative; display:block; height:64px; overflow:hidden; border-radius:4px;}
   .skin-prev i{position:absolute; display:block;}
   .skin-name{font-weight:700; font-size:14px;}
   .skin-state{font-size:12px; color:var(--muted);}
   .skin-opt[aria-pressed="true"] .skin-state{color:var(--fg); font-weight:700;}
+  .tone-grid{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-top:12px;}
+  .tone-opt{display:flex; flex-direction:column; gap:6px; padding:6px; text-align:left; min-height:44px;
+    background:var(--card2); border:2px solid var(--line); border-radius:var(--radius-sm);}
+  .tone-swatch{display:block; height:36px; border-radius:6px; border:1px solid var(--line);}
+  .tone-name{font-weight:700; font-size:13px;}
 </style>
 </head>
 <body>
@@ -549,7 +808,11 @@ function setSkinAttr(id){
     <div class="card hidden" id="skinCard">
       <b>🎨 きせかえ</b>
       <div class="muted" style="margin-top:6px">好きな見た目を選べます。変わるのはこのスマホの画面だけで、記録やほかの人の画面には影響しません。</div>
-      <div class="skin-grid" id="skinPicker" role="group" aria-label="きせかえを選ぶ"></div>
+      <button type="button" class="skin-now" id="skinOpenBtn">
+        <span class="skin-swatch" id="skinNowSwatch" aria-hidden="true"></span>
+        <span class="skin-now-text"><span class="skin-name" id="skinNowName"></span><span class="skin-state">いまのきせかえ</span></span>
+        <span class="skin-change">変える ›</span>
+      </button>
     </div>
     <div class="card">
       <details>
@@ -608,6 +871,18 @@ function setSkinAttr(id){
       <div id="spotListPersonal" style="margin-top:8px"></div>
     </div>
   </section>
+</div>
+
+<!-- きせかえを選ぶシート: ジャンル一覧 → (色違いがあれば)色を選ぶ -->
+<div class="sheet-bg" id="skinSheetBg">
+  <div class="sheet skin-sheet" role="dialog" aria-modal="true" aria-labelledby="skinSheetTitle">
+    <div class="row">
+      <button type="button" class="skin-back hidden" id="skinSheetBack">‹ もどる</button>
+      <b class="grow" id="skinSheetTitle">きせかえ</b>
+      <button type="button" class="muted" id="skinSheetClose" aria-label="とじる" style="font-size:22px; min-width:44px; min-height:44px">✕</button>
+    </div>
+    <div id="skinSheetBody"></div>
+  </div>
 </div>
 
 <!-- タブバー -->
@@ -3363,36 +3638,81 @@ function renderSpotList(){
 
 // ================= 着せ替え =================
 // 当てる処理そのもの(setSkinAttr)は、ちらつき防止のため<head>の先頭のスクリプトにある。
+// 着せ替えは「ジャンル(skin)」と、その中の「色違い(tone)」の2段。ジャンルの先頭の色違いが標準。
 // 見本(prev)は、今どの着せ替えを使っていても、その着せ替えの色で小さく描く(だから色を直接書く)
 var SKINS = [
   { id: 'classic', name: 'いつもの', prev: { bg: '#0f1216', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:4px;background:#191f26;border:1px solid #2c3540',
     'left:16px;top:32px;width:22px;height:22px;border-radius:50%;background:#ff7a1a;border:2px solid #fff',
     'left:56px;top:38px;width:22px;height:22px;border-radius:50%;background:#ff7a1a;border:2px solid #fff',
-    'right:14px;top:30px;width:22px;height:22px;border-radius:50%;background:#ff7a1a;border:2px solid #fff' ] } },
+    'right:14px;top:30px;width:22px;height:22px;border-radius:50%;background:#ff7a1a;border:2px solid #fff' ] },
+    tones: [{ id: 'orange', name: 'オレンジ', sw: ['#0f1216', '#ff7a1a', '#191f26'] }, { id: 'blue', name: 'ブルー', sw: ['#0f1216', '#3aa0ff', '#191f26'] }, { id: 'green', name: 'グリーン', sw: ['#0f1216', '#2ec76b', '#191f26'] }, { id: 'pink', name: 'ピンク', sw: ['#0f1216', '#ff6fae', '#191f26'] }, { id: 'purple', name: 'パープル', sw: ['#0f1216', '#b79cff', '#191f26'] }, { id: 'red', name: 'レッド', sw: ['#0f1216', '#ff5b6e', '#191f26'] }, { id: 'yellow', name: 'イエロー', sw: ['#0f1216', '#f5c518', '#191f26'] }, { id: 'teal', name: 'ターコイズ', sw: ['#0f1216', '#1fd1c0', '#191f26'] }] },
   { id: 'pixel', name: 'ドット', prev: { bg: '#0B0D26', parts: [
     'left:6px;right:6px;top:6px;height:16px;background:#10143A;border:2px solid #F2F2F2',
     'left:16px;top:32px;width:22px;height:20px;background:#10143A;border:2px solid #FFD23F;box-shadow:2px 2px 0 #000',
     'left:56px;top:40px;width:22px;height:20px;background:#10143A;border:2px solid #FFD23F;box-shadow:2px 2px 0 #000',
-    'right:14px;top:30px;width:22px;height:20px;background:#10143A;border:2px solid #FFD23F;box-shadow:2px 2px 0 #000' ] } },
+    'right:14px;top:30px;width:22px;height:20px;background:#10143A;border:2px solid #FFD23F;box-shadow:2px 2px 0 #000' ] },
+    tones: [{ id: 'gold', name: 'ゴールド', sw: ['#0B0D26', '#FFD23F', '#10143A'] }, { id: 'pink', name: 'ピンク', sw: ['#1E0B26', '#FF7AC8', '#2B1038'] }, { id: 'mint', name: 'ミント', sw: ['#04201C', '#5CF2C4', '#0A2F2A'] }, { id: 'red', name: 'レッド', sw: ['#1F0A0C', '#FF6B6B', '#301013'] }, { id: 'orange', name: 'オレンジ', sw: ['#1F1204', '#FFA640', '#301C07'] }, { id: 'blue', name: 'ブルー', sw: ['#06122E', '#6FB5FF', '#0B1C45'] }, { id: 'purple', name: 'パープル', sw: ['#140A2E', '#B794FF', '#1E1045'] }, { id: 'mono', name: 'モノクロ', sw: ['#101010', '#F2F2F2', '#1A1A1A'] }] },
+  { id: 'arcade', name: 'ネオンアーケード', prev: { bg: '#07040F', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#120B24;border:2px solid #00F0FF;box-shadow:0 0 6px #00F0FF',
+    'left:16px;top:32px;width:22px;height:20px;background:#120B24;border:2px solid #FF3DBE;box-shadow:0 0 6px #FF3DBE',
+    'left:56px;top:40px;width:22px;height:20px;background:#120B24;border:2px solid #FF3DBE;box-shadow:0 0 6px #FF3DBE',
+    'right:14px;top:30px;width:22px;height:20px;background:#120B24;border:2px solid #FF3DBE;box-shadow:0 0 6px #FF3DBE' ] },
+    tones: [{ id: 'blue', name: 'ネオンブルー', sw: ['#07040F', '#00F0FF', '#FF3DBE'] }, { id: 'green', name: 'グリーン', sw: ['#07040F', '#39FF88', '#FFE600'] }, { id: 'orange', name: 'オレンジ', sw: ['#07040F', '#FFA31F', '#FF3D5A'] }, { id: 'purple', name: 'パープル', sw: ['#07040F', '#C792FF', '#00F0FF'] }, { id: 'red', name: 'レッド', sw: ['#07040F', '#FF4D6D', '#FFE600'] }] },
+  { id: 'gbgreen', name: 'みどり4色', prev: { bg: '#8BAC0F', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#9BBC0F;border:2px solid #0F380F',
+    'left:16px;top:32px;width:22px;height:20px;background:#0F380F;box-shadow:2px 2px 0 #306230',
+    'left:56px;top:40px;width:22px;height:20px;background:#0F380F;box-shadow:2px 2px 0 #306230',
+    'right:14px;top:30px;width:22px;height:20px;background:#0F380F;box-shadow:2px 2px 0 #306230' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#8BAC0F', '#0F380F', '#9BBC0F'] }] },
+  { id: 'scoreboard', name: 'スコアボード', prev: { bg: '#0A0A0A', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:4px;background:#141414;border:2px solid #3A3A3A',
+    'left:16px;top:32px;width:22px;height:20px;border-radius:5px;background:#0A0A0A;border:2px solid #FFB000;box-shadow:0 0 6px rgba(255,176,0,.5)',
+    'left:56px;top:40px;width:22px;height:20px;border-radius:5px;background:#0A0A0A;border:2px solid #FFB000;box-shadow:0 0 6px rgba(255,176,0,.5)',
+    'right:14px;top:30px;width:22px;height:20px;border-radius:5px;background:#0A0A0A;border:2px solid #FFB000;box-shadow:0 0 6px rgba(255,176,0,.5)' ] },
+    tones: [{ id: 'amber', name: 'アンバー', sw: ['#0A0A0A', '#FFB000', '#141414'] }, { id: 'green', name: 'グリーン', sw: ['#0A0A0A', '#39FF6A', '#141414'] }, { id: 'red', name: 'レッド', sw: ['#0A0A0A', '#FF5B4D', '#141414'] }, { id: 'blue', name: 'ブルー', sw: ['#0A0A0A', '#4DB8FF', '#141414'] }, { id: 'white', name: 'ホワイト', sw: ['#0A0A0A', '#F2F2F2', '#141414'] }] },
+  { id: 'chalk', name: '作戦ボード', prev: { bg: '#1F4D3A', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:5px;border:2px dashed #CFE3D8',
+    'left:16px;top:32px;width:22px;height:22px;border-radius:50%;background:#245843;border:3px solid #FFE066',
+    'left:56px;top:40px;width:22px;height:22px;border-radius:50%;background:#245843;border:3px solid #FFE066',
+    'right:14px;top:30px;width:22px;height:22px;border-radius:50%;background:#245843;border:3px solid #FFE066' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#1F4D3A', '#FFE066', '#245843'] }] },
   { id: 'round', name: 'まるっこい', prev: { bg: '#EEF4FF', parts: [
     'left:6px;right:6px;top:6px;height:22px;border-radius:12px;background:#FFFFFF',
     'left:12px;top:10px;width:14px;height:14px;border-radius:50%;background:#C2410C',
     'left:32px;top:14px;width:56px;height:6px;border-radius:999px;background:#0F766E',
     'left:18px;top:36px;width:22px;height:22px;border-radius:50%;background:#0F766E;border:2px solid #FFFFFF',
-    'right:16px;top:38px;width:22px;height:22px;border-radius:50%;background:#0F766E;border:2px solid #FFFFFF' ] } },
+    'right:16px;top:38px;width:22px;height:22px;border-radius:50%;background:#0F766E;border:2px solid #FFFFFF' ] },
+    tones: [{ id: 'teal', name: 'ティール', sw: ['#EEF4FF', '#0F766E', '#FFFFFF'] }, { id: 'blue', name: 'ブルー', sw: ['#EEF4FF', '#1D4ED8', '#FFFFFF'] }, { id: 'pink', name: 'ピンク', sw: ['#EEF4FF', '#BE185D', '#FFFFFF'] }, { id: 'orange', name: 'オレンジ', sw: ['#EEF4FF', '#C2410C', '#FFFFFF'] }, { id: 'purple', name: 'パープル', sw: ['#EEF4FF', '#6D28D9', '#FFFFFF'] }] },
   { id: 'hardwood', name: '体育館の床', prev: { bg: 'repeating-linear-gradient(90deg,#E3B87F 0 18px,#C99A5E 18px 19px,#DCAE73 19px 37px,#C99A5E 37px 38px)', parts: [
     'left:50%;top:0;width:40px;margin-left:-20px;height:32px;background:#B42318;border:2px solid #FFFFFF;border-top:none',
     'left:10px;right:10px;top:-40px;height:92px;border:2px solid #FFFFFF;border-top:none;border-radius:0 0 999px 999px',
     'left:14px;top:36px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #1E3A5F',
-    'right:14px;top:36px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #1E3A5F' ] } },
+    'right:14px;top:36px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #1E3A5F' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#DCAE73', '#1E3A5F', '#FFFDF8'] }] },
   { id: 'jersey', name: 'ユニフォーム', prev: { bg: '#F2F4F8', parts: [
     'left:0;right:0;top:0;height:24px;background:#0E1F47',
     'left:0;right:0;top:24px;height:3px;background:#F5B700',
     'left:0;right:0;top:29px;height:2px;background:#F5B700',
     'left:16px;top:38px;width:20px;height:20px;border-radius:50%;background:#0E1F47;border:3px solid #F5B700',
-    'left:60px;top:40px;width:20px;height:20px;border-radius:50%;background:#0E1F47;border:3px solid #F5B700' ] } }
+    'left:60px;top:40px;width:20px;height:20px;border-radius:50%;background:#0E1F47;border:3px solid #F5B700' ] },
+    tones: [{ id: 'navy', name: 'ネイビー', sw: ['#F2F4F8', '#0E1F47', '#F5B700'] }, { id: 'red', name: 'レッド', sw: ['#F2F4F8', '#B3122B', '#FFD23F'] }, { id: 'green', name: 'グリーン', sw: ['#F2F4F8', '#0B5D3B', '#FFC72C'] }, { id: 'purple', name: 'パープル', sw: ['#F2F4F8', '#4B1D7A', '#FFB400'] }, { id: 'black', name: 'ブラック', sw: ['#F2F4F8', '#141414', '#FF7A1A'] }, { id: 'blue', name: 'ブルー', sw: ['#F2F4F8', '#1E4FD8', '#FFD23F'] }] },
+  { id: 'sakura', name: 'さくら', prev: { bg: '#FFF1F5', parts: [
+    'left:6px;right:6px;top:6px;height:22px;border-radius:12px;background:#FFFFFF;border:1px solid #F7CFDC',
+    'left:12px;top:10px;width:14px;height:14px;border-radius:50%;background:#C2255C',
+    'left:32px;top:14px;width:56px;height:6px;border-radius:999px;background:#E5A3B8',
+    'left:18px;top:36px;width:22px;height:22px;border-radius:50%;background:#C2255C;border:2px solid #FFFFFF',
+    'right:16px;top:38px;width:22px;height:22px;border-radius:50%;background:#C2255C;border:2px solid #FFFFFF' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#FFF1F5', '#C2255C', '#FFFFFF'] }] },
+  { id: 'sunset', name: '夕焼け', prev: { bg: 'linear-gradient(180deg,#2A1245 0%,#6B2A6B 45%,#D9486B 80%,#FF9A3C 100%)', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:8px;background:#2B1647;border:1px solid #5A3A85',
+    'left:16px;top:34px;width:22px;height:22px;border-radius:50%;background:#FFB347;border:2px solid #FFFFFF',
+    'left:56px;top:40px;width:22px;height:22px;border-radius:50%;background:#FFB347;border:2px solid #FFFFFF',
+    'right:14px;top:32px;width:22px;height:22px;border-radius:50%;background:#FFB347;border:2px solid #FFFFFF' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#2A1245', '#FFB347', '#2B1647'] }] }
 ];
+function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
+function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
 function skinAllowed(){
   return SKIN_TESTER_IDS === null || !!(state.user && SKIN_TESTER_IDS.indexOf(state.user.userId) !== -1);
 }
@@ -3401,38 +3721,89 @@ function syncSkinAccess(){
   var card = document.getElementById('skinCard');
   if(card) card.classList.toggle('hidden', !ok);
   // 対象外の人の端末に着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)「いつもの」に戻す
-  if(!ok && currentSkinId !== 'classic'){
-    setSkinAttr('classic');
-    try{ localStorage.removeItem(SKIN_STORAGE_KEY); }catch(e){}
+  if(!ok && (currentSkinId !== 'classic' || currentToneId !== SKIN_TONE_IDS.classic[0])){
+    setSkinAttr('classic', '');
+    try{ localStorage.removeItem(SKIN_STORAGE_KEY); localStorage.removeItem(TONE_STORAGE_KEY); }catch(e){}
   }
 }
-function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
-function renderSkinPicker(){
-  var host = document.getElementById('skinPicker');
-  if(!host) return;
-  host.innerHTML = '';
-  SKINS.forEach(function(sk){
-    var on = sk.id === currentSkinId;
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'skin-opt'; b.dataset.skin = sk.id;
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.innerHTML = '<span class="skin-prev" aria-hidden="true" style="background:'+sk.prev.bg+'">'
-      + sk.prev.parts.map(function(p){ return '<i style="'+p+'"></i>'; }).join('') + '</span>'
-      + '<span class="skin-name">'+esc(sk.name)+'</span>'
-      + '<span class="skin-state">'+(on ? '✓ 使用中' : 'タップで変える')+'</span>';
-    onTap(b, function(){
-      if(sk.id === currentSkinId) return;
-      applySkin(sk.id);
-      toast('🎨 きせかえを「'+sk.name+'」にしました');
-    });
-    host.appendChild(b);
-  });
+function skinSwatchStyle(t){
+  return 'background:linear-gradient(90deg,'+t.sw[0]+' 0 34%,'+t.sw[1]+' 34% 67%,'+t.sw[2]+' 67% 100%)';
 }
-function applySkin(id){
-  if(!skinIsKnown(id)) id = 'classic';
-  setSkinAttr(id);
-  try{ localStorage.setItem(SKIN_STORAGE_KEY, id); }catch(e){ /* 保存できない端末でも、今開いている間は変わる */ }
-  renderSkinPicker();
+function skinLabel(sk, t){ return sk.tones.length > 1 ? sk.name + '／' + t.name : sk.name; }
+// 設定のカード: いまの見た目の見本と名前
+function renderSkinNow(){
+  var sk = skinById(currentSkinId), t = toneById(sk, currentToneId);
+  var sw = document.getElementById('skinNowSwatch'), nm = document.getElementById('skinNowName');
+  if(sw) sw.setAttribute('style', skinSwatchStyle(t));
+  if(nm) nm.textContent = skinLabel(sk, t);
+}
+var skinSheetFamily = null; // 色を選ぶ画面で開いているジャンル(nullならジャンル一覧)
+function renderSkinSheet(){
+  var body = document.getElementById('skinSheetBody');
+  var title = document.getElementById('skinSheetTitle'), back = document.getElementById('skinSheetBack');
+  if(!body) return;
+  body.innerHTML = '';
+  var grid = document.createElement('div');
+  if(!skinSheetFamily){
+    title.textContent = 'きせかえのジャンル';
+    back.classList.add('hidden');
+    grid.className = 'skin-grid';
+    SKINS.forEach(function(sk){
+      var on = sk.id === currentSkinId;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'skin-opt'; b.dataset.skin = sk.id;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var sub = on ? '✓ 使用中' : (sk.tones.length > 1 ? '色 ' + sk.tones.length + '種' : 'タップで変える');
+      b.innerHTML = '<span class="skin-prev" aria-hidden="true" style="background:'+sk.prev.bg+'">'
+        + sk.prev.parts.map(function(p){ return '<i style="'+p+'"></i>'; }).join('') + '</span>'
+        + '<span class="skin-name">'+esc(sk.name)+'</span>'
+        + '<span class="skin-state">'+sub+(on && sk.tones.length > 1 ? '(' + esc(toneById(sk, currentToneId).name) + ')' : '')+'</span>';
+      onTap(b, function(){
+        if(sk.tones.length > 1){ skinSheetFamily = sk; renderSkinSheet(); return; }
+        applySkin(sk.id, sk.tones[0].id);
+        toast('🎨 きせかえを「'+sk.name+'」にしました');
+        closeSkinSheet();
+      });
+      grid.appendChild(b);
+    });
+  } else {
+    var fam = skinSheetFamily;
+    title.textContent = fam.name + ' の色';
+    back.classList.remove('hidden');
+    grid.className = 'tone-grid';
+    fam.tones.forEach(function(t){
+      var on = fam.id === currentSkinId && t.id === currentToneId;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tone-opt'; b.dataset.skin = fam.id; b.dataset.tone = t.id;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = '<span class="tone-swatch" aria-hidden="true" style="'+skinSwatchStyle(t)+'"></span>'
+        + '<span class="tone-name">'+esc(t.name)+'</span>'
+        + '<span class="skin-state">'+(on ? '✓ 使用中' : 'えらぶ')+'</span>';
+      onTap(b, function(){
+        if(on) return;
+        applySkin(fam.id, t.id);
+        toast('🎨 きせかえを「'+skinLabel(fam, t)+'」にしました');
+        renderSkinSheet(); // 開いたまま、使用中の印だけ更新(続けて試せる)
+      });
+      grid.appendChild(b);
+    });
+  }
+  body.appendChild(grid);
+}
+function openSkinSheet(){
+  skinSheetFamily = null;
+  renderSkinSheet();
+  document.getElementById('skinSheetBg').classList.add('open');
+}
+function closeSkinSheet(){ document.getElementById('skinSheetBg').classList.remove('open'); }
+onTap(document.getElementById('skinOpenBtn'), openSkinSheet);
+onTap(document.getElementById('skinSheetClose'), closeSkinSheet);
+onTap(document.getElementById('skinSheetBack'), function(){ skinSheetFamily = null; renderSkinSheet(); });
+document.getElementById('skinSheetBg').addEventListener('click', function(e){ if(e.target.id==='skinSheetBg') closeSkinSheet(); });
+function applySkin(id, tone){
+  setSkinAttr(id, tone); // 知らない値は標準に直してから当てる
+  try{ localStorage.setItem(SKIN_STORAGE_KEY, currentSkinId); localStorage.setItem(TONE_STORAGE_KEY, currentToneId); }catch(e){ /* 保存できない端末でも、今開いている間は変わる */ }
+  renderSkinNow();
   // グラフ(Chart.js)はCSSの色を自動では追わないため、表示中なら描き直す
   if(state.chart) renderTrendChart(state.trendPoints || []);
 }
@@ -3462,7 +3833,7 @@ document.querySelectorAll('nav button').forEach(function(b){
     });
     if(tab==='team'){ state.teamPage==='license' ? loadLicense() : loadTeam(); }
     if(tab==='trophy') renderTrophyTab();
-    if(tab==='settings'){ renderSkinPicker(); renderEditCourt(); renderSpotList(); renderAddScopeUI(); }
+    if(tab==='settings'){ renderSkinNow(); renderEditCourt(); renderSpotList(); renderAddScopeUI(); }
     if(tab==='my'){ state.myPage==='trend' ? loadTrend() : refreshMyTab(); }
   });
 });
