@@ -4,6 +4,36 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>シュートログ</title>
+<!-- 着せ替え: 画面を描く前に、この端末で選ばれている着せ替えを当てる(一瞬いつもの色が見えてから変わる「ちらつき」を防ぐため)。
+     文字の形(フォント)が要る着せ替えだけ、その時にだけ読み込む(選んでいない人の通信を増やさないため) -->
+<script>
+var SKIN_STORAGE_KEY = 'skin_v1';
+// 公開前の試験期間: 「きせかえ」は下のIDの人にだけ出す(他の人には、カードも見た目の切り替えも出ない)。
+// 全員に出すときは SKIN_TESTER_IDS を null にする。IDはサーバー側の運営IDと同じ(すでに公開リポジトリにある値)。
+// 起動時の控え描画はこのスクリプトより前の位置では走らないよう、必ずここ(<head>)に置く
+var SKIN_TESTER_IDS = ['Ub47dc7fc4f136b8bd1551dbb2df86d68'];
+var currentSkinId = 'classic';
+var skinFontLoaded = {};
+var SKIN_FONTS = { pixel: 'family=DotGothic16', round: 'family=M+PLUS+Rounded+1c:wght@400;700;800', jersey: 'family=Dela+Gothic+One' };
+function skinIsKnown(id){ return id === 'classic' || id === 'pixel' || id === 'round' || id === 'hardwood' || id === 'jersey'; }
+function setSkinAttr(id){
+  currentSkinId = id;
+  var root = document.documentElement;
+  if(id === 'classic') root.removeAttribute('data-skin'); else root.setAttribute('data-skin', id);
+  // 同じフォントを二度読み込まない(着せ替えを行ったり来たりしても通信は1回だけ)
+  if(SKIN_FONTS[id] && !skinFontLoaded[id] && document.head){
+    var l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?' + SKIN_FONTS[id] + '&display=swap';
+    document.head.appendChild(l);
+    skinFontLoaded[id] = true;
+  }
+}
+(function(){
+  var s = 'classic';
+  try{ s = localStorage.getItem(SKIN_STORAGE_KEY) || 'classic'; }catch(e){}
+  setSkinAttr(skinIsKnown(s) ? s : 'classic');
+})();
+</script>
 <!-- 接続先へ事前にTLS接続しておき、スマホ回線での初回通信を速くする -->
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -19,27 +49,112 @@
     --bg:#0f1216; --card:#191f26; --card2:#222a33; --line:#2c3540;
     --fg:#eef2f6; --muted:#9aa7b4; --accent:#ff7a1a; --accent2:#3aa0ff;
     --good:#2ec76b; --bad:#ff5b6e; --court:#c9702f;
+    /* 着せ替え(skin)で差し替える値。ここ(いつもの)の値は、着せ替え導入前の見た目と同じ */
+    --on-accent:#111; --on-accent-chip:#fff;
+    --font:-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif; --font-head:var(--font);
+    --bg-image:none; --radius:14px; --radius-sm:10px; --card-border:1px solid var(--line); --card-shadow:none;
+    --spot-bg:rgba(255,122,26,.9); --spot-border:2px solid #fff; --spot-fg:#111; --spot-radius:50%; --spot-shadow:0 2px 6px rgba(0,0,0,.4);
+    --label-fg:var(--fg); --label-shadow:0 1px 3px #000;
+    --court-floor:none; --court-paint:none; --court-line:#4a5763; --court-3p:#6b7885; --court-board:#e0e0e0; --court-rim:var(--accent);
+    --nav-bg:var(--card); --nav-border:1px solid var(--line); --nav-fg:var(--muted); --nav-active:var(--accent);
+    --toast-bg:#000; --toast-fg:#fff; --chart-grid:#2c3540;
+    --gold:#f5c518; --tier-green:#2ec76b; --tier-purple:#9b6bff; --goal-low:#5b6b7a;
   }
+
+  /* ===== 着せ替え =====
+     選んだ着せ替えは <html data-skin="..."> に入る(端末ごとに保存。サーバーには送らない)。
+     各着せ替えは上の変数の値を差し替えるだけにし、画面の部品ごとの書き換えは最小限にする
+     (新しい部品を足したときに、着せ替えごとの直し忘れが起きにくいように)。
+     文字と背景の組み合わせは、どの着せ替えでも読める濃さ(コントラスト)を確保している */
+  html[data-skin="pixel"]{
+    --bg:#0B0D26; --card:#10143A; --card2:#1A1F55; --line:#3A4088;
+    --fg:#F2F2F2; --muted:#C8CCF0; --accent:#FFD23F; --accent2:#5BC0FF;
+    --good:#4BE08A; --bad:#FF7A8A; --court:#FF8A3D;
+    --on-accent:#0B0D26; --on-accent-chip:#0B0D26;
+    --font:"DotGothic16","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --radius:4px; --radius-sm:2px; --card-border:3px solid #F2F2F2;
+    --spot-bg:#10143A; --spot-border:3px solid #FFD23F; --spot-fg:#FFD23F; --spot-radius:0; --spot-shadow:3px 3px 0 #000;
+    /* コートの白線と重なっても読めるよう、昔のゲームの字幕のように1ドットの黒フチで囲む */
+    --label-shadow:1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+    --court-floor:#141846; --court-paint:#232A6E; --court-line:#F2F2F2; --court-3p:#F2F2F2; --court-board:#F2F2F2; --court-rim:#FF8A3D;
+    --nav-bg:#10143A; --nav-border:3px solid #F2F2F2; --nav-fg:#C8CCF0; --nav-active:#FFD23F;
+    --toast-bg:#10143A; --toast-fg:#F2F2F2; --chart-grid:#2A2F66;
+    --gold:#FFD23F; --tier-green:#4BE08A; --tier-purple:#C3A0FF; --goal-low:#5A5F99;
+  }
+  html[data-skin="round"]{
+    --bg:#EEF4FF; --card:#FFFFFF; --card2:#F1F5FB; --line:#D9E2F0;
+    --fg:#1B2A4A; --muted:#51607A; --accent:#0F766E; --accent2:#2563EB;
+    --good:#15803D; --bad:#B91C1C; --court:#C2410C;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --radius:24px; --radius-sm:14px; --card-border:1px solid #E1E8F3; --card-shadow:0 4px 14px rgba(27,42,74,.07);
+    --spot-bg:#0F766E; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(27,42,74,.25);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFF8F0; --court-paint:#FFEDD5; --court-line:#94A3B8; --court-3p:#94A3B8; --court-board:#1B2A4A; --court-rim:#C2410C;
+    --nav-bg:#FFFFFF; --nav-border:1px solid #E1E8F3;
+    --toast-bg:#1B2A4A; --chart-grid:#E2E8F0;
+    --gold:#B45309; --tier-green:#15803D; --tier-purple:#7C3AED; --goal-low:#94A3B8;
+  }
+  html[data-skin="hardwood"]{
+    --bg:#DCAE73; --card:#FFFDF8; --card2:#F5EDE1; --line:#E2D3BD;
+    --fg:#2A1B0F; --muted:#5A4634; --accent:#1E3A5F; --accent2:#B42318;
+    --good:#15803D; --bad:#B42318; --court:#B42318;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --bg-image:repeating-linear-gradient(90deg, #E3B87F 0 38px, #C99A5E 38px 39px, #DCAE73 39px 77px, #C99A5E 77px 78px);
+    --radius:12px; --radius-sm:8px; --card-border:1px solid #E2D3BD; --card-shadow:0 2px 0 rgba(90,60,30,.18);
+    --spot-bg:#FFFFFF; --spot-border:3px solid #1E3A5F; --spot-fg:#1E3A5F; --spot-shadow:0 2px 4px rgba(42,27,15,.35);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#E8C08A; --court-paint:#B42318; --court-line:#FFFFFF; --court-3p:#FFFFFF; --court-board:#FFFFFF; --court-rim:#E8590C;
+    --nav-bg:#FFFDF8; --nav-border:1px solid #E2D3BD;
+    --toast-bg:#1E3A5F; --chart-grid:#EADFCF;
+    --gold:#A16207; --tier-green:#15803D; --tier-purple:#6D28D9; --goal-low:#A8957F;
+  }
+  html[data-skin="jersey"]{
+    --bg:#F2F4F8; --card:#FFFFFF; --card2:#EEF1F7; --line:#D5DBE7;
+    --fg:#0E1F47; --muted:#4A5878; --accent:#0E1F47; --accent2:#1D4ED8;
+    --good:#15803D; --bad:#C8102E; --court:#D97706;
+    --on-accent:#F5B700; --on-accent-chip:#F5B700;
+    --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --radius:10px; --radius-sm:8px; --card-border:1px solid #D5DBE7;
+    --spot-bg:#0E1F47; --spot-border:3px solid #F5B700; --spot-fg:#F5B700; --spot-shadow:0 2px 5px rgba(14,31,71,.35);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFFFFF; --court-paint:#E8ECF5; --court-line:#9AA6C2; --court-3p:#0E1F47; --court-board:#0E1F47; --court-rim:#D97706;
+    --nav-bg:#0E1F47; --nav-border:4px solid #F5B700; --nav-fg:#C9D3EA; --nav-active:#F5B700;
+    --toast-bg:#0E1F47; --chart-grid:#E3E8F1;
+    --gold:#A86E00; --tier-green:#15803D; --tier-purple:#6D28D9; --goal-low:#9AA6C2;
+  }
+  /* ドット: 太字はドットフォントだと潰れるので、太さを機械的に付けない */
+  html[data-skin="pixel"] body{font-synthesis:none;}
+  html[data-skin="pixel"] .toast{border:3px solid #F2F2F2; border-radius:4px;}
+  html[data-skin="pixel"] svg.court{shape-rendering:crispEdges;}
+  /* ユニフォーム: ヘッダーを紺の帯+金の2本線にする */
+  html[data-skin="jersey"] header{background:#0E1F47; color:#FFFFFF; margin-bottom:12px;
+    box-shadow:0 4px 0 #F5B700, 0 7px 0 #F2F4F8, 0 9px 0 #F5B700;}
+  html[data-skin="jersey"] header .who{color:#C9D3EA;}
+  html[data-skin="jersey"] h1,
+  html[data-skin="jersey"] .card > b,
+  html[data-skin="jersey"] .card > .row > b{font-family:var(--font-head); font-weight:400; letter-spacing:.02em;}
+
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%; overflow:hidden;}
-  body{background:var(--bg); color:var(--fg); font-family:-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+  body{background:var(--bg); background-image:var(--bg-image); color:var(--fg); font-family:var(--font);
     display:flex; flex-direction:column;}
   header{flex:0 0 auto; padding:14px 16px 8px; display:flex; align-items:center; gap:10px;}
   header .who{font-size:13px; color:var(--muted);}
   h1{font-size:17px; margin:0; font-weight:700;}
   .wrap{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
     padding:0 14px calc(100px + env(safe-area-inset-bottom));}
-  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px;}
+  .card{background:var(--card); border:var(--card-border); border-radius:var(--radius); box-shadow:var(--card-shadow); padding:14px; margin-top:12px;}
   .muted{color:var(--muted); font-size:13px;}
   .row{display:flex; align-items:center; gap:8px;}
   .grow{flex:1;}
   button{font:inherit; color:inherit; border:none; background:none; cursor:pointer;}
-  .btn{background:var(--accent); color:#111; font-weight:700; border-radius:10px; padding:12px 14px; text-align:center; width:100%;}
+  .btn{background:var(--accent); color:var(--on-accent); font-weight:700; border-radius:var(--radius-sm); padding:12px 14px; text-align:center; width:100%;}
   .btn.sub{background:var(--card2); color:var(--fg); border:1px solid var(--line);}
   .btn:active{opacity:.8;}
   select,input[type=number],input[type=text],input[type=date]{
     background:var(--card2); color:var(--fg); border:1px solid var(--line);
-    border-radius:10px; padding:10px; font:inherit; width:100%;}
+    border-radius:var(--radius-sm); padding:10px; font:inherit; width:100%;}
   .pct{font-weight:800;}
   .pill{display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:var(--card2); border:1px solid var(--line);}
 
@@ -49,22 +164,22 @@
   .court-wrap::before{content:''; display:block; padding-top:100%;}
   svg.court{position:absolute; top:0; left:0; width:100%; height:100%; display:block; touch-action:manipulation;}
   .spot{position:absolute; transform:translate(-50%,-50%); text-align:center;}
-  .spot .dot{width:44px; height:44px; border-radius:50%; background:rgba(255,122,26,.9);
-    border:2px solid #fff; display:flex; align-items:center; justify-content:center;
-    font-size:11px; font-weight:800; color:#111; box-shadow:0 2px 6px rgba(0,0,0,.4);}
+  .spot .dot{width:44px; height:44px; border-radius:var(--spot-radius); background:var(--spot-bg);
+    border:var(--spot-border); display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:800; color:var(--spot-fg); box-shadow:var(--spot-shadow);}
   /* ラベルは絶対配置で丸の下にぶら下げ、.spotの箱幅に影響させない。
      箱幅がラベル幅まで広がると、左寄せの丸が(ラベル幅-丸幅)/2だけ左にズレて
      「設定でタップした位置と記録画面の丸の位置が合わない」ため */
   .spot .lab{position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:3px;
-    font-size:11px; color:var(--fg); text-shadow:0 1px 3px #000; text-align:center;}
+    font-size:11px; color:var(--label-fg); text-shadow:var(--label-shadow); text-align:center;}
   .spot .lab div{white-space:nowrap;}
   .spot.small .dot{width:34px;height:34px;font-size:10px;}
 
   /* タブバー */
-  nav{position:fixed; left:0; right:0; bottom:0; display:flex; background:var(--card);
-    border-top:1px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
-  nav button{flex:1; padding:6px 0; color:var(--muted); font-size:11px; display:flex; flex-direction:column; align-items:center; gap:2px;}
-  nav button.active{color:var(--accent);}
+  nav{position:fixed; left:0; right:0; bottom:0; display:flex; background:var(--nav-bg);
+    border-top:var(--nav-border); padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+  nav button{flex:1; padding:6px 0; color:var(--nav-fg); font-size:11px; display:flex; flex-direction:column; align-items:center; gap:2px;}
+  nav button.active{color:var(--nav-active);}
   nav .ic{font-size:19px;}
 
   /* シート(モーダル) */
@@ -76,7 +191,7 @@
   .stepper .val{flex:1; text-align:center; font-size:30px; font-weight:800;}
   .quick{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
   .quick button{padding:8px 12px; background:var(--card2); border:1px solid var(--line); border-radius:999px; font-size:13px;}
-  .quick button.on{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700;}
+  .quick button.on{background:var(--accent); border-color:var(--accent); color:var(--on-accent-chip); font-weight:700;}
   /* 鍵が外れて飛び出すようなポップ演出 */
   @keyframes unlockPop{0%{transform:scale(.2) rotate(-20deg); opacity:0} 55%{transform:scale(1.35) rotate(8deg)} 100%{transform:scale(1) rotate(0deg); opacity:1}}
   .unlock-pop{animation:unlockPop .9s cubic-bezier(.2,1.5,.4,1) both;}
@@ -114,7 +229,7 @@
   .fest-burst-active{animation:festShake .4s ease-out both;}
 
   @keyframes festGlow{0%,100%{box-shadow:0 0 0 rgba(245,197,24,0)} 50%{box-shadow:0 0 14px rgba(245,197,24,.7)}}
-  #festMeterTrack.fest-complete{animation:festGlow 1.8s ease-in-out infinite; border-color:#f5c518;}
+  #festMeterTrack.fest-complete{animation:festGlow 1.8s ease-in-out infinite; border-color:var(--gold);}
 
   /* レベルアップ演出: メーターが伸びて弾ける動きを、1回の保存で複数段階でも連続で見せる */
   #levelUpMeterBar{height:100%; width:0%; background:var(--accent2); border-radius:6px;}
@@ -131,11 +246,29 @@
   .goal-pop{animation:goalPop .5s ease;}
   .center{text-align:center;}
   .hidden{display:none;}
-  .toast{position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#000; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; opacity:0; transition:opacity .2s; z-index:40; pointer-events:none;}
+  .toast{position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:var(--toast-bg); color:var(--toast-fg); padding:10px 16px; border-radius:999px; font-size:13px; opacity:0; transition:opacity .2s; z-index:40; pointer-events:none;}
   .toast.show{opacity:.95;}
   .listitem{display:flex; justify-content:space-between; align-items:center; padding:9px 2px; border-bottom:1px solid var(--line);}
-  .pagebtn{background:var(--card2); color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:10px; flex:1; text-align:center; font-weight:700; font-size:14px;}
-  .pagebtn.active{background:var(--accent); color:#111; border-color:var(--accent);}
+  .pagebtn{background:var(--card2); color:var(--fg); border:1px solid var(--line); border-radius:var(--radius-sm); padding:10px; flex:1; text-align:center; font-weight:700; font-size:14px;}
+  .pagebtn.active{background:var(--accent); color:var(--on-accent); border-color:var(--accent);}
+  /* コートの線と床(着せ替えで色が変わる。いつものは床なし・塗りなし) */
+  svg.court .c-floor{fill:var(--court-floor);}
+  svg.court .c-paint{fill:var(--court-paint); stroke:var(--court-line);}
+  svg.court .c-line{fill:none; stroke:var(--court-line);}
+  svg.court .c-3p{fill:none; stroke:var(--court-3p);}
+  svg.court .c-board{stroke:var(--court-board);}
+  svg.court .c-rim{fill:none; stroke:var(--court-rim);}
+  /* 着せ替えを選ぶカード */
+  .skin-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:10px;}
+  .skin-opt{display:flex; flex-direction:column; gap:6px; padding:6px; text-align:left; min-height:44px;
+    background:var(--card2); border:2px solid var(--line); border-radius:var(--radius-sm);}
+  .skin-opt[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent);}
+  .skin-opt:focus-visible{outline:3px solid var(--accent2); outline-offset:2px;}
+  .skin-prev{position:relative; display:block; height:64px; overflow:hidden; border-radius:4px;}
+  .skin-prev i{position:absolute; display:block;}
+  .skin-name{font-weight:700; font-size:14px;}
+  .skin-state{font-size:12px; color:var(--muted);}
+  .skin-opt[aria-pressed="true"] .skin-state{color:var(--fg); font-weight:700;}
 </style>
 </head>
 <body>
@@ -413,6 +546,11 @@
 
   <!-- ===== 設定タブ ===== -->
   <section id="tab-settings" class="hidden">
+    <div class="card hidden" id="skinCard">
+      <b>🎨 きせかえ</b>
+      <div class="muted" style="margin-top:6px">好きな見た目を選べます。変わるのはこのスマホの画面だけで、記録やほかの人の画面には影響しません。</div>
+      <div class="skin-grid" id="skinPicker" role="group" aria-label="きせかえを選ぶ"></div>
+    </div>
     <div class="card">
       <details>
         <summary style="cursor:pointer; font-weight:700">📖 使い方</summary>
@@ -524,7 +662,7 @@
 
 <!-- トロフィー解放の演出(記録直後に全画面で目立たせ、タップするまで閉じない) -->
 <div class="sheet-bg" id="trophyBg" style="align-items:center; justify-content:center; z-index:61;">
-  <div class="card" style="margin:24px; text-align:center; padding:28px 20px; border-color:#f5c518; min-width:180px">
+  <div class="card" style="margin:24px; text-align:center; padding:28px 20px; border-color:var(--gold); min-width:180px">
     <div id="trophyTame" class="tame-dot hidden"></div>
     <div id="trophyContent">
       <div id="trophyEmoji" style="font-size:60px">🏆</div>
@@ -958,7 +1096,7 @@ function celebrateBestStreakIfBroken(prev, d){
 
 // ヘッダー左上の Lv.◯ ピル(記録画面でも常に見える)。色はライセンスの帯色と同じ。
 // LEVEL_META はこの位置より後で定義され、起動時のキャッシュ描画はそれより前に走るため、色だけここに持つ
-var LEVEL_BADGE_COLORS = { green: '#2ec76b', blue: 'var(--accent2)', purple: '#9b6bff', gold: '#f5c518' };
+var LEVEL_BADGE_COLORS = { green: 'var(--tier-green)', blue: 'var(--accent2)', purple: 'var(--tier-purple)', gold: 'var(--gold)' }; // 色は着せ替えごとに読める濃さへ変わる
 function renderLevelBadge(){
   var b = document.getElementById('levelBadge');
   if(!b) return;
@@ -1046,6 +1184,7 @@ function applyBootData(d, fromCache){
   // (前セッション中に解放した分を、起動のたびに「いま解放された」と誤検出してしまうのを防ぐ)
   if(fromCache && d.myStats) d.myStats.__fromCache = true;
   state.spots = d.spots;
+  syncSkinAccess();
   state.isHost = !!d.isHost;
   state.canProxy = !!d.isHost || !!d.canProxy; // 他の人の記録を追加できるか(ホスト+代理記録だけできる人)
   if(d.displayNameOverride && state.user.userId){
@@ -1322,15 +1461,17 @@ function setRecordPage(page){
 // ================= コート描画 =================
 function courtSvgMarkup(){
   // basket 上部中央。ざっくりしたハーフコート。
+  // 線・床の色は着せ替えで変わるため、色は属性に書かずCSS(svg.court .c-○○)で付ける
   return ''
-   + '<rect x="2" y="2" width="96" height="96" rx="2" fill="none" stroke="#4a5763" stroke-width="0.8"/>'
+   + '<rect class="c-floor" x="2" y="2" width="96" height="96" rx="2" fill="none"/>'                                // 床(いつものは透明)
+   + '<rect class="c-line" x="2" y="2" width="96" height="96" rx="2" stroke-width="0.8"/>'
    // ペイントとFTサークルは実寸比率(幅4.9m・サークル直径3.6m・FTライン5.8m)に合わせる。
    // サークル両端の延長線上=スロットの位置が実際のコートどおり外に広がり、トップと近すぎなくなる
-   + '<rect x="34.5" y="2" width="31" height="37" fill="none" stroke="#4a5763" stroke-width="0.8"/>'    // ペイント
-   + '<circle cx="50" cy="39" r="11.5" fill="none" stroke="#4a5763" stroke-width="0.8"/>'               // FTサークル
-   + '<line x1="42" y1="7" x2="58" y2="7" stroke="#e0e0e0" stroke-width="1.2"/>'                        // バックボード
-   + '<circle cx="50" cy="10.5" r="2.4" fill="none" stroke="var(--accent)" stroke-width="1"/>'          // リング
-   + '<path d="M 8,2 L 8,16 A 42,42 0 0 0 92,16 L 92,2" fill="none" stroke="#6b7885" stroke-width="0.9"/>'; // 3Pライン
+   + '<rect class="c-paint" x="34.5" y="2" width="31" height="37" fill="none" stroke-width="0.8"/>'                 // ペイント
+   + '<circle class="c-line" cx="50" cy="39" r="11.5" stroke-width="0.8"/>'                            // FTサークル
+   + '<line class="c-board" x1="42" y1="7" x2="58" y2="7" stroke-width="1.2"/>'                        // バックボード
+   + '<circle class="c-rim" cx="50" cy="10.5" r="2.4" stroke-width="1"/>'                              // リング
+   + '<path class="c-3p" d="M 8,2 L 8,16 A 42,42 0 0 0 92,16 L 92,2" stroke-width="0.9"/>';            // 3Pライン
 }
 function renderCourt(){
   document.getElementById('courtSvg').innerHTML = courtSvgMarkup();
@@ -1947,10 +2088,10 @@ function celebrateFestTier(tier){
 
 // ================= 週目標(本数・デフォルト非公開) =================
 function goalColorFor(pct){
-  if(pct >= 100) return '#f5c518';
+  if(pct >= 100) return 'var(--gold)';
   if(pct >= 67) return 'var(--accent)';
   if(pct >= 34) return 'var(--accent2)';
-  return '#5b6b7a';
+  return 'var(--goal-low)';
 }
 function renderGoalCard(stats){
   var g = state.myGoal || { weeklyGoal: 0, public: false };
@@ -2019,10 +2160,10 @@ function setTeamPage(p){
 // トロフィーは数だけ(内容は非公開のまま)、連続記録・称号・レベルを見せ合う。
 // 縦一列に並べてスクロールで全員分を見られるようにする(1人ずつ選ぶ方式はやめた)。
 var LEVEL_META = {
-  green:  { label: 'Lv.1', color: '#2ec76b' },
+  green:  { label: 'Lv.1', color: 'var(--tier-green)' },
   blue:   { label: 'Lv.2', color: 'var(--accent2)' },
-  purple: { label: 'Lv.3', color: '#9b6bff' },
-  gold:   { label: 'Lv.4', color: '#f5c518' }
+  purple: { label: 'Lv.3', color: 'var(--tier-purple)' },
+  gold:   { label: 'Lv.4', color: 'var(--gold)' }
 };
 async function loadLicense(){
   var seq = ++tabLoadSeq.license;
@@ -2952,14 +3093,18 @@ function renderTrendChart(points){
     if(state.chart) state.chart.destroy();
     var ctx=document.getElementById('trendChart');
     var isPct = metric !== 'attempts';
+    // 色は着せ替えに合わせる(いつものでは以前と同じ色になる)
+    var lineC = skinColor('--accent', '#ff7a1a'), tickC = skinColor('--muted', '#9aa7b4'), gridC = skinColor('--chart-grid', '#2c3540');
+    // 目盛りの文字も着せ替えのフォントにそろえる(いつものはグラフ部品の標準のまま変えない)
+    var tickOpt = function(){ var t = { color: tickC }; if(currentSkinId !== 'classic') t.font = { family: skinColor('--font', 'sans-serif') }; return t; };
     state.chart=new Chart(ctx,{
       type:'line',
       data:{ labels:labels, datasets:[{ label: isPct ? '確率(%)' : '本数', data:data,
-        borderColor:'#ff7a1a', backgroundColor:'rgba(255,122,26,.15)', fill:true, tension:.3,
-        pointRadius:4, pointBackgroundColor:'#ff7a1a' }]},
+        borderColor:lineC, backgroundColor:colorWithAlpha(lineC, .15), fill:true, tension:.3,
+        pointRadius:4, pointBackgroundColor:lineC }]},
       options:{ responsive:true, plugins:{legend:{display:false}},
-        scales:{ y:{min:0, max: isPct?100:undefined, ticks:{color:'#9aa7b4'}, grid:{color:'#2c3540'}},
-                 x:{ticks:{color:'#9aa7b4'}, grid:{display:false}} } }
+        scales:{ y:{min:0, max: isPct?100:undefined, ticks:tickOpt(), grid:{color:gridC}},
+                 x:{ticks:tickOpt(), grid:{display:false}} } }
     });
   }
   var host=document.getElementById('trendTable');
@@ -3216,6 +3361,96 @@ function renderSpotList(){
   else personal.forEach(function(sp){ row(sp, personalHost, true); });
 }
 
+// ================= 着せ替え =================
+// 当てる処理そのもの(setSkinAttr)は、ちらつき防止のため<head>の先頭のスクリプトにある。
+// 見本(prev)は、今どの着せ替えを使っていても、その着せ替えの色で小さく描く(だから色を直接書く)
+var SKINS = [
+  { id: 'classic', name: 'いつもの', prev: { bg: '#0f1216', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:4px;background:#191f26;border:1px solid #2c3540',
+    'left:16px;top:32px;width:22px;height:22px;border-radius:50%;background:#ff7a1a;border:2px solid #fff',
+    'left:56px;top:38px;width:22px;height:22px;border-radius:50%;background:#ff7a1a;border:2px solid #fff',
+    'right:14px;top:30px;width:22px;height:22px;border-radius:50%;background:#ff7a1a;border:2px solid #fff' ] } },
+  { id: 'pixel', name: 'ドット', prev: { bg: '#0B0D26', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#10143A;border:2px solid #F2F2F2',
+    'left:16px;top:32px;width:22px;height:20px;background:#10143A;border:2px solid #FFD23F;box-shadow:2px 2px 0 #000',
+    'left:56px;top:40px;width:22px;height:20px;background:#10143A;border:2px solid #FFD23F;box-shadow:2px 2px 0 #000',
+    'right:14px;top:30px;width:22px;height:20px;background:#10143A;border:2px solid #FFD23F;box-shadow:2px 2px 0 #000' ] } },
+  { id: 'round', name: 'まるっこい', prev: { bg: '#EEF4FF', parts: [
+    'left:6px;right:6px;top:6px;height:22px;border-radius:12px;background:#FFFFFF',
+    'left:12px;top:10px;width:14px;height:14px;border-radius:50%;background:#C2410C',
+    'left:32px;top:14px;width:56px;height:6px;border-radius:999px;background:#0F766E',
+    'left:18px;top:36px;width:22px;height:22px;border-radius:50%;background:#0F766E;border:2px solid #FFFFFF',
+    'right:16px;top:38px;width:22px;height:22px;border-radius:50%;background:#0F766E;border:2px solid #FFFFFF' ] } },
+  { id: 'hardwood', name: '体育館の床', prev: { bg: 'repeating-linear-gradient(90deg,#E3B87F 0 18px,#C99A5E 18px 19px,#DCAE73 19px 37px,#C99A5E 37px 38px)', parts: [
+    'left:50%;top:0;width:40px;margin-left:-20px;height:32px;background:#B42318;border:2px solid #FFFFFF;border-top:none',
+    'left:10px;right:10px;top:-40px;height:92px;border:2px solid #FFFFFF;border-top:none;border-radius:0 0 999px 999px',
+    'left:14px;top:36px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #1E3A5F',
+    'right:14px;top:36px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #1E3A5F' ] } },
+  { id: 'jersey', name: 'ユニフォーム', prev: { bg: '#F2F4F8', parts: [
+    'left:0;right:0;top:0;height:24px;background:#0E1F47',
+    'left:0;right:0;top:24px;height:3px;background:#F5B700',
+    'left:0;right:0;top:29px;height:2px;background:#F5B700',
+    'left:16px;top:38px;width:20px;height:20px;border-radius:50%;background:#0E1F47;border:3px solid #F5B700',
+    'left:60px;top:40px;width:20px;height:20px;border-radius:50%;background:#0E1F47;border:3px solid #F5B700' ] } }
+];
+function skinAllowed(){
+  return SKIN_TESTER_IDS === null || !!(state.user && SKIN_TESTER_IDS.indexOf(state.user.userId) !== -1);
+}
+function syncSkinAccess(){
+  var ok = skinAllowed();
+  var card = document.getElementById('skinCard');
+  if(card) card.classList.toggle('hidden', !ok);
+  // 対象外の人の端末に着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)「いつもの」に戻す
+  if(!ok && currentSkinId !== 'classic'){
+    setSkinAttr('classic');
+    try{ localStorage.removeItem(SKIN_STORAGE_KEY); }catch(e){}
+  }
+}
+function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
+function renderSkinPicker(){
+  var host = document.getElementById('skinPicker');
+  if(!host) return;
+  host.innerHTML = '';
+  SKINS.forEach(function(sk){
+    var on = sk.id === currentSkinId;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'skin-opt'; b.dataset.skin = sk.id;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.innerHTML = '<span class="skin-prev" aria-hidden="true" style="background:'+sk.prev.bg+'">'
+      + sk.prev.parts.map(function(p){ return '<i style="'+p+'"></i>'; }).join('') + '</span>'
+      + '<span class="skin-name">'+esc(sk.name)+'</span>'
+      + '<span class="skin-state">'+(on ? '✓ 使用中' : 'タップで変える')+'</span>';
+    onTap(b, function(){
+      if(sk.id === currentSkinId) return;
+      applySkin(sk.id);
+      toast('🎨 きせかえを「'+sk.name+'」にしました');
+    });
+    host.appendChild(b);
+  });
+}
+function applySkin(id){
+  if(!skinIsKnown(id)) id = 'classic';
+  setSkinAttr(id);
+  try{ localStorage.setItem(SKIN_STORAGE_KEY, id); }catch(e){ /* 保存できない端末でも、今開いている間は変わる */ }
+  renderSkinPicker();
+  // グラフ(Chart.js)はCSSの色を自動では追わないため、表示中なら描き直す
+  if(state.chart) renderTrendChart(state.trendPoints || []);
+}
+// 着せ替えの色(CSS変数)をJSで使う所(グラフ)用。読めない環境では いつもの色にする
+function skinColor(name, fallback){
+  try{
+    if(typeof getComputedStyle === 'function'){
+      var v = String(getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim();
+      if(v) return v;
+    }
+  }catch(e){}
+  return fallback;
+}
+function colorWithAlpha(hex, a){
+  var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  return m ? 'rgba('+parseInt(m[1],16)+','+parseInt(m[2],16)+','+parseInt(m[3],16)+','+a+')' : hex;
+}
+
 // ================= タブ切替 =================
 document.querySelectorAll('nav button').forEach(function(b){
   onTap(b, function(){
@@ -3227,7 +3462,7 @@ document.querySelectorAll('nav button').forEach(function(b){
     });
     if(tab==='team'){ state.teamPage==='license' ? loadLicense() : loadTeam(); }
     if(tab==='trophy') renderTrophyTab();
-    if(tab==='settings'){ renderEditCourt(); renderSpotList(); renderAddScopeUI(); }
+    if(tab==='settings'){ renderSkinPicker(); renderEditCourt(); renderSpotList(); renderAddScopeUI(); }
     if(tab==='my'){ state.myPage==='trend' ? loadTrend() : refreshMyTab(); }
   });
 });

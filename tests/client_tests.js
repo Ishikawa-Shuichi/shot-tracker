@@ -30,7 +30,7 @@ function initData(isHost) {
 }
 async function boot(opts) {
   opts = opts || {};
-  const c = makeClient({ userId: ME, localStorage: opts.localStorage });
+  const c = makeClient({ userId: opts.userId || ME, localStorage: opts.localStorage });
   c.handlers.init = (b) => { const d = initData(opts.isHost); return opts.patchInit ? opts.patchInit(d, b) : d; };
   c.handlers.getMyStats = (b) => {
     const who = b.targetUserId || ME;
@@ -653,6 +653,77 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     await p.fire('saveNameBtn');
     await flush(80);
     assert.strictEqual(p.el('who').textContent, '新しい名前 さん');
+  });
+
+  // ---- 着せ替え(端末ごとに保存・サーバーには送らない) ----
+  const skinAttr = (c) => c.document.documentElement.getAttribute('data-skin');
+  const fontLinks = (c) => c.document.head._children.filter((x) => x.rel === 'stylesheet').map((x) => x.href);
+  const pickerBtn = (c, id) => c.el('skinPicker')._children.find((b) => b.dataset.skin === id);
+  const tapEl = (el) => Promise.all((el._listeners.click || []).map((f) => f({ preventDefault() {}, target: el })));
+  const TESTER = 'Ub47dc7fc4f136b8bd1551dbb2df86d68'; // 試験期間中に着せ替えを使える人(index.html の SKIN_TESTER_IDS)
+
+  await test('着せ替え(試験期間): 対象のID以外には、カードが隠れ、端末に残っていた着せ替えも「いつもの」に戻る。対象のIDだけカードが出る', async () => {
+    const c = await boot({ localStorage: { skin_v1: 'pixel' } }); // 対象外のID(Uself)で、着せ替えが残っている端末
+    assert.ok(c.el('skinCard').classList.contains('hidden'), '対象外の人にカードが出ている');
+    assert.strictEqual(skinAttr(c), null, '対象外の人に着せ替えが残っている');
+    assert.strictEqual(c.store.get('skin_v1'), undefined);
+    c.run("SKIN_TESTER_IDS.push('Uself'); syncSkinAccess()");
+    assert.ok(!c.el('skinCard').classList.contains('hidden'), '対象のIDなのにカードが出ない');
+    c.run('renderSkinPicker()');
+    await tapEl(pickerBtn(c, 'round'));
+    assert.strictEqual(skinAttr(c), 'round');
+    assert.strictEqual(c.run("SKIN_TESTER_IDS.length"), 2);
+  });
+
+  await test('着せ替え: 何も選んでいない端末は「いつもの」のまま。印(data-skin)も付けず、フォントも読み込まない', async () => {
+    const c = await boot({ userId: TESTER });
+    assert.strictEqual(c.ctx.currentSkinId, 'classic');
+    assert.strictEqual(skinAttr(c), null);
+    assert.deepStrictEqual(fontLinks(c), []);
+  });
+
+  await test('着せ替え: 保存済みの「ドット」は起動直後に当たり、ドット用のフォントだけ1回読み込む', async () => {
+    const c = await boot({ userId: TESTER, localStorage: { skin_v1: 'pixel' } });
+    assert.strictEqual(skinAttr(c), 'pixel');
+    const links = fontLinks(c);
+    assert.strictEqual(links.length, 1, 'フォントの読み込みが1回でない: ' + links.join(','));
+    assert.ok(/DotGothic16/.test(links[0]), links[0]);
+  });
+
+  await test('着せ替え: 知らない値が保存されていたら「いつもの」に戻す(壊れた見た目で起動しない)', async () => {
+    const c = await boot({ userId: TESTER, localStorage: { skin_v1: 'neon<script>' } });
+    assert.strictEqual(c.ctx.currentSkinId, 'classic');
+    assert.strictEqual(skinAttr(c), null);
+  });
+
+  await test('着せ替え: 設定で選ぶと、その場で見た目が変わり、端末に保存され、通信は発生しない。いつものに戻すと印が消える', async () => {
+    const c = await boot({ userId: TESTER });
+    c.reset();
+    c.run('renderSkinPicker()');
+    assert.strictEqual(c.el('skinPicker')._children.length, 5);
+    assert.strictEqual(pickerBtn(c, 'classic')._attrs['aria-pressed'], 'true');
+    assert.strictEqual(pickerBtn(c, 'jersey')._attrs['aria-pressed'], 'false');
+    await tapEl(pickerBtn(c, 'jersey'));
+    assert.strictEqual(skinAttr(c), 'jersey');
+    assert.strictEqual(c.store.get('skin_v1'), 'jersey');
+    assert.ok(/ユニフォーム/.test(c.el('toast').textContent), c.el('toast').textContent);
+    assert.strictEqual(pickerBtn(c, 'jersey')._attrs['aria-pressed'], 'true', '選んだものが「使用中」になっていない');
+    assert.strictEqual(pickerBtn(c, 'classic')._attrs['aria-pressed'], 'false');
+    await tapEl(pickerBtn(c, 'hardwood'));
+    await tapEl(pickerBtn(c, 'jersey'));
+    assert.strictEqual(fontLinks(c).filter((h) => /Dela/.test(h)).length, 1, '同じフォントを二度読み込んだ');
+    assert.ok(!fontLinks(c).some((h) => /family=$|undefined/.test(h)), '体育館の床でフォントを読み込もうとした');
+    await tapEl(pickerBtn(c, 'classic'));
+    assert.strictEqual(skinAttr(c), null);
+    assert.strictEqual(c.store.get('skin_v1'), 'classic');
+    await flush(30);
+    assert.strictEqual(c.calls.length, 0, '着せ替えで通信が発生した: ' + c.calls.map((x) => x.action).join(','));
+  });
+
+  await test('着せ替え: グラフ用の色変換は いつもの色で以前と同じ値になる', async () => {
+    const c = await boot({ userId: TESTER });
+    assert.strictEqual(c.run("colorWithAlpha('#ff7a1a', .15)"), 'rgba(255,122,26,0.15)');
+    assert.strictEqual(c.run("skinColor('--accent', '#ff7a1a')"), '#ff7a1a', '色を読めない環境で いつもの色にならない');
   });
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');

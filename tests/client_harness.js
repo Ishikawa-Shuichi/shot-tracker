@@ -22,7 +22,9 @@ function makeEl(tag, id) {
     // 本物の画面では子要素(コートのsvg等)が存在するので、nullではなく空の要素を返す
     querySelectorAll() { return []; }, querySelector(sel) { return (this._q = this._q || {})[sel] || (this._q[sel] = makeEl('div')); },
     getBoundingClientRect() { return { left: 0, top: 0, width: 100, height: 100 }; },
-    getContext() { return {}; }, remove() {}, setAttribute() {}, removeAttribute() {}, focus() {}, blur() {}, click() {},
+    getContext() { return {}; }, remove() {}, focus() {}, blur() {}, click() {},
+    // 属性は覚えておく(着せ替えの data-skin や aria-pressed を検証するため)
+    _attrs: {}, setAttribute(k, v) { this._attrs[k] = String(v); }, getAttribute(k) { return k in this._attrs ? this._attrs[k] : null; }, removeAttribute(k) { delete this._attrs[k]; },
   };
   return el;
 }
@@ -37,7 +39,7 @@ function makeClient(opts) {
     createElement(tag) { return makeEl(tag); },
     querySelectorAll() { return []; },
     querySelector(sel) { if (sel === 'nav button.active') return { dataset: { tab: client.activeTab } }; return null; },
-    addEventListener() {}, body: makeEl('body'), documentElement: makeEl('html'),
+    addEventListener() {}, body: makeEl('body'), documentElement: makeEl('html'), head: makeEl('head'),
   };
   // 初期値: 選択肢の既定値(HTMLのoption初期値と同じ)
   document.getElementById('myStatsWho').value = 'me';
