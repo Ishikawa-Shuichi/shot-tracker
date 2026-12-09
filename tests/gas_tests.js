@@ -407,6 +407,23 @@ test('代理記録だけできる人: 追加以外はできない(全員の成�
   assert.strictEqual(ctx.getSpots_(E).filter((s) => s.scope === 'personal').length, 0, '他人の個人スポットが見える');
 });
 
+test('代理記録だけできる人: 登録は2人(2026-12-09に追加)。全員が同じ権限(追加だけ)で、ホストと重ならない', () => {
+  const { ctx } = setup();
+  const ids = JSON.parse(JSON.stringify(ctx.RECORDER_USER_IDS));
+  assert.strictEqual(ids.length, 2);
+  assert.strictEqual(new Set(ids).size, 2, 'IDが重複している');
+  ids.forEach((E, i) => {
+    assert.ok(!ctx.isHost_(E), E + ' がホストと重なっている');
+    const init = ctx.actionInit_({ userId: E });
+    assert.deepStrictEqual([init.isHost, init.canProxy], [false, true], i + '番目の権限');
+    ctx.actionRecordShot_({ actingUserId: E, userId: B, displayName: 'Bさん', spotId: 's-lc', makes: 1, attempts: 2, date: '2026-09-09', clientId: 'c-multi-' + i });
+    assert.strictEqual(freshReadShots(ctx).find((x) => x.id === 'c-multi-' + i).userId, B);
+    assert.throws(() => ctx.actionGetHistory_({ userId: E, targetUserId: B, limit: 5 }), /権限/, i + '番目が他人の履歴を見られる');
+    assert.throws(() => ctx.actionDeleteShot_({ shotId: 'r3', actingUserId: E, viewYm: '2026-09' }), /権限/, i + '番目が他人の記録を削除できる');
+    assert.throws(() => ctx.actionAddSpot_({ userId: E, name: '新スポット', x: 10, y: 10, scope: 'shared' }), /ホストのみ/, i + '番目が共通スポットを追加できる');
+  });
+});
+
 test('代理記録だけできる人: 選手として一覧・本数ランキング・LINE通知の宛先に普通に出る', () => {
   const { ctx, shots } = setup();
   const E = ctx.RECORDER_USER_IDS[0];
@@ -551,6 +568,46 @@ test('退会日(12/1)から: 記録・ライセンス一覧・メンバー・チ
   // 週次ランキング・フェス合計にも入らない(退部者の記録はフェス週の月曜にも入れてある)
   assert.ok(ctx.computeWeeklyRanking_(s).ranked.every((r) => r.userId !== H));
   assert.ok(!('' + JSON.stringify(ctx.festTotals_(s).byUser)).includes(H), 'フェスの貢献に入っている');
+});
+
+// ---- レベル: 1レベル50本で一定・上限なし(2026-12-09) ----
+test('レベル: Lv=floor(累計/50)+1。境目の本数・Lv100超え・次のレベルの本数・色の帯が合う', () => {
+  const { ctx } = setup();
+  const lv = (n) => JSON.parse(JSON.stringify(ctx.computeLicenseLevel_(n)));
+  assert.deepStrictEqual(lv(0), { tier: 'green', num: 1, next: 50 });
+  assert.strictEqual(lv(49).num, 1);
+  assert.strictEqual(lv(50).num, 2);
+  assert.strictEqual(lv(449).num, 9); assert.strictEqual(lv(449).tier, 'green');
+  assert.strictEqual(lv(450).num, 10); assert.strictEqual(lv(450).tier, 'blue');
+  assert.strictEqual(lv(1450).num, 30); assert.strictEqual(lv(1450).tier, 'purple');
+  assert.strictEqual(lv(2950).num, 60); assert.strictEqual(lv(2950).tier, 'gold');
+  assert.deepStrictEqual(lv(4950), { tier: 'gold', num: 100, next: 5000 });
+  assert.deepStrictEqual(lv(5677), { tier: 'gold', num: 114, next: 5700 }, '上限なしでLv100を超えて伸びる');
+  assert.strictEqual(lv(50000).num, 1001);
+  // 壊れた値でも落ちずLv.1
+  assert.strictEqual(lv(undefined).num, 1); assert.strictEqual(lv(-5).num, 1); assert.strictEqual(lv(NaN).num, 1);
+  // 必要本数と逆算が一致(どのレベルでも境目ちょうどで上がる)
+  for (let n = 1; n <= 300; n++) {
+    const need = ctx.licenseLevelNeed_(n);
+    assert.strictEqual(lv(need).num, n, 'Lv' + n);
+    if (need > 0) assert.strictEqual(lv(need - 1).num, n - 1, 'Lv' + n + ' の1本前');
+  }
+});
+
+test('レベル: 旧式より常に必要本数が少ない(保存済みの表示レベルが本来のレベルを上回らない前提)', () => {
+  const { ctx } = setup();
+  for (let n = 2; n <= 500; n++) {
+    const old = Math.round(100 * (n - 1) + 0.8 * (n - 1) * (n - 1));
+    assert.ok(ctx.licenseLevelNeed_(n) < old, 'Lv' + n);
+  }
+});
+
+test('レベル: 表示レベルは保存のたびに差を半分ずつ詰め、必ず本来のレベルに追いつく', () => {
+  const { ctx } = setup();
+  let shown = 1; const trueLv = 114; const path = [];
+  for (let i = 0; i < 20 && shown < trueLv; i++) { shown = Math.min(trueLv, shown + ctx.levelCatchupStep_(shown, trueLv)); path.push(shown); }
+  assert.strictEqual(shown, 114, '追いつかない: ' + path.join(','));
+  assert.ok(path.length <= 10, '追いつくのに多すぎる保存回数: ' + path.length);
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

@@ -13,7 +13,7 @@ var API_TOKEN = '';
 
 // 本番に「どの版が貼られているか」を確認するための印。貼り付けのたびに日付を更新する。
 // init の返り値(codeVersion)と、ブラウザで /exec を開いたとき(doGet)の version に出る。
-var CODE_VERSION = '2026-11-29b';
+var CODE_VERSION = '2026-12-09a';
 
 // ホストのLINEユーザーID。この人だけ全員のランキング閲覧・代理記録・個人スポットの閲覧ができる。
 var HOST_USER_ID = 'Ub47dc7fc4f136b8bd1551dbb2df86d68';
@@ -47,7 +47,8 @@ function displayNameFor_(userId, name) {
 // ホストのみ(この人はホストではない)。選手としては、ライセンス一覧・ランキング・LINE通知に普通に出る。
 // (理由: 他の選手の確率は「自分の順位と1位だけ」しか見せない設計で、閲覧権限を渡すと見えてしまうため。2026-10-20)
 var RECORDER_USER_IDS = [
-  'U342acc0dd30e3f3e8969c79d222c0f2a'  // 瑛祐(キャプテン。柊一に記録を頼みにくい人の代理記録のため)
+  'U342acc0dd30e3f3e8969c79d222c0f2a', // 瑛祐(キャプテン。柊一に記録を頼みにくい人の代理記録のため)
+  'U923368b65563b4d38e405e5687c68189'  // 2026-12-09追加(瑛祐と同じ権限。ユーザーの依頼)
 ];
 function isRecorder_(userId) { return RECORDER_USER_IDS.indexOf(String(userId)) !== -1; }
 function canProxyRecord_(userId) { return isHost_(userId) || isRecorder_(userId); }
@@ -1132,30 +1133,34 @@ function weekAttemptsOf_(shots, userId) {
 // 誰でも誰の分でも閲覧できる(BeReal的に連続記録を見せ合う延長)。
 // トロフィーは内容ではなく「数」だけ、称号・連続記録・累計本数によるレベルを表示する。
 
-// ライセンスレベル: 累計試投数で上がる。上限なし。
-// 目安は「頑張れば1年でLv.100」(月1500本=年18,000本ペース。2026-09時点の瑛祐のペース)。
-//   Lv.n に必要な本数 = 100(n-1) + 0.8(n-1)²
-//   Lv.2=101本、Lv.3=203、Lv.5=413、Lv.10=965、Lv.20=2189、Lv.50=6821、Lv.100=17741、Lv.200=51581
-// 序盤は100本ごとに上がり、Lv.100付近では1段階260本ほど。週2,3回(月400本)なら1年でLv.40前後。
-// 以前は 5000/20000/50000 の3段しかなく、7週間たっても全員Lv.1のままだった(2026-09-27に変更)。
+// ライセンスレベル: 累計試投数で上がる。上限なし(Lv.100を超えても数字が伸び続ける。2026-12-09にユーザーが決定)。
+// 1レベル=50本で一定: Lv.n に必要な本数 = 50(n-1)。Lv = floor(累計本数/50)+1 なので、頭の中で計算できる。
+//   Lv.2=50本、Lv.10=450、Lv.20=950、Lv.50=2450、Lv.100=4950、Lv.114=5650
+// 経緯: 初めは「1年でLv.100」を目安に 100(n-1)+0.8(n-1)² の右上がりだった(2026-09-27)。実データ(2026-12)では
+// 累計の中央値が約610本で、その式だと中央値でもLv.6。「毎日5レベルくらい上がるゲームのように、もっと上がりやすく」
+// というユーザーの要望で、序盤も終盤も同じ重さの一定にした。後半ほど上がりにくくする案は、稼げる量が増えない
+// このアプリでは体感が悪いので採らない。ボーナス経験値も、いまは入れない(ユーザーの判断)。
+// 以前の式より常に必要本数が少ないので、保存済みの表示レベルが本来のレベルを上回ることは起きない(下の追いつきの前提)。
 // 色は帯で決める: green Lv.1-9 / blue Lv.10-29 / purple Lv.30-59 / gold Lv.60以上
+//   (帯の境目は据え置き。本数にすると 450 / 1450 / 2950 本。いまの実データでは gold は上位2人)
 var LICENSE_LEVEL_COLORS = [
   { tier: 'green',  minLevel: 1 },
   { tier: 'blue',   minLevel: 10 },
   { tier: 'purple', minLevel: 30 },
   { tier: 'gold',   minLevel: 60 }
 ];
-function licenseLevelNeed_(n) { var k = n - 1; return Math.round(100 * k + 0.8 * k * k); }
+var LICENSE_LEVEL_SHOTS = 50; // 1レベルに必要な本数
+function licenseLevelNeed_(n) { return LICENSE_LEVEL_SHOTS * (Math.max(1, n) - 1); }
 function computeLicenseLevel_(totalAttempts) {
-  var n = 1;
-  while (totalAttempts >= licenseLevelNeed_(n + 1)) n++;
+  var t = Number(totalAttempts); if (!(t > 0)) t = 0;
+  var n = Math.floor(t / LICENSE_LEVEL_SHOTS) + 1;
   var tier = LICENSE_LEVEL_COLORS[0].tier;
   LICENSE_LEVEL_COLORS.forEach(function (c) { if (n >= c.minLevel) tier = c.tier; });
   return { tier: tier, num: n, next: licenseLevelNeed_(n + 1) };
 }
 
 // 表示レベル(選手が実際に見るレベル)。
-// 2026-09-27に曲線を緩くした時点で、累計3000本の選手は本来Lv.26だが、いきなり26にすると25回分の
+// 曲線を緩くした時点(2026-09-27、2026-12-09にも)で、累計の多い選手は本来のレベルが大きく先に行くが、いきなりそこへ飛ぶと何回分もの
 // 「レベルアップの瞬間」が消える。そこで表示レベルはLv.1から始め、記録するたびに本来のレベルに近づけていく。
 // 新規の選手は本来の速度とほぼ同じなので違いを感じない。
 // 1日1段階という制限は付けない: 1回の練習でたくさん打った日ほど本来のレベルとの差が「かえって開く」

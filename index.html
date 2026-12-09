@@ -1382,12 +1382,15 @@ function renderLevelBadge(){
   b.style.color = color; b.style.borderColor = color;
   b.classList.remove('hidden');
 }
-// レベルアップの演出。1回の保存で複数段階(最大7)まとめて上がることがあるため、
+// レベルアップの演出。1回の保存で複数段階まとめて上がることがあるため、
 // メーターが0%→100%まで伸びて弾ける→即0%に戻ってまた伸びる、を段階の数だけ自動で連続再生する
 // (「メーターが増えてレベル上がって」の連続を狙った演出。追いつき中の選手ほど一気に何段も見せて盛り上げる)。
+// ただし差が大きいと(曲線変更の直後は数十段になりうる)何十秒も続いてしまうので、見せるのは最後の12段まで。
+// 残りは最初のLv表示を『to-12』から始めて省く(数字は最終的に正しいレベルへ着く)。
+var LEVELUP_MAX_STEPS = 12;
 // メーターの中身は本数の実際の割合ではなく、この演出のためだけの符号的な満タン→リセットの繰り返し。
 function celebrateLevelUp(lu){
-  var cur = lu.from;
+  var cur = Math.max(lu.from, lu.to - LEVELUP_MAX_STEPS);
   var bg = document.getElementById('levelUpBg');
   var tame = document.getElementById('levelUpTame');
   var content = document.getElementById('levelUpContent');
