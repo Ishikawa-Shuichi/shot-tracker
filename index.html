@@ -50,7 +50,8 @@ var SKIN_TONE_IDS = {
   kirie: ['standard'],
   casino: ['standard'],
   xmastree: ['standard'],
-  hunter: ['green', 'black', 'crimson']
+  hunter: ['green', 'black', 'crimson'],
+  iseven: ['home', 'away', 'night']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
 var currentSkinId = 'classic';
@@ -70,7 +71,8 @@ var SKIN_FONTS = {
   gingerbread: 'family=M+PLUS+Rounded+1c:wght@400;700;800', kirie: 'family=Shippori+Mincho:wght@500;700',
   casino: 'family=Cinzel:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700;900',
   xmastree: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
-  hunter: 'family=Dela+Gothic+One'
+  hunter: 'family=Dela+Gothic+One',
+  iseven: 'family=Dela+Gothic+One'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
 function toneIsKnown(id, t){ return skinIsKnown(id) && SKIN_TONE_IDS[id].indexOf(t) !== -1; }
@@ -401,11 +403,8 @@ function setSkinAttr(id, tone){
     --good:#146636; --bad:#C2185B; --court:#C2185B;
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
-    /* 背景の一番下に画像生成アート(吹き出し・集中線・怒りマーク・汗)を置き、隙間から覗かせる */
-    --bg-image:linear-gradient(rgba(255,253,245,.45), rgba(255,253,245,.45)), url("assets/manga-bubble.svg?v=20261210e"), url("assets/manga-lines.svg?v=20261210e"), url("assets/manga-anger.svg?v=20261210e"), url("assets/manga-sweat.svg?v=20261210e"), radial-gradient(circle, rgba(0,0,0,.13) 1.2px, transparent 1.3px);
-    --bg-size:auto, 215px auto, 205px auto, 135px auto, 155px auto, 10px 10px;
-    --bg-position:0 0, right -62px top 84px, left -72px bottom 92px, right 3% bottom 260px, left -34px top 280px, 0 0;
-    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    --bg-image:radial-gradient(circle, rgba(0,0,0,.13) 1.2px, transparent 1.3px);
+    --bg-size:10px 10px;
     --radius:4px; --radius-sm:3px; --card-border:3px solid #111111; --card-shadow:4px 4px 0 #111111;
     --spot-bg:#FFFFFF; --spot-border:3px solid #111111; --spot-fg:#111111; --spot-shadow:3px 3px 0 #111111;
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
@@ -770,6 +769,27 @@ function setSkinAttr(id, tone){
     --toast-bg:#E8B93C; --toast-fg:#2A1E02; --chart-grid:#2E5B40;
     --gold:#E8B93C; --tier-green:#4ADE80; --tier-purple:#D0A8FF; --goal-low:#6E9377;
   }
+  /* アイセブン: 所属クラブチームの青×黄。公式ロゴは画像ファイルが手元に無いため使わず、
+     エンブレム・リング・ボールのモチーフで組む。「7」を大きく推す図柄は使わない */
+  html[data-skin="iseven"]{
+    --bg:#0A2A63; --card:#10356F; --card2:#17407E; --line:#2E5CA8;
+    --fg:#FFFFFF; --muted:#C9D9F2; --accent:#FFD21F; --accent2:#8FBEFF;
+    --good:#4ADE80; --bad:#FF8FA3; --court:#FFD21F;
+    --on-accent:#231A00; --on-accent-chip:#231A00;
+    --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    /* 背景の一番下にリングとボールを置き、隙間から少しだけ覗かせる(装飾は控えめに) */
+    --bg-image:linear-gradient(rgba(10,42,99,.38), rgba(10,42,99,.38)), url("assets/iseven-hoop.svg?v=20261210f"), url("assets/iseven-ball.svg?v=20261210f"), radial-gradient(ellipse at 50% 40%, rgba(255,210,31,.13), transparent 55%);
+    --bg-size:auto, 195px auto, 135px auto, auto;
+    --bg-position:0 0, right -58px bottom 96px, left -42px top 252px, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat;
+    --radius:12px; --radius-sm:9px; --card-border:1px solid rgba(255,210,31,.45); --card-shadow:0 6px 18px rgba(0,0,0,.45);
+    --spot-bg:#FFD21F; --spot-border:3px solid #FFFFFF; --spot-fg:#0A2A63; --spot-shadow:0 3px 8px rgba(0,0,0,.45);
+    --label-shadow:0 1px 3px rgba(0,0,0,.8);
+    --court-floor:#0C3068; --court-paint:#17407E; --court-line:#EAF1FF; --court-3p:#FFD21F; --court-board:#FFFFFF; --court-rim:#FFD21F;
+    --nav-bg:#071E47; --nav-border:1px solid rgba(255,210,31,.4); --nav-fg:#C9D9F2; --nav-active:#FFD21F;
+    --toast-bg:#FFD21F; --toast-fg:#0A2A63; --chart-grid:#2E5CA8;
+    --gold:#FFD21F; --tier-green:#4ADE80; --tier-purple:#D0A8FF; --goal-low:#8FA8CC;
+  }
   /* ===== 色違い: ジャンルの設定のうち、変わる値だけを上書きする ===== */
   html[data-skin="classic"][data-tone="blue"]{ /* ブルー */
     --accent:#3aa0ff; --accent2:#ff7a1a; --spot-bg:rgba(58,160,255,.9);
@@ -1056,6 +1076,28 @@ function setSkinAttr(id, tone){
     --court-floor:#2E0D14; --court-paint:#471A26; --court-3p:#FFD166; --nav-bg:#1E070C; --nav-fg:#F0C9C0; --nav-active:#FFD166;
     --toast-bg:#FFD166; --toast-fg:#330D12; --chart-grid:#5A2430; --gold:#FFD166; --goal-low:#A96A72;
   }
+  html[data-skin="iseven"][data-tone="away"]{ /* アウェイ: 白地に青と黄 */
+    --bg:#EEF3FD; --card:#FFFFFF; --card2:#E3ECFC; --line:#B9CBEA;
+    --fg:#0A2A63; --muted:#33507F; --accent:#0B4FD6; --accent2:#8A5A00;
+    --good:#146636; --bad:#C2185B; --court:#0B4FD6;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --bg-image:linear-gradient(rgba(238,243,253,.45), rgba(238,243,253,.45)), url("assets/iseven-hoop.svg?v=20261210f"), url("assets/iseven-ball.svg?v=20261210f"), radial-gradient(ellipse at 50% 40%, rgba(11,79,214,.08), transparent 55%);
+    --card-border:1px solid #B9CBEA; --card-shadow:0 4px 14px rgba(10,42,99,.14);
+    --spot-bg:#0B4FD6; --spot-border:3px solid #FFD21F; --spot-fg:#FFFFFF; --spot-shadow:0 3px 8px rgba(10,42,99,.3);
+    --label-shadow:0 0 3px #EEF3FD, 0 0 2px #EEF3FD;
+    --court-floor:#F7FAFF; --court-paint:#DCE8FB; --court-line:#0A2A63; --court-3p:#0B4FD6; --court-board:#0A2A63; --court-rim:#D97706;
+    --nav-bg:#FFFFFF; --nav-border:1px solid #B9CBEA; --nav-fg:#33507F; --nav-active:#0B4FD6;
+    --toast-bg:#0A2A63; --toast-fg:#FFFFFF; --chart-grid:#C9D8F2;
+    --gold:#8A5A00; --tier-green:#146636; --tier-purple:#6D28D9; --goal-low:#7C93B8;
+  }
+  html[data-skin="iseven"][data-tone="night"]{ /* ナイト: 濃紺の夜に黄色 */
+    --bg:#050C1E; --card:#0B1830; --card2:#112344; --line:#24406E;
+    --fg:#F2F6FF; --muted:#A9BEE0;
+    --bg-image:linear-gradient(rgba(5,12,30,.42), rgba(5,12,30,.42)), url("assets/iseven-hoop.svg?v=20261210f"), url("assets/iseven-ball.svg?v=20261210f"), radial-gradient(ellipse at 50% 40%, rgba(255,210,31,.12), transparent 55%);
+    --card-shadow:0 6px 18px rgba(0,0,0,.55);
+    --court-floor:#071228; --court-paint:#112344; --court-line:#DCE8FF;
+    --nav-bg:#040A18; --nav-fg:#A9BEE0; --chart-grid:#24406E; --goal-low:#5F779E;
+  }
   /* ドット系: 太字はドットフォントだと潰れるので、太さを機械的に付けない。コートの線もにじませない */
   html[data-skin="pixel"] body, html[data-skin="arcade"] body, html[data-skin="famirpg"] body, html[data-skin="arcade84"] body, html[data-skin="gbgreen"] body, html[data-skin="scoreboard"] body, html[data-skin="galaxy"] body{font-synthesis:none;}
   /* レトロアーケード84: ヘッダーの Lv バッジだけ英数字のドットフォント(Press Start 2P。日本語は含まれないので、本文はDotGothic16のまま) */
@@ -1280,20 +1322,9 @@ function setSkinAttr(id, tone){
     border-radius:50%; pointer-events:none;
     background:radial-gradient(circle, rgba(255,244,214,.45), rgba(0,0,0,0) 72%);}
 
-  /* マンガ/昭和レトロ/折り紙/氷の結晶/ステンドグラス/ハンター: スポットは画像生成した実物
-     (爆発・太陽・折り紙の花・氷の玉・バラ窓メダリオン・念のオーラ玉)を背景に敷き、数字を重ねる。
+  /* 昭和レトロ/折り紙/氷の結晶/ステンドグラス/ハンター/アイセブン: スポットは画像生成した実物
+     (太陽・折り紙の花・氷の玉・バラ窓メダリオン・念のオーラ玉・エンブレム)を背景に敷き、数字を重ねる。
      明るい絵は濃い数字+白い暈し、濃い絵は白い数字+暗い暈しで読ませる */
-  html[data-skin="manga"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
-    color:#111111; text-shadow:0 1px 2px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.9);}
-  html[data-skin="manga"] .spot .dot::before{
-    content:''; position:absolute; left:50%; top:50%; width:150%; height:132.3%;
-    margin-left:-75.0%; margin-top:-66.15%; z-index:-2; pointer-events:none;
-    background:url("assets/manga-burst.svg?v=20261210e") center/100% 100% no-repeat;
-    filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));}
-  html[data-skin="manga"] .spot .dot::after{
-    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
-    border-radius:50%; pointer-events:none;
-    background:radial-gradient(circle, rgba(255,255,255,.55), rgba(0,0,0,0) 72%);}
   html[data-skin="retro"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
     color:#FFF8EC; text-shadow:0 1px 3px rgba(90,10,0,.85), 0 0 7px rgba(90,10,0,.55);}
   html[data-skin="retro"] .spot .dot::before{
@@ -1352,6 +1383,19 @@ function setSkinAttr(id, tone){
   /* ハンター: 見出しは太い字、ボタンは金の縁取りでライセンスカードらしく */
   html[data-skin="hunter"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.03em; text-shadow:0 0 10px rgba(74,222,128,.35);}
   html[data-skin="hunter"] .btn{border:2px solid rgba(42,30,2,.65); box-shadow:inset 0 0 0 2px rgba(255,248,236,.35), 0 4px 12px rgba(0,0,0,.45);}
+  html[data-skin="iseven"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
+    color:#0A2A63; text-shadow:0 1px 2px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.9);}
+  html[data-skin="iseven"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:142%; height:142%;
+    margin-left:-71.0%; margin-top:-71.0%; z-index:-2; pointer-events:none;
+    background:url("assets/iseven-emblem.svg?v=20261210f") center/100% 100% no-repeat;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));}
+  html[data-skin="iseven"] .spot .dot::after{
+    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,255,255,.35), rgba(0,0,0,0) 72%);}
+  html[data-skin="iseven"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.03em;}
+  html[data-skin="iseven"] .btn{border:2px solid rgba(10,42,99,.55); box-shadow:0 4px 12px rgba(0,0,0,.35);}
 
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%; overflow:hidden;}
@@ -4851,10 +4895,9 @@ var SKINS = [
     tones: [{ id: 'tree', name: 'ツリー', sw: ['#0C241A', '#FF8585', '#123324'] }, { id: 'snow', name: '雪', sw: ['#F4F9FC', '#0E6BA8', '#FFFFFF'] }, { id: 'gold', name: 'ゴールド', sw: ['#0B1026', '#FFC53D', '#131A38'] }, { id: 'santa', name: 'サンタ', sw: ['#260A10', '#FF9E9E', '#38121B'] }, { id: 'illumi', name: 'イルミネーション', sw: ['#0A0A2E', '#6FE7FF', '#14143D'] }, { id: 'aurora', name: 'オーロラ', sw: ['#041A1A', '#4CF2B0', '#0A2A28'] }, { id: 'knit', name: 'ニット', sw: ['#FBF3E4', '#B3122B', '#FFFFFF'] }, { id: 'snowman', name: 'ゆきだるま', sw: ['#EEF7FF', '#0B5FA5', '#FFFFFF'] }] },
   { id: 'manga', name: 'マンガ', prev: { bg: 'radial-gradient(circle, rgba(0,0,0,.16) 1.2px, transparent 1.3px) 0 0/10px 10px, #FFFDF5', parts: [
     'left:6px;right:6px;top:6px;height:16px;background:#FFFFFF;border:3px solid #111111;box-shadow:3px 3px 0 #111111',
-    'right:-10px;top:16px;width:52px;height:46px;opacity:.95;background:url("assets/manga-bubble.svg?v=20261210e") center/contain no-repeat',
-    'left:-6px;bottom:-8px;width:42px;height:35px;opacity:.95;background:url("assets/manga-sweat.svg?v=20261210e") center/contain no-repeat',
-    'left:18px;top:32px;width:30px;height:26px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));background:url("assets/manga-burst.svg?v=20261210e") center/contain no-repeat',
-    'left:58px;top:38px;width:30px;height:26px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));background:url("assets/manga-burst.svg?v=20261210e") center/contain no-repeat' ] },
+    'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #111111;box-shadow:2px 2px 0 #111111',
+    'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #111111;box-shadow:2px 2px 0 #111111',
+    'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #111111;box-shadow:2px 2px 0 #111111' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#FFFDF5', '#C2185B', '#FFFFFF'] }] },
   { id: 'washi', name: '和紙', prev: { bg: 'repeating-linear-gradient(0deg, rgba(138,123,92,.08) 0 1px, transparent 1px 5px), #F5EEDD', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:3px;background:#FFFDF6;border:1px solid #D8C9A8',
@@ -4982,7 +5025,14 @@ var SKINS = [
     'left:-6px;top:16px;width:34px;height:45px;opacity:.95;background:url("assets/hunter-aura.svg?v=20261210e") center/contain no-repeat',
     'left:22px;top:32px;width:28px;height:24px;filter:drop-shadow(0 0 6px rgba(74,222,128,.7));background:url("assets/hunter-orb.svg?v=20261210e") center/contain no-repeat',
     'left:62px;top:38px;width:28px;height:24px;filter:drop-shadow(0 0 6px rgba(74,222,128,.7));background:url("assets/hunter-orb.svg?v=20261210e") center/contain no-repeat' ] },
-    tones: [{ id: 'green', name: 'グリーン', sw: ['#0A1F16', '#E8B93C', '#10291D'] }, { id: 'black', name: 'ブラックゴールド', sw: ['#101010', '#E8B93C', '#1A1A1A'] }, { id: 'crimson', name: 'クリムゾン', sw: ['#260A10', '#FFD166', '#38121B'] }] }
+    tones: [{ id: 'green', name: 'グリーン', sw: ['#0A1F16', '#E8B93C', '#10291D'] }, { id: 'black', name: 'ブラックゴールド', sw: ['#101010', '#E8B93C', '#1A1A1A'] }, { id: 'crimson', name: 'クリムゾン', sw: ['#260A10', '#FFD166', '#38121B'] }] },
+  { id: 'iseven', name: 'アイセブン', prev: { bg: 'radial-gradient(ellipse at 50% 42%, rgba(255,210,31,.3), transparent 60%), #0A2A63', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:6px;background:#10356F;border:1px solid rgba(255,210,31,.6)',
+    'right:-8px;bottom:-12px;width:44px;height:55px;opacity:.95;background:url("assets/iseven-hoop.svg?v=20261210f") center/contain no-repeat',
+    'left:-6px;top:18px;width:34px;height:34px;opacity:.95;background:url("assets/iseven-ball.svg?v=20261210f") center/contain no-repeat',
+    'left:24px;top:34px;width:28px;height:28px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));background:url("assets/iseven-emblem.svg?v=20261210f") center/contain no-repeat',
+    'left:62px;top:40px;width:28px;height:28px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));background:url("assets/iseven-emblem.svg?v=20261210f") center/contain no-repeat' ] },
+    tones: [{ id: 'home', name: 'ホーム', sw: ['#0A2A63', '#FFD21F', '#10356F'] }, { id: 'away', name: 'アウェイ', sw: ['#EEF3FD', '#0B4FD6', '#FFFFFF'] }, { id: 'night', name: 'ナイト', sw: ['#050C1E', '#FFD21F', '#0B1830'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
 function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
@@ -5017,7 +5067,7 @@ var SKIN_MINI_PROFILES = {
   galaxy:     { rx: 3, dot: 'planet', line: '#8FA2E8', glow: true, bgPrev: true },
   candy:      { rx: 6, dot: 'swirl', line: '#E8A8C8', headerStroke: true, bgPrev: true },
   christmas:  { rx: 6, dot: 'fill' },
-  manga:      { rx: 1, dot: 'mangaburst', line: '#111111', bgPrev: true },
+  manga:      { rx: 1, dot: 'inkring', line: '#111111', bgPrev: true },
   washi:      { rx: 3, dot: 'fill', line: '#8A7B5C', bgPrev: true },
   frosted:    { rx: 6, dot: 'fill', bgPrev: true },
   notebook:   { rx: 3, dot: 'redring', line: '#B9D2F2', bgPrev: true },
@@ -5036,7 +5086,8 @@ var SKIN_MINI_PROFILES = {
   kirie:      { rx: 1, dot: 'kirie', line: '#E8EEF9', bgPrev: true },
   casino:     { rx: 3, dot: 'chip', line: '#E3C878', bgPrev: true },
   xmastree:   { rx: 5, dot: 'ornament', line: '#E8C56A', bgPrev: true },
-  hunter:     { rx: 3, dot: 'hunterorb', line: '#E8C56A', glow: true, bgPrev: true }
+  hunter:     { rx: 3, dot: 'hunterorb', line: '#E8C56A', glow: true, bgPrev: true },
+  iseven:     { rx: 3, dot: 'isevenemblem', line: '#FFD21F', bgPrev: true }
 };
 function skinMiniBg(sk, t){
   var p = SKIN_MINI_PROFILES[sk.id] || {};
@@ -5075,13 +5126,13 @@ function skinMiniSvg(sk, t){
     candy: '<image href="assets/candy-jar.svg?v=20261210d" x="96" y="26" width="30" height="38" opacity=".9"/>'+'<image href="assets/candy-lollipop.svg?v=20261210d" x="-3" y="24" width="24" height="38" opacity=".9"/>',
     galaxy: '<image href="assets/galaxy-planet.svg?v=20261210d" x="88" y="30" width="38" height="28" opacity=".9"/>'+'<image href="assets/galaxy-rocket.svg?v=20261210d" x="-2" y="22" width="22" height="30" opacity=".9"/>',
     jersey: '<image href="assets/jersey-uniform.svg?v=20261210d" x="96" y="24" width="30" height="37" opacity=".9"/>'+'<image href="assets/jersey-sneaker.svg?v=20261210d" x="-4" y="34" width="34" height="27" opacity=".9"/>',
-    manga: '<image href="assets/manga-bubble.svg?v=20261210e" x="88" y="18" width="38" height="34" opacity=".9"/>'+'<image href="assets/manga-sweat.svg?v=20261210e" x="-3" y="36" width="30" height="25" opacity=".9"/>',
     retro: '<image href="assets/retro-fuji.svg?v=20261210e" x="84" y="34" width="42" height="26" opacity=".9"/>'+'<image href="assets/retro-wave.svg?v=20261210e" x="-4" y="26" width="32" height="31" opacity=".9"/>',
     origami: '<image href="assets/origami-crane.svg?v=20261210e" x="86" y="20" width="40" height="30" opacity=".9"/>'+'<image href="assets/origami-boat.svg?v=20261210e" x="-3" y="38" width="32" height="18" opacity=".9"/>',
     ice: '<image href="assets/ice-penguin.svg?v=20261210e" x="94" y="26" width="30" height="29" opacity=".9"/>'+'<image href="assets/ice-crystal.svg?v=20261210e" x="-2" y="22" width="24" height="31" opacity=".9"/>',
     stained: '<image href="assets/stained-rose.svg?v=20261210e" x="90" y="28" width="36" height="35" opacity=".9"/>'+'<image href="assets/stained-bird.svg?v=20261210e" x="-2" y="24" width="24" height="30" opacity=".9"/>',
     hunter: '<image href="assets/hunter-card.svg?v=20261210e" x="88" y="30" width="38" height="29" opacity=".9"/>'+'<image href="assets/hunter-aura.svg?v=20261210e" x="-2" y="22" width="24" height="32" opacity=".9"/>',
-    sunset: '<image href="assets/sunset-pole.svg?v=20261210d" x="98" y="22" width="26" height="42" opacity=".9"/>'+'<image href="assets/sunset-clouds.svg?v=20261210d" x="-6" y="42" width="44" height="17" opacity=".9"/>'
+    sunset: '<image href="assets/sunset-pole.svg?v=20261210d" x="98" y="22" width="26" height="42" opacity=".9"/>'+'<image href="assets/sunset-clouds.svg?v=20261210d" x="-6" y="42" width="44" height="17" opacity=".9"/>',
+    iseven: '<image href="assets/iseven-hoop.svg?v=20261210f" x="94" y="24" width="30" height="37" opacity=".9"/>'+'<image href="assets/iseven-ball.svg?v=20261210f" x="-3" y="24" width="26" height="26" opacity=".9"/>'
   };
   if(miniArt[sk.id]) s += '<g opacity=".92">' + miniArt[sk.id] + '</g>';
   // コート  // コート(枠とセンターラインとサークル)。体育館の床は背景絵自体が実寸比率のコートなので重ねない
@@ -5120,7 +5171,7 @@ function skinMiniSvg(sk, t){
         oct: [[-2,-5.5],[2,-5.5],[5.5,-2],[5.5,2],[2,5.5],[-2,5.5],[-5.5,2],[-5.5,-2]],
         star: [[0.0,-6.5],[1.0,-3.9],[3.3,-5.6],[2.8,-2.8],[5.6,-3.2],[3.9,-1.0],[6.5,0.0],[3.9,1.0],[5.6,3.2],[2.8,2.8],[3.3,5.6],[1.0,3.9],[0.0,6.5],[-1.0,3.9],[-3.2,5.6],[-2.8,2.8],[-5.6,3.2],[-3.9,1.0],[-6.5,0.0],[-3.9,-1.0],[-5.6,-3.3],[-2.8,-2.8],[-3.3,-5.6],[-1.0,-3.9]] }[p.shape];
       s += '<polygon points="'+rel.map(function(q){ return (pt[0]+q[0])+','+(pt[1]+q[1]); }).join(' ')+'" '+dotAttr+'/>';
-    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'mangaburst' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb'){
+    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem'){
       // 画像生成アートのスポット(チップ/オーナメント/雪玉/熾火/クッキー/結晶/桜の花/渦巻きキャンディ/惑星/ボール/夕日)をスポット位置に置く
       var dotImg = {
         chip: ['assets/casino-chip-red.svg?v=20261210c', 'assets/casino-chip-blue.svg?v=20261210c'],
@@ -5129,9 +5180,10 @@ function skinMiniSvg(sk, t){
         cookie: ['assets/ginger-cookie.svg?v=20261210c'], kirie: ['assets/kirie-flake-b.svg?v=20261210c'],
         sakuraflower: ['assets/sakura-flower.svg?v=20261210d'], swirl: ['assets/candy-swirl.svg?v=20261210d'],
         planet: ['assets/galaxy-planet-spot.svg?v=20261210d'], ball: ['assets/jersey-ball.svg?v=20261210d'], sun: ['assets/sunset-sun.svg?v=20261210d'],
-        mangaburst: ['assets/manga-burst.svg?v=20261210e'], retrosun: ['assets/retro-sun.svg?v=20261210e'],
+        retrosun: ['assets/retro-sun.svg?v=20261210e'],
         origamiflower: ['assets/origami-flower.svg?v=20261210e'], iceorb: ['assets/ice-orb.svg?v=20261210e'],
-        stainedmedal: ['assets/stained-medallion.svg?v=20261210e'], hunterorb: ['assets/hunter-orb.svg?v=20261210e']
+        stainedmedal: ['assets/stained-medallion.svg?v=20261210e'], hunterorb: ['assets/hunter-orb.svg?v=20261210e'],
+        isevenemblem: ['assets/iseven-emblem.svg?v=20261210f']
       }[p.dot];
       var di = dotImg[idx % dotImg.length];
       if(p.dot === 'ornament') s += '<image href="'+di+'" x="'+(pt[0]-5.06)+'" y="'+(pt[1]-7.85)+'" width="10.11" height="13.1"/>';
@@ -5139,12 +5191,12 @@ function skinMiniSvg(sk, t){
       else if(p.dot === 'sakuraflower') s += '<image href="'+di+'" x="'+(pt[0]-6.2)+'" y="'+(pt[1]-5.8)+'" width="12.4" height="11.6"/>';
       else if(p.dot === 'planet') s += '<image href="'+di+'" x="'+(pt[0]-7.45)+'" y="'+(pt[1]-5.6)+'" width="14.9" height="11.2"/>';
       else if(p.dot === 'sun') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-6.85)+'" width="14" height="13.7"/>';
-      else if(p.dot === 'mangaburst') s += '<image href="'+di+'" x="'+(pt[0]-7.5)+'" y="'+(pt[1]-6.6)+'" width="15" height="13.2"/>';
       else if(p.dot === 'retrosun') s += '<image href="'+di+'" x="'+(pt[0]-6.9)+'" y="'+(pt[1]-6.8)+'" width="13.8" height="13.6"/>';
       else if(p.dot === 'origamiflower') s += '<image href="'+di+'" x="'+(pt[0]-6.4)+'" y="'+(pt[1]-6.4)+'" width="12.8" height="12.8"/>';
       else if(p.dot === 'iceorb') s += '<image href="'+di+'" x="'+(pt[0]-5.6)+'" y="'+(pt[1]-5.6)+'" width="11.2" height="11.1"/>';
       else if(p.dot === 'stainedmedal') s += '<image href="'+di+'" x="'+(pt[0]-6.6)+'" y="'+(pt[1]-6.5)+'" width="13.2" height="13"/>';
       else if(p.dot === 'hunterorb') s += '<image href="'+di+'" x="'+(pt[0]-6.3)+'" y="'+(pt[1]-5.4)+'" width="12.6" height="10.9"/>';
+      else if(p.dot === 'isevenemblem') s += '<image href="'+di+'" x="'+(pt[0]-6.6)+'" y="'+(pt[1]-6.6)+'" width="13.2" height="13.2"/>';
       else s += '<image href="'+di+'" x="'+(pt[0]-5.3)+'" y="'+(pt[1]-5.3)+'" width="10.6" height="10.6"/>';
     } else {
       s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" '+dotAttr+'/>';
