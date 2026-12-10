@@ -49,7 +49,8 @@ var SKIN_TONE_IDS = {
   gingerbread: ['standard'],
   kirie: ['standard'],
   casino: ['standard'],
-  xmastree: ['standard']
+  xmastree: ['standard'],
+  hunter: ['green', 'black', 'crimson']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
 var currentSkinId = 'classic';
@@ -68,7 +69,8 @@ var SKIN_FONTS = {
   snowdome: 'family=M+PLUS+Rounded+1c:wght@400;700;800', fireplace: 'family=Zen+Maru+Gothic:wght@500;700;900',
   gingerbread: 'family=M+PLUS+Rounded+1c:wght@400;700;800', kirie: 'family=Shippori+Mincho:wght@500;700',
   casino: 'family=Cinzel:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700;900',
-  xmastree: 'family=M+PLUS+Rounded+1c:wght@400;700;800'
+  xmastree: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
+  hunter: 'family=Dela+Gothic+One'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
 function toneIsKnown(id, t){ return skinIsKnown(id) && SKIN_TONE_IDS[id].indexOf(t) !== -1; }
@@ -399,8 +401,11 @@ function setSkinAttr(id, tone){
     --good:#146636; --bad:#C2185B; --court:#C2185B;
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
-    --bg-image:radial-gradient(circle, rgba(0,0,0,.13) 1.2px, transparent 1.3px);
-    --bg-size:10px 10px;
+    /* 背景の一番下に画像生成アート(吹き出し・集中線・怒りマーク・汗)を置き、隙間から覗かせる */
+    --bg-image:linear-gradient(rgba(255,253,245,.45), rgba(255,253,245,.45)), url("assets/manga-bubble.svg?v=20261210e"), url("assets/manga-lines.svg?v=20261210e"), url("assets/manga-anger.svg?v=20261210e"), url("assets/manga-sweat.svg?v=20261210e"), radial-gradient(circle, rgba(0,0,0,.13) 1.2px, transparent 1.3px);
+    --bg-size:auto, 215px auto, 205px auto, 135px auto, 155px auto, 10px 10px;
+    --bg-position:0 0, right -62px top 84px, left -72px bottom 92px, right 3% bottom 260px, left -34px top 280px, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
     --radius:4px; --radius-sm:3px; --card-border:3px solid #111111; --card-shadow:4px 4px 0 #111111;
     --spot-bg:#FFFFFF; --spot-border:3px solid #111111; --spot-fg:#111111; --spot-shadow:3px 3px 0 #111111;
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
@@ -464,7 +469,11 @@ function setSkinAttr(id, tone){
     --fg:#F5EFE0; --muted:#C9BFA8; --accent:#FFB020; --accent2:#4DE3C2;
     --good:#5CF2B8; --bad:#FF7A9E; --court:#FFB020;
     --on-accent:#241A02; --on-accent-chip:#241A02;
-    --bg-image:conic-gradient(from 20deg at 20% 15%, rgba(255,91,110,.20), rgba(255,176,32,.16), rgba(77,227,194,.16), rgba(91,140,255,.20), rgba(255,91,110,.20)), conic-gradient(from 200deg at 85% 80%, rgba(91,140,255,.18), rgba(195,160,255,.16), rgba(255,176,32,.14), rgba(77,227,194,.16), rgba(91,140,255,.18));
+    /* 背景の一番下に画像生成アート(バラ窓・鳥と花の窓・宝石)を置き、隙間から覗かせる */
+    --bg-image:linear-gradient(rgba(16,16,24,.42), rgba(16,16,24,.42)), url("assets/stained-rose.svg?v=20261210e"), url("assets/stained-bird.svg?v=20261210e"), url("assets/stained-flower.svg?v=20261210e"), url("assets/stained-gems.svg?v=20261210e"), conic-gradient(from 20deg at 20% 15%, rgba(255,91,110,.20), rgba(255,176,32,.16), rgba(77,227,194,.16), rgba(91,140,255,.20), rgba(255,91,110,.20)), conic-gradient(from 200deg at 85% 80%, rgba(91,140,255,.18), rgba(195,160,255,.16), rgba(255,176,32,.14), rgba(77,227,194,.16), rgba(91,140,255,.18));
+    --bg-size:auto, 225px auto, 150px auto, 150px auto, 195px auto, auto, auto;
+    --bg-position:0 0, right -74px top 80px, left -44px bottom 92px, left -40px top 270px, right -52px bottom 250px, 0 0, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
     --radius:8px; --radius-sm:6px; --card-border:3px solid #0B0B10; --card-shadow:0 0 0 1px #3A3A52, 0 6px 16px rgba(0,0,0,.5);
     --spot-bg:#FFB020; --spot-border:3px solid #0B0B10; --spot-fg:#241A02; --spot-shadow:0 0 12px rgba(255,176,32,.45);
     --label-shadow:1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000;
@@ -498,7 +507,11 @@ function setSkinAttr(id, tone){
     --good:#17663A; --bad:#B4232A; --court:#B45309;
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
-    --bg-image:linear-gradient(135deg, rgba(23,78,166,.16) 0 18%, transparent 18%), linear-gradient(315deg, rgba(180,35,42,.15) 0 16%, transparent 16%), linear-gradient(45deg, rgba(245,183,0,.18) 0 12%, transparent 12%), linear-gradient(225deg, rgba(23,102,58,.13) 0 14%, transparent 14%);
+    /* 背景の一番下に画像生成アート(折り鶴・兜・船・折り紙の束)を置き、隙間から覗かせる */
+    --bg-image:linear-gradient(rgba(242,239,230,.45), rgba(242,239,230,.45)), url("assets/origami-crane.svg?v=20261210e"), url("assets/origami-kabuto.svg?v=20261210e"), url("assets/origami-boat.svg?v=20261210e"), url("assets/origami-papers.svg?v=20261210e"), linear-gradient(135deg, rgba(23,78,166,.16) 0 18%, transparent 18%), linear-gradient(315deg, rgba(180,35,42,.15) 0 16%, transparent 16%), linear-gradient(45deg, rgba(245,183,0,.18) 0 12%, transparent 12%), linear-gradient(225deg, rgba(23,102,58,.13) 0 14%, transparent 14%);
+    --bg-size:auto, 235px auto, 195px auto, 205px auto, 215px auto, auto, auto, auto, auto;
+    --bg-position:0 0, right -66px top 84px, left -56px bottom 92px, left -52px top 280px, right -60px bottom 260px, 0 0, 0 0, 0 0, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
     --radius:2px; --radius-sm:2px; --card-border:1px solid #CFC6B2; --card-shadow:3px 3px 0 rgba(32,36,46,.16);
     --spot-bg:#B4232A; --spot-border:2px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-radius:0; --spot-shadow:2px 2px 0 rgba(32,36,46,.28);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
@@ -550,7 +563,11 @@ function setSkinAttr(id, tone){
     --good:#146636; --bad:#B4233A; --court:#C75B21;
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --font:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
-    --bg-image:conic-gradient(from 20deg at 18% 12%, rgba(125,211,252,.34), transparent 24%, rgba(255,255,255,.55) 36%, transparent 52%, rgba(125,211,252,.24) 72%, transparent), conic-gradient(from 200deg at 86% 82%, rgba(167,243,208,.28), transparent 26%, rgba(255,255,255,.5) 40%, transparent 58%, rgba(125,211,252,.26) 78%, transparent), radial-gradient(circle at 72% 22%, rgba(255,255,255,.9) 0 1.5px, transparent 2.5px), radial-gradient(circle at 28% 76%, rgba(255,255,255,.85) 0 1.5px, transparent 2.5px);
+    /* 背景の一番下に画像生成アート(ペンギン・氷の結晶・つらら・氷山)を置き、隙間から覗かせる */
+    --bg-image:linear-gradient(rgba(223,243,250,.42), rgba(223,243,250,.42)), url("assets/ice-penguin.svg?v=20261210e"), url("assets/ice-crystal.svg?v=20261210e"), url("assets/ice-icicle.svg?v=20261210e"), url("assets/ice-berg.svg?v=20261210e"), conic-gradient(from 20deg at 18% 12%, rgba(125,211,252,.34), transparent 24%, rgba(255,255,255,.55) 36%, transparent 52%, rgba(125,211,252,.24) 72%, transparent), conic-gradient(from 200deg at 86% 82%, rgba(167,243,208,.28), transparent 26%, rgba(255,255,255,.5) 40%, transparent 58%, rgba(125,211,252,.26) 78%, transparent);
+    --bg-size:auto, 175px auto, 155px auto, 215px auto, 205px auto, auto, auto;
+    --bg-position:0 0, right -48px bottom 92px, left -42px top 84px, right -56px top 78px, left -58px bottom 260px, 0 0, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
     --radius:4px; --radius-sm:3px; --card-border:1px solid #A9CFE0; --card-shadow:0 6px 18px rgba(11,95,138,.16), inset 0 1px 0 #FFFFFF;
     --spot-bg:#BFE9F7; --spot-border:2px solid #FFFFFF; --spot-fg:#0B3D5C; --spot-radius:0; --spot-shadow:0 3px 9px rgba(11,95,138,.28);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
@@ -583,7 +600,11 @@ function setSkinAttr(id, tone){
     --good:#17663A; --bad:#B42318; --court:#B45309;
     --on-accent:#FFF8E8; --on-accent-chip:#FFF8E8;
     --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
-    --bg-image:repeating-conic-gradient(from -90deg at 50% -12%, rgba(180,35,24,.13) 0 7deg, transparent 7deg 15deg), radial-gradient(circle at 50% -8%, rgba(245,183,0,.38), transparent 42%);
+    /* 背景の一番下に画像生成アート(富士山・波・提灯・花束)を置き、隙間から覗かせる */
+    --bg-image:linear-gradient(rgba(246,231,200,.45), rgba(246,231,200,.45)), url("assets/retro-fuji.svg?v=20261210e"), url("assets/retro-wave.svg?v=20261210e"), url("assets/retro-lantern.svg?v=20261210e"), url("assets/retro-flower.svg?v=20261210e"), repeating-conic-gradient(from -90deg at 50% -12%, rgba(180,35,24,.13) 0 7deg, transparent 7deg 15deg), radial-gradient(circle at 50% -8%, rgba(245,183,0,.38), transparent 42%);
+    --bg-size:auto, 235px auto, 195px auto, 140px auto, 175px auto, auto, auto;
+    --bg-position:0 0, right -68px top 84px, left -58px bottom 92px, left -36px top 270px, right -48px bottom 260px, 0 0, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
     --radius:6px; --radius-sm:4px; --card-border:3px solid #173F3A; --card-shadow:4px 4px 0 #D9A441;
     --spot-bg:#B42318; --spot-border:3px solid #FFF8E8; --spot-fg:#FFF8E8; --spot-shadow:2px 2px 0 #173F3A;
     --label-shadow:0 0 3px #FFF8E8, 0 0 2px #FFF8E8;
@@ -727,6 +748,27 @@ function setSkinAttr(id, tone){
     --nav-bg:#071F13; --nav-border:1px solid rgba(242,193,78,.4); --nav-fg:#CFE3D2; --nav-active:#F2C14E;
     --toast-bg:#F2C14E; --toast-fg:#33230A; --chart-grid:#265C40;
     --gold:#F2C14E; --tier-green:#7BE8A8; --tier-purple:#D0A8FF; --goal-low:#7FA88F;
+  }
+  /* ハンター: 深緑×黒×金の冒険試験モチーフ(ライセンスカード風・念のオーラ・カードブック・バッジ)。
+     実在のキャラクターや公式ロゴは使わず、モチーフのオマージュで組む */
+  html[data-skin="hunter"]{
+    --bg:#0A1F16; --card:#10291D; --card2:#173826; --line:#2E5B40;
+    --fg:#F2F7E8; --muted:#BCD8BE; --accent:#E8B93C; --accent2:#4ADE80;
+    --good:#4ADE80; --bad:#FF8FA3; --court:#E8B93C;
+    --on-accent:#2A1E02; --on-accent-chip:#2A1E02;
+    --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    /* 背景の一番下に画像生成アート(ライセンスカード・カードブック・バッジ・オーラ)を置き、隙間から覗かせる */
+    --bg-image:linear-gradient(rgba(10,31,22,.42), rgba(10,31,22,.42)), url("assets/hunter-card.svg?v=20261210e"), url("assets/hunter-book.svg?v=20261210e"), url("assets/hunter-badge.svg?v=20261210e"), url("assets/hunter-aura.svg?v=20261210e"), radial-gradient(ellipse at 50% 42%, rgba(74,222,128,.14), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.45), transparent 60%);
+    --bg-size:auto, 235px auto, 205px auto, 155px auto, 145px auto, auto, auto;
+    --bg-position:0 0, right -68px top 84px, left -60px bottom 92px, left -42px top 270px, right -36px bottom 260px, 0 0, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    --radius:10px; --radius-sm:8px; --card-border:1px solid rgba(232,185,60,.55); --card-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 3px rgba(10,31,22,.9), inset 0 0 0 4px rgba(232,185,60,.30);
+    --spot-bg:#0E3B26; --spot-border:3px solid #E8B93C; --spot-fg:#FFF8EC; --spot-shadow:0 0 12px rgba(74,222,128,.5);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#0C2418; --court-paint:#173826; --court-line:#E8F2DC; --court-3p:#E8B93C; --court-board:#FFFFFF; --court-rim:#4ADE80;
+    --nav-bg:#07170F; --nav-border:1px solid rgba(232,185,60,.4); --nav-fg:#BCD8BE; --nav-active:#E8B93C;
+    --toast-bg:#E8B93C; --toast-fg:#2A1E02; --chart-grid:#2E5B40;
+    --gold:#E8B93C; --tier-green:#4ADE80; --tier-purple:#D0A8FF; --goal-low:#6E9377;
   }
   /* ===== 色違い: ジャンルの設定のうち、変わる値だけを上書きする ===== */
   html[data-skin="classic"][data-tone="blue"]{ /* ブルー */
@@ -999,6 +1041,21 @@ function setSkinAttr(id, tone){
   html[data-skin="arcade84"][data-tone="green"]{ /* エメラルド1UP */
     --accent:#4ADE80; --accent2:#22D3EE; --spot-bg:#4ADE80; --nav-active:#4ADE80; --toast-bg:#4ADE80; --card-shadow:4px 4px 0 #38BDF8; --gold:#4ADE80; --court:#4ADE80;
   }
+  html[data-skin="hunter"][data-tone="black"]{ /* ブラックゴールド: 黒地に金と緑のオーラ */
+    --bg:#101010; --card:#1A1A1A; --card2:#262626; --line:#4A4020; --muted:#D8D2BC; --accent2:#4ADE80;
+    --bg-image:linear-gradient(rgba(16,16,16,.45), rgba(16,16,16,.45)), url("assets/hunter-card.svg?v=20261210e"), url("assets/hunter-book.svg?v=20261210e"), url("assets/hunter-badge.svg?v=20261210e"), url("assets/hunter-aura.svg?v=20261210e"), radial-gradient(ellipse at 50% 42%, rgba(232,185,60,.12), transparent 55%);
+    --card-shadow:0 6px 18px rgba(0,0,0,.55), inset 0 0 0 3px rgba(16,16,16,.9), inset 0 0 0 4px rgba(232,185,60,.30);
+    --court-floor:#141414; --court-paint:#262626; --nav-bg:#0A0A0A; --nav-fg:#D8D2BC; --chart-grid:#3A3524; --goal-low:#8A8468;
+  }
+  html[data-skin="hunter"][data-tone="crimson"]{ /* クリムゾン: 深い赤に金 */
+    --bg:#260A10; --card:#38121B; --card2:#471A26; --line:#6E2A38; --fg:#FFF3E8; --muted:#F0C9C0; --accent:#FFD166; --accent2:#4ADE80;
+    --on-accent:#330D12; --on-accent-chip:#330D12;
+    --bg-image:linear-gradient(rgba(38,10,16,.45), rgba(38,10,16,.45)), url("assets/hunter-card.svg?v=20261210e"), url("assets/hunter-book.svg?v=20261210e"), url("assets/hunter-badge.svg?v=20261210e"), url("assets/hunter-aura.svg?v=20261210e"), radial-gradient(ellipse at 50% 42%, rgba(255,209,102,.12), transparent 55%);
+    --card-border:1px solid rgba(255,209,102,.55);
+    --card-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 3px rgba(38,10,16,.9), inset 0 0 0 4px rgba(255,209,102,.30);
+    --court-floor:#2E0D14; --court-paint:#471A26; --court-3p:#FFD166; --nav-bg:#1E070C; --nav-fg:#F0C9C0; --nav-active:#FFD166;
+    --toast-bg:#FFD166; --toast-fg:#330D12; --chart-grid:#5A2430; --gold:#FFD166; --goal-low:#A96A72;
+  }
   /* ドット系: 太字はドットフォントだと潰れるので、太さを機械的に付けない。コートの線もにじませない */
   html[data-skin="pixel"] body, html[data-skin="arcade"] body, html[data-skin="famirpg"] body, html[data-skin="arcade84"] body, html[data-skin="gbgreen"] body, html[data-skin="scoreboard"] body, html[data-skin="galaxy"] body{font-synthesis:none;}
   /* レトロアーケード84: ヘッダーの Lv バッジだけ英数字のドットフォント(Press Start 2P。日本語は含まれないので、本文はDotGothic16のまま) */
@@ -1026,9 +1083,8 @@ function setSkinAttr(id, tone){
   /* 水彩: カードの表面にも色のにじみを入れる */
   html[data-skin="watercolor"] .card{background-image:radial-gradient(circle at 8% 0%, rgba(244,114,182,.13), transparent 42%), radial-gradient(circle at 96% 12%, rgba(56,189,248,.12), transparent 40%), radial-gradient(circle at 88% 100%, rgba(250,204,21,.12), transparent 42%);}
   html[data-skin="watercolor"] h1{letter-spacing:.06em;}
-  /* 折り紙: カードに斜めの折り目、スポットは菱形、ボタンは角を折る */
+  /* 折り紙: カードに斜めの折り目、ボタンは角を折る(スポットは折り紙の花の画像) */
   html[data-skin="origami"] .card{background-image:linear-gradient(135deg, transparent 49.6%, rgba(32,36,46,.10) 50%, transparent 50.4%), linear-gradient(315deg, rgba(23,78,166,.05), transparent 42%);}
-  html[data-skin="origami"] .spot .dot{clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%);}
   html[data-skin="origami"] .btn{clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);}
   /* デニム: ボタンにも白いステッチを入れる */
   html[data-skin="denim"] .card{background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px);}
@@ -1036,9 +1092,8 @@ function setSkinAttr(id, tone){
   /* コンクリート: 見出しは黄色のずらし影、ボタンは黒枠のベタ影 */
   html[data-skin="concrete"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.02em; text-shadow:2px 2px 0 #FFD21F;}
   html[data-skin="concrete"] .btn{border:2px solid #17191C; box-shadow:3px 3px 0 #17191C;}
-  /* 氷の結晶: カードに斜めの艶、スポットは六角形 */
+  /* 氷の結晶: カードに斜めの艶(スポットは氷の玉の画像) */
   html[data-skin="ice"] .card{background-image:linear-gradient(125deg, rgba(255,255,255,.72), transparent 38%, rgba(125,211,252,.14) 68%, transparent);}
-  html[data-skin="ice"] .spot .dot{clip-path:polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);}
   html[data-skin="ice"] h1{letter-spacing:.1em;}
   /* HUD: 見出しとボタンを計器らしく。カードの角に照準の刻みを入れる */
   html[data-skin="hud"] body{font-synthesis:none;}
@@ -1224,6 +1279,79 @@ function setSkinAttr(id, tone){
     content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
     border-radius:50%; pointer-events:none;
     background:radial-gradient(circle, rgba(255,244,214,.45), rgba(0,0,0,0) 72%);}
+
+  /* マンガ/昭和レトロ/折り紙/氷の結晶/ステンドグラス/ハンター: スポットは画像生成した実物
+     (爆発・太陽・折り紙の花・氷の玉・バラ窓メダリオン・念のオーラ玉)を背景に敷き、数字を重ねる。
+     明るい絵は濃い数字+白い暈し、濃い絵は白い数字+暗い暈しで読ませる */
+  html[data-skin="manga"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
+    color:#111111; text-shadow:0 1px 2px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.9);}
+  html[data-skin="manga"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:150%; height:132.3%;
+    margin-left:-75.0%; margin-top:-66.15%; z-index:-2; pointer-events:none;
+    background:url("assets/manga-burst.svg?v=20261210e") center/100% 100% no-repeat;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));}
+  html[data-skin="manga"] .spot .dot::after{
+    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,255,255,.55), rgba(0,0,0,0) 72%);}
+  html[data-skin="retro"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
+    color:#FFF8EC; text-shadow:0 1px 3px rgba(90,10,0,.85), 0 0 7px rgba(90,10,0,.55);}
+  html[data-skin="retro"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:138%; height:135.5%;
+    margin-left:-69.0%; margin-top:-67.75%; z-index:-2; pointer-events:none;
+    background:url("assets/retro-sun.svg?v=20261210e") center/100% 100% no-repeat;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));}
+  html[data-skin="retro"] .spot .dot::after{
+    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(90,10,0,.30), rgba(0,0,0,0) 72%);}
+  html[data-skin="origami"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
+    color:#7A103F; text-shadow:0 1px 2px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.9);}
+  html[data-skin="origami"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:128%; height:127.7%;
+    margin-left:-64.0%; margin-top:-63.85%; z-index:-2; pointer-events:none;
+    background:url("assets/origami-flower.svg?v=20261210e") center/100% 100% no-repeat;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));}
+  html[data-skin="origami"] .spot .dot::after{
+    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,255,255,.50), rgba(0,0,0,0) 72%);}
+  html[data-skin="ice"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
+    color:#0B3D5C; text-shadow:0 1px 2px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.9);}
+  html[data-skin="ice"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:112%; height:111.2%;
+    margin-left:-56.0%; margin-top:-55.6%; z-index:-2; pointer-events:none;
+    background:url("assets/ice-orb.svg?v=20261210e") center/100% 100% no-repeat;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));}
+  html[data-skin="ice"] .spot .dot::after{
+    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,255,255,.45), rgba(0,0,0,0) 72%);}
+  html[data-skin="stained"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
+    color:#241A02; text-shadow:0 1px 2px rgba(255,240,200,.95), 0 0 6px rgba(255,240,200,.9);}
+  html[data-skin="stained"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:132%; height:129.9%;
+    margin-left:-66.0%; margin-top:-64.95%; z-index:-2; pointer-events:none;
+    background:url("assets/stained-medallion.svg?v=20261210e") center/100% 100% no-repeat;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));}
+  html[data-skin="stained"] .spot .dot::after{
+    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,244,214,.35), rgba(0,0,0,0) 72%);}
+  html[data-skin="hunter"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
+    color:#FFF8EC; text-shadow:0 1px 3px rgba(0,40,20,.85), 0 0 7px rgba(0,40,20,.55);}
+  html[data-skin="hunter"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:126%; height:108.8%;
+    margin-left:-63.0%; margin-top:-54.4%; z-index:-2; pointer-events:none;
+    background:url("assets/hunter-orb.svg?v=20261210e") center/100% 100% no-repeat;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));}
+  html[data-skin="hunter"] .spot .dot::after{
+    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(0,40,20,.35), rgba(0,0,0,0) 72%);}
+  /* ハンター: 見出しは太い字、ボタンは金の縁取りでライセンスカードらしく */
+  html[data-skin="hunter"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.03em; text-shadow:0 0 10px rgba(74,222,128,.35);}
+  html[data-skin="hunter"] .btn{border:2px solid rgba(42,30,2,.65); box-shadow:inset 0 0 0 2px rgba(255,248,236,.35), 0 4px 12px rgba(0,0,0,.45);}
 
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%; overflow:hidden;}
@@ -4723,9 +4851,10 @@ var SKINS = [
     tones: [{ id: 'tree', name: 'ツリー', sw: ['#0C241A', '#FF8585', '#123324'] }, { id: 'snow', name: '雪', sw: ['#F4F9FC', '#0E6BA8', '#FFFFFF'] }, { id: 'gold', name: 'ゴールド', sw: ['#0B1026', '#FFC53D', '#131A38'] }, { id: 'santa', name: 'サンタ', sw: ['#260A10', '#FF9E9E', '#38121B'] }, { id: 'illumi', name: 'イルミネーション', sw: ['#0A0A2E', '#6FE7FF', '#14143D'] }, { id: 'aurora', name: 'オーロラ', sw: ['#041A1A', '#4CF2B0', '#0A2A28'] }, { id: 'knit', name: 'ニット', sw: ['#FBF3E4', '#B3122B', '#FFFFFF'] }, { id: 'snowman', name: 'ゆきだるま', sw: ['#EEF7FF', '#0B5FA5', '#FFFFFF'] }] },
   { id: 'manga', name: 'マンガ', prev: { bg: 'radial-gradient(circle, rgba(0,0,0,.16) 1.2px, transparent 1.3px) 0 0/10px 10px, #FFFDF5', parts: [
     'left:6px;right:6px;top:6px;height:16px;background:#FFFFFF;border:3px solid #111111;box-shadow:3px 3px 0 #111111',
-    'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #111111;box-shadow:2px 2px 0 #111111',
-    'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #111111;box-shadow:2px 2px 0 #111111',
-    'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #111111;box-shadow:2px 2px 0 #111111' ] },
+    'right:-10px;top:16px;width:52px;height:46px;opacity:.95;background:url("assets/manga-bubble.svg?v=20261210e") center/contain no-repeat',
+    'left:-6px;bottom:-8px;width:42px;height:35px;opacity:.95;background:url("assets/manga-sweat.svg?v=20261210e") center/contain no-repeat',
+    'left:18px;top:32px;width:30px;height:26px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));background:url("assets/manga-burst.svg?v=20261210e") center/contain no-repeat',
+    'left:58px;top:38px;width:30px;height:26px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));background:url("assets/manga-burst.svg?v=20261210e") center/contain no-repeat' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#FFFDF5', '#C2185B', '#FFFFFF'] }] },
   { id: 'washi', name: '和紙', prev: { bg: 'repeating-linear-gradient(0deg, rgba(138,123,92,.08) 0 1px, transparent 1px 5px), #F5EEDD', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:3px;background:#FFFDF6;border:1px solid #D8C9A8',
@@ -4747,9 +4876,10 @@ var SKINS = [
     tones: [{ id: 'standard', name: '標準', sw: ['#FDFEFF', '#1D4ED8', '#FFFFFF'] }] },
   { id: 'stained', name: 'ステンドグラス', prev: { bg: 'conic-gradient(from 20deg at 25% 20%, rgba(255,91,110,.55), rgba(255,176,32,.5), rgba(77,227,194,.5), rgba(91,140,255,.55), rgba(255,91,110,.55)), #101018', parts: [
     'left:6px;right:6px;top:6px;height:16px;background:#1B1B28;border:3px solid #0B0B10',
-    'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFB020;border:3px solid #0B0B10;box-shadow:0 0 8px rgba(255,176,32,.6)',
-    'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#FFB020;border:3px solid #0B0B10;box-shadow:0 0 8px rgba(255,176,32,.6)',
-    'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#FFB020;border:3px solid #0B0B10;box-shadow:0 0 8px rgba(255,176,32,.6)' ] },
+    'right:-12px;bottom:-12px;width:50px;height:49px;opacity:.95;background:url("assets/stained-rose.svg?v=20261210e") center/contain no-repeat',
+    'left:-4px;top:18px;width:30px;height:38px;opacity:.95;background:url("assets/stained-bird.svg?v=20261210e") center/contain no-repeat',
+    'left:20px;top:32px;width:26px;height:26px;filter:drop-shadow(0 0 6px rgba(255,176,32,.6));background:url("assets/stained-medallion.svg?v=20261210e") center/contain no-repeat',
+    'left:60px;top:38px;width:26px;height:26px;filter:drop-shadow(0 0 6px rgba(255,176,32,.6));background:url("assets/stained-medallion.svg?v=20261210e") center/contain no-repeat' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#101018', '#FFB020', '#1B1B28'] }] },
   { id: 'watercolor', name: '水彩', prev: { bg: 'radial-gradient(circle at 14% 16%, rgba(244,114,182,.55), transparent 48%), radial-gradient(circle at 86% 22%, rgba(56,189,248,.5), transparent 48%), radial-gradient(circle at 78% 88%, rgba(250,204,21,.5), transparent 46%), #F8F4E9', parts: [
     'left:6px;right:6px;top:6px;height:18px;border-radius:12px 4px 13px 5px;background:rgba(255,254,249,.88);border:1px solid #D8CDB8',
@@ -4759,9 +4889,10 @@ var SKINS = [
     tones: [{ id: 'standard', name: '標準', sw: ['#F8F4E9', '#9D2C5A', '#FFFEF9'] }] },
   { id: 'origami', name: '折り紙', prev: { bg: 'linear-gradient(135deg, rgba(23,78,166,.34) 0 24%, transparent 24%), linear-gradient(315deg, rgba(180,35,42,.32) 0 22%, transparent 22%), linear-gradient(45deg, rgba(245,183,0,.36) 0 18%, transparent 18%), #F2EFE6', parts: [
     'left:6px;right:6px;top:6px;height:16px;background:#FFFDF7;border:1px solid #CFC6B2;box-shadow:3px 3px 0 rgba(32,36,46,.18)',
-    'left:18px;top:34px;width:18px;height:18px;background:#B4232A;border:2px solid #FFFFFF;transform:rotate(45deg)',
-    'left:58px;top:40px;width:18px;height:18px;background:#174EA6;border:2px solid #FFFFFF;transform:rotate(45deg)',
-    'right:16px;top:32px;width:18px;height:18px;background:#B4232A;border:2px solid #FFFFFF;transform:rotate(45deg)' ] },
+    'right:-12px;top:14px;width:58px;height:43px;opacity:.95;background:url("assets/origami-crane.svg?v=20261210e") center/contain no-repeat',
+    'left:-6px;bottom:-8px;width:46px;height:27px;opacity:.95;background:url("assets/origami-boat.svg?v=20261210e") center/contain no-repeat',
+    'left:20px;top:32px;width:26px;height:26px;filter:drop-shadow(0 3px 4px rgba(32,36,46,.4));background:url("assets/origami-flower.svg?v=20261210e") center/contain no-repeat',
+    'left:60px;top:38px;width:26px;height:26px;filter:drop-shadow(0 3px 4px rgba(32,36,46,.4));background:url("assets/origami-flower.svg?v=20261210e") center/contain no-repeat' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#F2EFE6', '#B4232A', '#FFFDF7'] }] },
   { id: 'denim', name: 'デニム', prev: { bg: 'repeating-linear-gradient(45deg, rgba(255,255,255,.10) 0 2px, transparent 2px 5px), #16345F', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:4px;background:#1D4174;border:2px dashed #F59E0B',
@@ -4777,9 +4908,10 @@ var SKINS = [
     tones: [{ id: 'standard', name: '標準', sw: ['#9AA0A3', '#A61E14', '#E8E6E0'] }] },
   { id: 'ice', name: '氷の結晶', prev: { bg: 'conic-gradient(from 20deg at 20% 15%, rgba(125,211,252,.65), rgba(255,255,255,.75), rgba(125,211,252,.45), rgba(167,243,208,.5), rgba(125,211,252,.65)), #DFF3FA', parts: [
     'left:6px;right:6px;top:6px;height:16px;background:rgba(248,253,255,.9);border:1px solid #A9CFE0;box-shadow:inset 0 1px 0 #FFFFFF',
-    'left:16px;top:34px;width:22px;height:20px;background:#BFE9F7;border:2px solid #FFFFFF;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)',
-    'left:56px;top:40px;width:22px;height:20px;background:#BFE9F7;border:2px solid #FFFFFF;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)',
-    'right:14px;top:32px;width:22px;height:20px;background:#BFE9F7;border:2px solid #FFFFFF;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)' ] },
+    'right:-8px;bottom:-10px;width:42px;height:41px;opacity:.95;background:url("assets/ice-penguin.svg?v=20261210e") center/contain no-repeat',
+    'left:-4px;top:16px;width:32px;height:42px;opacity:.95;background:url("assets/ice-crystal.svg?v=20261210e") center/contain no-repeat',
+    'left:22px;top:34px;width:24px;height:24px;filter:drop-shadow(0 3px 4px rgba(11,95,138,.4));background:url("assets/ice-orb.svg?v=20261210e") center/contain no-repeat',
+    'left:62px;top:40px;width:24px;height:24px;filter:drop-shadow(0 3px 4px rgba(11,95,138,.4));background:url("assets/ice-orb.svg?v=20261210e") center/contain no-repeat' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#DFF3FA', '#0B5F8A', '#F8FDFF'] }] },
   { id: 'hud', name: 'HUD', prev: { bg: 'linear-gradient(rgba(0,229,255,.20) 1px, transparent 1px) 0 0/18px 18px, linear-gradient(90deg, rgba(0,229,255,.20) 1px, transparent 1px) 0 0/18px 18px, #020B12', parts: [
     'left:6px;right:6px;top:6px;height:16px;background:#041824;border:1px solid #00E5FF;box-shadow:0 0 7px rgba(0,229,255,.45)',
@@ -4789,9 +4921,10 @@ var SKINS = [
     tones: [{ id: 'standard', name: '標準', sw: ['#020B12', '#00E5FF', '#041824'] }] },
   { id: 'retro', name: '昭和レトロ', prev: { bg: 'repeating-conic-gradient(from -90deg at 50% -18%, rgba(180,35,24,.28) 0 7deg, transparent 7deg 15deg), radial-gradient(circle at 50% -8%, rgba(245,183,0,.65), transparent 48%), #F6E7C8', parts: [
     'left:6px;right:6px;top:8px;height:16px;border-radius:3px;background:#FFF8E8;border:3px solid #173F3A;box-shadow:3px 3px 0 #D9A441',
-    'left:16px;top:36px;width:20px;height:20px;border-radius:50%;background:#B42318;border:3px solid #FFF8E8;box-shadow:2px 2px 0 #173F3A',
-    'left:56px;top:41px;width:20px;height:20px;border-radius:50%;background:#B42318;border:3px solid #FFF8E8;box-shadow:2px 2px 0 #173F3A',
-    'right:14px;top:34px;width:20px;height:20px;border-radius:50%;background:#B42318;border:3px solid #FFF8E8;box-shadow:2px 2px 0 #173F3A' ] },
+    'right:-12px;bottom:-10px;width:56px;height:35px;opacity:.95;background:url("assets/retro-fuji.svg?v=20261210e") center/contain no-repeat',
+    'left:-6px;top:20px;width:44px;height:43px;opacity:.95;background:url("assets/retro-wave.svg?v=20261210e") center/contain no-repeat',
+    'left:22px;top:34px;width:28px;height:27px;filter:drop-shadow(0 3px 4px rgba(23,63,58,.45));background:url("assets/retro-sun.svg?v=20261210e") center/contain no-repeat',
+    'left:62px;top:40px;width:28px;height:27px;filter:drop-shadow(0 3px 4px rgba(23,63,58,.45));background:url("assets/retro-sun.svg?v=20261210e") center/contain no-repeat' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#F6E7C8', '#B42318', '#FFF8E8'] }] },
   { id: 'seigaiha', name: '青海波', prev: { bg: 'radial-gradient(circle at 24px 26px, transparent 19px, rgba(18,59,99,.42) 20px 22px, transparent 23px) 0 0/48px 24px, radial-gradient(circle at 0 26px, transparent 19px, rgba(18,59,99,.30) 20px 22px, transparent 23px) 0 0/48px 24px, #EAF1F7', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:4px;background:#FFF9EE;border:1px solid #B9C9D8',
@@ -4842,7 +4975,14 @@ var SKINS = [
     'left:14px;top:27px;width:23px;height:30px;background:url("assets/xmas-bauble-red.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))',
     'left:54px;top:32px;width:23px;height:30px;background:url("assets/xmas-bauble-gold.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))',
     'right:16px;top:25px;width:23px;height:30px;background:url("assets/xmas-bauble-blue.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))' ] },
-    tones: [{ id: 'standard', name: '標準', sw: ['#0C2B1C', '#F2C14E', '#123B28'] }] }
+    tones: [{ id: 'standard', name: '標準', sw: ['#0C2B1C', '#F2C14E', '#123B28'] }] },
+  { id: 'hunter', name: 'ハンター', prev: { bg: 'radial-gradient(ellipse at 50% 42%, rgba(74,222,128,.35), transparent 60%), #0A1F16', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:6px;background:#10291D;border:1px solid rgba(232,185,60,.7)',
+    'right:-10px;bottom:-10px;width:52px;height:40px;opacity:.95;transform:rotate(-4deg);background:url("assets/hunter-card.svg?v=20261210e") center/contain no-repeat',
+    'left:-6px;top:16px;width:34px;height:45px;opacity:.95;background:url("assets/hunter-aura.svg?v=20261210e") center/contain no-repeat',
+    'left:22px;top:32px;width:28px;height:24px;filter:drop-shadow(0 0 6px rgba(74,222,128,.7));background:url("assets/hunter-orb.svg?v=20261210e") center/contain no-repeat',
+    'left:62px;top:38px;width:28px;height:24px;filter:drop-shadow(0 0 6px rgba(74,222,128,.7));background:url("assets/hunter-orb.svg?v=20261210e") center/contain no-repeat' ] },
+    tones: [{ id: 'green', name: 'グリーン', sw: ['#0A1F16', '#E8B93C', '#10291D'] }, { id: 'black', name: 'ブラックゴールド', sw: ['#101010', '#E8B93C', '#1A1A1A'] }, { id: 'crimson', name: 'クリムゾン', sw: ['#260A10', '#FFD166', '#38121B'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
 function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
@@ -4877,25 +5017,26 @@ var SKIN_MINI_PROFILES = {
   galaxy:     { rx: 3, dot: 'planet', line: '#8FA2E8', glow: true, bgPrev: true },
   candy:      { rx: 6, dot: 'swirl', line: '#E8A8C8', headerStroke: true, bgPrev: true },
   christmas:  { rx: 6, dot: 'fill' },
-  manga:      { rx: 1, dot: 'inkring', line: '#111111', bgPrev: true },
+  manga:      { rx: 1, dot: 'mangaburst', line: '#111111', bgPrev: true },
   washi:      { rx: 3, dot: 'fill', line: '#8A7B5C', bgPrev: true },
   frosted:    { rx: 6, dot: 'fill', bgPrev: true },
   notebook:   { rx: 3, dot: 'redring', line: '#B9D2F2', bgPrev: true },
-  stained:    { rx: 2, dot: 'leadfill', line: '#0B0B10', bgPrev: true },
+  stained:    { rx: 2, dot: 'stainedmedal', line: '#0B0B10', bgPrev: true },
   watercolor: { rx: 6, dot: 'fill', line: '#D8CDB8', bgPrev: true },
-  origami:    { rx: 1, dot: 'origami', line: '#20242E', bgPrev: true, shape: 'diamond' },
+  origami:    { rx: 1, dot: 'origamiflower', line: '#20242E', bgPrev: true },
   denim:      { rx: 3, dot: 'denimbtn', line: '#F59E0B', dash: true, bgPrev: true },
   concrete:   { rx: 1, dot: 'spray', line: '#111111', bgPrev: true },
-  ice:        { rx: 2, dot: 'icehex', line: '#7FB6CC', bgPrev: true, shape: 'hex' },
+  ice:        { rx: 2, dot: 'iceorb', line: '#7FB6CC', bgPrev: true },
   hud:        { rx: 1, dot: 'hudring', line: '#00E5FF', glow: true, bgPrev: true, shape: 'oct' },
-  retro:      { rx: 2, dot: 'fill', line: '#173F3A', bgPrev: true },
+  retro:      { rx: 2, dot: 'retrosun', line: '#173F3A', bgPrev: true },
   seigaiha:   { rx: 3, dot: 'fill', line: '#123B63', bgPrev: true },
   snowdome:   { rx: 6, dot: 'snowball', line: '#DCEEFF', bgPrev: true },
   fireplace:  { rx: 3, dot: 'ember', line: '#F2D8BC', glow: true, bgPrev: true },
   gingerbread:{ rx: 5, dot: 'cookie', line: '#A97C46', bgPrev: true },
   kirie:      { rx: 1, dot: 'kirie', line: '#E8EEF9', bgPrev: true },
   casino:     { rx: 3, dot: 'chip', line: '#E3C878', bgPrev: true },
-  xmastree:   { rx: 5, dot: 'ornament', line: '#E8C56A', bgPrev: true }
+  xmastree:   { rx: 5, dot: 'ornament', line: '#E8C56A', bgPrev: true },
+  hunter:     { rx: 3, dot: 'hunterorb', line: '#E8C56A', glow: true, bgPrev: true }
 };
 function skinMiniBg(sk, t){
   var p = SKIN_MINI_PROFILES[sk.id] || {};
@@ -4934,6 +5075,12 @@ function skinMiniSvg(sk, t){
     candy: '<image href="assets/candy-jar.svg?v=20261210d" x="96" y="26" width="30" height="38" opacity=".9"/>'+'<image href="assets/candy-lollipop.svg?v=20261210d" x="-3" y="24" width="24" height="38" opacity=".9"/>',
     galaxy: '<image href="assets/galaxy-planet.svg?v=20261210d" x="88" y="30" width="38" height="28" opacity=".9"/>'+'<image href="assets/galaxy-rocket.svg?v=20261210d" x="-2" y="22" width="22" height="30" opacity=".9"/>',
     jersey: '<image href="assets/jersey-uniform.svg?v=20261210d" x="96" y="24" width="30" height="37" opacity=".9"/>'+'<image href="assets/jersey-sneaker.svg?v=20261210d" x="-4" y="34" width="34" height="27" opacity=".9"/>',
+    manga: '<image href="assets/manga-bubble.svg?v=20261210e" x="88" y="18" width="38" height="34" opacity=".9"/>'+'<image href="assets/manga-sweat.svg?v=20261210e" x="-3" y="36" width="30" height="25" opacity=".9"/>',
+    retro: '<image href="assets/retro-fuji.svg?v=20261210e" x="84" y="34" width="42" height="26" opacity=".9"/>'+'<image href="assets/retro-wave.svg?v=20261210e" x="-4" y="26" width="32" height="31" opacity=".9"/>',
+    origami: '<image href="assets/origami-crane.svg?v=20261210e" x="86" y="20" width="40" height="30" opacity=".9"/>'+'<image href="assets/origami-boat.svg?v=20261210e" x="-3" y="38" width="32" height="18" opacity=".9"/>',
+    ice: '<image href="assets/ice-penguin.svg?v=20261210e" x="94" y="26" width="30" height="29" opacity=".9"/>'+'<image href="assets/ice-crystal.svg?v=20261210e" x="-2" y="22" width="24" height="31" opacity=".9"/>',
+    stained: '<image href="assets/stained-rose.svg?v=20261210e" x="90" y="28" width="36" height="35" opacity=".9"/>'+'<image href="assets/stained-bird.svg?v=20261210e" x="-2" y="24" width="24" height="30" opacity=".9"/>',
+    hunter: '<image href="assets/hunter-card.svg?v=20261210e" x="88" y="30" width="38" height="29" opacity=".9"/>'+'<image href="assets/hunter-aura.svg?v=20261210e" x="-2" y="22" width="24" height="32" opacity=".9"/>',
     sunset: '<image href="assets/sunset-pole.svg?v=20261210d" x="98" y="22" width="26" height="42" opacity=".9"/>'+'<image href="assets/sunset-clouds.svg?v=20261210d" x="-6" y="42" width="44" height="17" opacity=".9"/>'
   };
   if(miniArt[sk.id]) s += '<g opacity=".92">' + miniArt[sk.id] + '</g>';
@@ -4973,7 +5120,7 @@ function skinMiniSvg(sk, t){
         oct: [[-2,-5.5],[2,-5.5],[5.5,-2],[5.5,2],[2,5.5],[-2,5.5],[-5.5,2],[-5.5,-2]],
         star: [[0.0,-6.5],[1.0,-3.9],[3.3,-5.6],[2.8,-2.8],[5.6,-3.2],[3.9,-1.0],[6.5,0.0],[3.9,1.0],[5.6,3.2],[2.8,2.8],[3.3,5.6],[1.0,3.9],[0.0,6.5],[-1.0,3.9],[-3.2,5.6],[-2.8,2.8],[-5.6,3.2],[-3.9,1.0],[-6.5,0.0],[-3.9,-1.0],[-5.6,-3.3],[-2.8,-2.8],[-3.3,-5.6],[-1.0,-3.9]] }[p.shape];
       s += '<polygon points="'+rel.map(function(q){ return (pt[0]+q[0])+','+(pt[1]+q[1]); }).join(' ')+'" '+dotAttr+'/>';
-    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun'){
+    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'mangaburst' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb'){
       // 画像生成アートのスポット(チップ/オーナメント/雪玉/熾火/クッキー/結晶/桜の花/渦巻きキャンディ/惑星/ボール/夕日)をスポット位置に置く
       var dotImg = {
         chip: ['assets/casino-chip-red.svg?v=20261210c', 'assets/casino-chip-blue.svg?v=20261210c'],
@@ -4981,7 +5128,10 @@ function skinMiniSvg(sk, t){
         snowball: ['assets/snow-ball.svg?v=20261210c'], ember: ['assets/fire-ember.svg?v=20261210c'],
         cookie: ['assets/ginger-cookie.svg?v=20261210c'], kirie: ['assets/kirie-flake-b.svg?v=20261210c'],
         sakuraflower: ['assets/sakura-flower.svg?v=20261210d'], swirl: ['assets/candy-swirl.svg?v=20261210d'],
-        planet: ['assets/galaxy-planet-spot.svg?v=20261210d'], ball: ['assets/jersey-ball.svg?v=20261210d'], sun: ['assets/sunset-sun.svg?v=20261210d']
+        planet: ['assets/galaxy-planet-spot.svg?v=20261210d'], ball: ['assets/jersey-ball.svg?v=20261210d'], sun: ['assets/sunset-sun.svg?v=20261210d'],
+        mangaburst: ['assets/manga-burst.svg?v=20261210e'], retrosun: ['assets/retro-sun.svg?v=20261210e'],
+        origamiflower: ['assets/origami-flower.svg?v=20261210e'], iceorb: ['assets/ice-orb.svg?v=20261210e'],
+        stainedmedal: ['assets/stained-medallion.svg?v=20261210e'], hunterorb: ['assets/hunter-orb.svg?v=20261210e']
       }[p.dot];
       var di = dotImg[idx % dotImg.length];
       if(p.dot === 'ornament') s += '<image href="'+di+'" x="'+(pt[0]-5.06)+'" y="'+(pt[1]-7.85)+'" width="10.11" height="13.1"/>';
@@ -4989,6 +5139,12 @@ function skinMiniSvg(sk, t){
       else if(p.dot === 'sakuraflower') s += '<image href="'+di+'" x="'+(pt[0]-6.2)+'" y="'+(pt[1]-5.8)+'" width="12.4" height="11.6"/>';
       else if(p.dot === 'planet') s += '<image href="'+di+'" x="'+(pt[0]-7.45)+'" y="'+(pt[1]-5.6)+'" width="14.9" height="11.2"/>';
       else if(p.dot === 'sun') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-6.85)+'" width="14" height="13.7"/>';
+      else if(p.dot === 'mangaburst') s += '<image href="'+di+'" x="'+(pt[0]-7.5)+'" y="'+(pt[1]-6.6)+'" width="15" height="13.2"/>';
+      else if(p.dot === 'retrosun') s += '<image href="'+di+'" x="'+(pt[0]-6.9)+'" y="'+(pt[1]-6.8)+'" width="13.8" height="13.6"/>';
+      else if(p.dot === 'origamiflower') s += '<image href="'+di+'" x="'+(pt[0]-6.4)+'" y="'+(pt[1]-6.4)+'" width="12.8" height="12.8"/>';
+      else if(p.dot === 'iceorb') s += '<image href="'+di+'" x="'+(pt[0]-5.6)+'" y="'+(pt[1]-5.6)+'" width="11.2" height="11.1"/>';
+      else if(p.dot === 'stainedmedal') s += '<image href="'+di+'" x="'+(pt[0]-6.6)+'" y="'+(pt[1]-6.5)+'" width="13.2" height="13"/>';
+      else if(p.dot === 'hunterorb') s += '<image href="'+di+'" x="'+(pt[0]-6.3)+'" y="'+(pt[1]-5.4)+'" width="12.6" height="10.9"/>';
       else s += '<image href="'+di+'" x="'+(pt[0]-5.3)+'" y="'+(pt[1]-5.3)+'" width="10.6" height="10.6"/>';
     } else {
       s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" '+dotAttr+'/>';
