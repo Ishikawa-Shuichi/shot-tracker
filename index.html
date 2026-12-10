@@ -683,7 +683,7 @@ function setSkinAttr(id, tone){
     --on-accent:#33230A; --on-accent-chip:#33230A;
     --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
     /* 背景の一番下に画像生成アート(プレゼント箱・キャンディケイン・ベル・星)を置き、隙間から覗かせる。先頭の緑の膜で少し落として文字を読みやすくする */
-    --bg-image:linear-gradient(rgba(12,43,28,.38), rgba(12,43,28,.38)), url("assets/xmas-present.svg"), url("assets/xmas-candycane.svg"), url("assets/xmas-bell.svg"), url("assets/xmas-star.svg"), radial-gradient(circle at 14% 12%, rgba(255,107,107,.85) 0 2.5px, rgba(255,107,107,.25) 5px, transparent 8px), radial-gradient(circle at 78% 8%, rgba(242,193,78,.9) 0 2.5px, rgba(242,193,78,.28) 5px, transparent 8px), radial-gradient(circle at 46% 26%, rgba(124,196,255,.85) 0 2.5px, rgba(124,196,255,.25) 5px, transparent 8px), radial-gradient(circle at 90% 38%, rgba(255,158,199,.85) 0 2.5px, rgba(255,158,199,.25) 5px, transparent 8px), radial-gradient(circle at 8% 52%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle at 64% 62%, rgba(255,107,107,.8) 0 2.5px, rgba(255,107,107,.22) 5px, transparent 8px), radial-gradient(circle at 30% 80%, rgba(124,196,255,.8) 0 2.5px, rgba(124,196,255,.22) 5px, transparent 8px), radial-gradient(circle at 86% 88%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle, rgba(255,255,255,.5) 1px, transparent 1.7px), repeating-linear-gradient(115deg, rgba(255,255,255,.028) 0 6px, transparent 6px 14px), radial-gradient(ellipse at 50% -12%, rgba(242,193,78,.14), transparent 55%);
+    --bg-image:linear-gradient(rgba(12,43,28,.38), rgba(12,43,28,.38)), url("assets/xmas-present.svg?v=20261210b"), url("assets/xmas-candycane.svg?v=20261210b"), url("assets/xmas-bell.svg?v=20261210b"), url("assets/xmas-star.svg?v=20261210b"), radial-gradient(circle at 14% 12%, rgba(255,107,107,.85) 0 2.5px, rgba(255,107,107,.25) 5px, transparent 8px), radial-gradient(circle at 78% 8%, rgba(242,193,78,.9) 0 2.5px, rgba(242,193,78,.28) 5px, transparent 8px), radial-gradient(circle at 46% 26%, rgba(124,196,255,.85) 0 2.5px, rgba(124,196,255,.25) 5px, transparent 8px), radial-gradient(circle at 90% 38%, rgba(255,158,199,.85) 0 2.5px, rgba(255,158,199,.25) 5px, transparent 8px), radial-gradient(circle at 8% 52%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle at 64% 62%, rgba(255,107,107,.8) 0 2.5px, rgba(255,107,107,.22) 5px, transparent 8px), radial-gradient(circle at 30% 80%, rgba(124,196,255,.8) 0 2.5px, rgba(124,196,255,.22) 5px, transparent 8px), radial-gradient(circle at 86% 88%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle, rgba(255,255,255,.5) 1px, transparent 1.7px), repeating-linear-gradient(115deg, rgba(255,255,255,.028) 0 6px, transparent 6px 14px), radial-gradient(ellipse at 50% -12%, rgba(242,193,78,.14), transparent 55%);
     --bg-size:auto, 205px auto, 112px auto, 132px auto, 94px auto, auto, auto, auto, auto, auto, auto, auto, auto, 46px 46px, auto, auto;
     --bg-position:0 0, right -58px bottom 92px, left -26px top 80px, left -34px bottom 88px, right 11% top 100px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
     --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
@@ -1065,14 +1065,14 @@ function setSkinAttr(id, tone){
   html[data-skin="xmastree"] .spot .dot::before{
     content:''; position:absolute; left:50%; top:50%; width:101.13%; height:130.96%;
     margin-left:-50.51%; margin-top:-78.48%; z-index:-2; pointer-events:none;
-    background:url("assets/xmas-bauble-red.svg") center/100% 100% no-repeat;
+    background:url("assets/xmas-bauble-red.svg?v=20261210b") center/100% 100% no-repeat;
     filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));
   }
   html[data-skin="xmastree"] .court-wrap .spot:nth-of-type(3n+2) .dot::before{
-    background-image:url("assets/xmas-bauble-gold.svg");
+    background-image:url("assets/xmas-bauble-gold.svg?v=20261210b");
   }
   html[data-skin="xmastree"] .court-wrap .spot:nth-of-type(3n) .dot::before{
-    background-image:url("assets/xmas-bauble-blue.svg");
+    background-image:url("assets/xmas-bauble-blue.svg?v=20261210b");
   }
   /* 数字の真下だけ少し暗くして、金の玉でも白文字が読めるようにする */
   html[data-skin="xmastree"] .spot .dot::after{
@@ -4695,12 +4695,12 @@ var SKINS = [
     tones: [{ id: 'standard', name: '標準', sw: ['#0B3D2E', '#EABE0A', '#0E4A37'] }] },
   { id: 'xmastree', name: 'クリスマスツリー', prev: { bg: 'radial-gradient(circle at 16% 20%, rgba(255,107,107,.95) 0 2px, transparent 4px), radial-gradient(circle at 70% 14%, rgba(242,193,78,.95) 0 2px, transparent 4px), radial-gradient(circle at 88% 44%, rgba(124,196,255,.9) 0 2px, transparent 4px), radial-gradient(circle at 34% 68%, rgba(255,158,199,.9) 0 2px, transparent 4px), radial-gradient(circle, rgba(255,255,255,.55) 1px, transparent 1.7px) 0 0/34px 34px, repeating-linear-gradient(115deg, rgba(255,255,255,.04) 0 5px, transparent 5px 12px), #0C2B1C', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:8px;background:#123B28;border:1px solid rgba(242,193,78,.6)',
-    'left:50%;top:-3px;width:24px;height:23px;margin-left:-12px;background:url("assets/xmas-star.svg") center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(242,193,78,.8))',
-    'right:-10px;bottom:-9px;width:46px;height:51px;opacity:.92;transform:rotate(6deg);background:url("assets/xmas-present.svg") center/contain no-repeat',
-    'left:-5px;top:18px;width:27px;height:42px;opacity:.92;background:url("assets/xmas-candycane.svg") center/contain no-repeat',
-    'left:14px;top:27px;width:23px;height:30px;background:url("assets/xmas-bauble-red.svg") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))',
-    'left:54px;top:32px;width:23px;height:30px;background:url("assets/xmas-bauble-gold.svg") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))',
-    'right:16px;top:25px;width:23px;height:30px;background:url("assets/xmas-bauble-blue.svg") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))' ] },
+    'left:50%;top:-3px;width:24px;height:23px;margin-left:-12px;background:url("assets/xmas-star.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(242,193,78,.8))',
+    'right:-10px;bottom:-9px;width:46px;height:51px;opacity:.92;transform:rotate(6deg);background:url("assets/xmas-present.svg?v=20261210b") center/contain no-repeat',
+    'left:-5px;top:18px;width:27px;height:42px;opacity:.92;background:url("assets/xmas-candycane.svg?v=20261210b") center/contain no-repeat',
+    'left:14px;top:27px;width:23px;height:30px;background:url("assets/xmas-bauble-red.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))',
+    'left:54px;top:32px;width:23px;height:30px;background:url("assets/xmas-bauble-gold.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))',
+    'right:16px;top:25px;width:23px;height:30px;background:url("assets/xmas-bauble-blue.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#0C2B1C', '#F2C14E', '#123B28'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
@@ -4837,7 +4837,7 @@ function skinMiniSvg(sk, t){
         + '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="2.7" fill="#A50D26" stroke="rgba(255,248,236,.9)" stroke-width=".6"/>';
     } else if(p.dot === 'ornament'){
       // オーナメントの玉: 画像生成アート(赤・金・青)をスポット位置に置く。玉の直径=10に合わせる
-      var ballImg = ['assets/xmas-bauble-red.svg', 'assets/xmas-bauble-gold.svg', 'assets/xmas-bauble-blue.svg'][idx % 3];
+      var ballImg = ['assets/xmas-bauble-red.svg?v=20261210b', 'assets/xmas-bauble-gold.svg?v=20261210b', 'assets/xmas-bauble-blue.svg?v=20261210b'][idx % 3];
       s += '<image href="'+ballImg+'" x="'+(pt[0]-5.06)+'" y="'+(pt[1]-7.85)+'" width="10.11" height="13.1"/>';
     } else {
       s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" '+dotAttr+'/>';
@@ -4847,8 +4847,8 @@ function skinMiniSvg(sk, t){
   s += '<rect x="38" y="54" width="44" height="6" rx="3" fill="'+ac+'"/>';
   // ジャンルの装飾: クリスマスツリーはてっぺんの星だけ残す(列状の装飾は廃止し、絵は背景に置く)
   if(sk.id === 'xmastree'){
-    s += '<image href="assets/xmas-star.svg" x="53" y="0" width="14" height="13.4"/>'
-      + '<image href="assets/xmas-present.svg" x="103" y="43" width="19" height="21" opacity=".9"/>';
+    s += '<image href="assets/xmas-star.svg?v=20261210b" x="53" y="0" width="14" height="13.4"/>'
+      + '<image href="assets/xmas-present.svg?v=20261210b" x="103" y="43" width="19" height="21" opacity=".9"/>';
   }
   return s + '</svg>';
 }
