@@ -35,7 +35,15 @@ var SKIN_TONE_IDS = {
   washi: ['standard'],
   frosted: ['standard'],
   notebook: ['standard'],
-  stained: ['standard']
+  stained: ['standard'],
+  watercolor: ['standard'],
+  origami: ['standard'],
+  denim: ['standard'],
+  concrete: ['standard'],
+  ice: ['standard'],
+  hud: ['standard'],
+  retro: ['standard'],
+  seigaiha: ['standard']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
 var currentSkinId = 'classic';
@@ -46,7 +54,11 @@ var SKIN_FONTS = {
   arcade84: 'family=DotGothic16&family=Press+Start+2P', gbgreen: 'family=DotGothic16', scoreboard: 'family=DotGothic16', galaxy: 'family=DotGothic16',
   chalk: 'family=Yomogi', round: 'family=M+PLUS+Rounded+1c:wght@400;700;800', sakura: 'family=M+PLUS+Rounded+1c:wght@400;700;800', candy: 'family=M+PLUS+Rounded+1c:wght@400;700;800', christmas: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
   jersey: 'family=Dela+Gothic+One', manga: 'family=Dela+Gothic+One',
-  washi: 'family=Shippori+Mincho:wght@500;700', notebook: 'family=Yomogi'
+  washi: 'family=Shippori+Mincho:wght@500;700', notebook: 'family=Yomogi',
+  watercolor: 'family=Kaisei+Decol:wght@400;700', origami: 'family=Zen+Maru+Gothic:wght@500;700;900',
+  denim: 'family=Zen+Kaku+Gothic+New:wght@500;700;900', concrete: 'family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900',
+  ice: 'family=Shippori+Mincho:wght@500;700', hud: 'family=DotGothic16',
+  retro: 'family=Dela+Gothic+One', seigaiha: 'family=Shippori+Mincho:wght@500;700'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
 function toneIsKnown(id, t){ return skinIsKnown(id) && SKIN_TONE_IDS[id].indexOf(t) !== -1; }
@@ -437,6 +449,143 @@ function setSkinAttr(id, tone){
     --toast-bg:#FFB020; --toast-fg:#241A02; --chart-grid:#2E2E44;
     --gold:#FFC53D; --tier-green:#5CF2B8; --tier-purple:#C3A0FF; --goal-low:#6E6E8A;
   }
+
+  /* 水彩: 紙の上に色がにじむ。角は不揃いに丸く、スポットも水滴のような形にする */
+  html[data-skin="watercolor"]{
+    --bg:#F8F4E9; --card:#FFFEF9; --card2:#F3EFE2; --line:#D8CDB8;
+    --fg:#263238; --muted:#4E5D66; --accent:#9D2C5A; --accent2:#175E8C;
+    --good:#17663A; --bad:#B4233A; --court:#C75B21;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --font:"Kaisei Decol","Hiragino Mincho ProN","Yu Mincho",serif;
+    --font-head:"Kaisei Decol","Hiragino Mincho ProN","Yu Mincho",serif;
+    --bg-image:radial-gradient(circle at 12% 12%, rgba(244,114,182,.28), transparent 34%), radial-gradient(circle at 88% 18%, rgba(56,189,248,.25), transparent 36%), radial-gradient(circle at 78% 86%, rgba(250,204,21,.24), transparent 34%), radial-gradient(circle at 16% 88%, rgba(74,222,128,.20), transparent 36%), radial-gradient(circle at 52% 52%, rgba(192,132,252,.14), transparent 48%);
+    --radius:20px 8px 22px 10px; --radius-sm:13px 5px 14px 6px; --card-border:1px solid #D8CDB8; --card-shadow:0 6px 18px rgba(96,78,52,.13);
+    --spot-bg:#9D2C5A; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-radius:48% 52% 55% 45% / 52% 46% 54% 48%; --spot-shadow:0 3px 9px rgba(157,44,90,.32);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFFDF6; --court-paint:#F6E8EF; --court-line:#8A9A90; --court-3p:#9D2C5A; --court-board:#263238; --court-rim:#C75B21;
+    --nav-bg:#FFFEF9; --nav-border:1px solid #D8CDB8; --nav-fg:#4E5D66; --nav-active:#9D2C5A;
+    --toast-bg:#263238; --toast-fg:#FFF8EC; --chart-grid:#E5DCC8;
+    --gold:#8A5A00; --tier-green:#17663A; --tier-purple:#6D28D9; --goal-low:#A99F8D;
+  }
+  /* 折り紙: 三角の面と折り目で組む。スポットは菱形に折る */
+  html[data-skin="origami"]{
+    --bg:#F2EFE6; --card:#FFFDF7; --card2:#ECE7DA; --line:#CFC6B2;
+    --fg:#20242E; --muted:#4E5566; --accent:#B4232A; --accent2:#174EA6;
+    --good:#17663A; --bad:#B4232A; --court:#B45309;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:linear-gradient(135deg, rgba(23,78,166,.16) 0 18%, transparent 18%), linear-gradient(315deg, rgba(180,35,42,.15) 0 16%, transparent 16%), linear-gradient(45deg, rgba(245,183,0,.18) 0 12%, transparent 12%), linear-gradient(225deg, rgba(23,102,58,.13) 0 14%, transparent 14%);
+    --radius:2px; --radius-sm:2px; --card-border:1px solid #CFC6B2; --card-shadow:3px 3px 0 rgba(32,36,46,.16);
+    --spot-bg:#B4232A; --spot-border:2px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-radius:0; --spot-shadow:2px 2px 0 rgba(32,36,46,.28);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFFDF7; --court-paint:#E8EEF9; --court-line:#7C879C; --court-3p:#B4232A; --court-board:#20242E; --court-rim:#B45309;
+    --nav-bg:#20242E; --nav-border:3px solid #F5B700; --nav-fg:#EDE8DA; --nav-active:#FFD166;
+    --toast-bg:#20242E; --toast-fg:#FFF8EC; --chart-grid:#DDD6C6;
+    --gold:#8A5A00; --tier-green:#17663A; --tier-purple:#6D28D9; --goal-low:#A8A08E;
+  }
+  /* デニム: 綾織りの青にオレンジのステッチ。スポットはジーンズのボタン */
+  html[data-skin="denim"]{
+    --bg:#16345F; --card:#1D4174; --card2:#274D84; --line:#7FA6D9;
+    --fg:#F4F7FF; --muted:#C7D7F2; --accent:#FFB347; --accent2:#8FE3FF;
+    --good:#7CF0A0; --bad:#FFA3B5; --court:#FFB347;
+    --on-accent:#2A1703; --on-accent-chip:#2A1703;
+    --font:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, rgba(0,0,0,.10) 0 1px, transparent 1px 4px);
+    --radius:8px; --radius-sm:6px; --card-border:2px dashed #F59E0B; --card-shadow:0 4px 12px rgba(4,16,38,.38);
+    --spot-bg:#D9E2EC; --spot-border:3px solid #B7791F; --spot-fg:#16345F; --spot-shadow:0 2px 5px rgba(4,16,38,.5), inset 0 0 0 2px #F4F7FF;
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#18365F; --court-paint:#274D84; --court-line:#F4F7FF; --court-3p:#FFB347; --court-board:#FFFFFF; --court-rim:#FF8A3D;
+    --nav-bg:#10294D; --nav-border:2px dashed #F59E0B; --nav-fg:#C7D7F2; --nav-active:#FFB347;
+    --toast-bg:#FFB347; --toast-fg:#2A1703; --chart-grid:#31598F;
+    --gold:#FFD166; --tier-green:#7CF0A0; --tier-purple:#D0A8FF; --goal-low:#7E97BC;
+  }
+  /* コンクリート: 打ちっぱなしの灰色に、黒枠と黄色い警告色。ストリートの壁のように */
+  html[data-skin="concrete"]{
+    --bg:#9AA0A3; --card:#E8E6E0; --card2:#D8D5CE; --line:#17191C;
+    --fg:#17191C; --muted:#2E343A; --accent:#A61E14; --accent2:#174EA6;
+    --good:#145C33; --bad:#A61E14; --court:#B45309;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --font:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:repeating-linear-gradient(45deg, #17191C 0 12px, #FFD21F 12px 24px), radial-gradient(circle, rgba(23,25,28,.20) 1px, transparent 1.4px), radial-gradient(circle, rgba(255,255,255,.28) 1px, transparent 1.4px), linear-gradient(115deg, transparent 0 62%, rgba(23,25,28,.20) 62% 62.4%, transparent 62.4%);
+    --bg-size:100% 14px, 18px 18px, 26px 26px, auto;
+    --bg-position:0 0, 0 0, 9px 12px, 0 0;
+    --bg-repeat:no-repeat, repeat, repeat, no-repeat;
+    --radius:2px; --radius-sm:2px; --card-border:3px solid #17191C; --card-shadow:5px 5px 0 #17191C;
+    --spot-bg:#FFD21F; --spot-border:3px solid #17191C; --spot-fg:#17191C; --spot-radius:46% 54% 52% 48% / 54% 46% 54% 46%; --spot-shadow:3px 3px 0 #17191C;
+    --label-shadow:0 0 3px #E8E6E0, 0 0 2px #E8E6E0;
+    --court-floor:#D8D5CE; --court-paint:#C9C6BE; --court-line:#17191C; --court-3p:#A61E14; --court-board:#17191C; --court-rim:#B45309;
+    --nav-bg:#17191C; --nav-border:4px solid #FFD21F; --nav-fg:#E8E6E0; --nav-active:#FFD21F;
+    --toast-bg:#17191C; --toast-fg:#FFD21F; --chart-grid:#C9C6BE;
+    --gold:#7A4D00; --tier-green:#145C33; --tier-purple:#5B21B6; --goal-low:#7C8288;
+  }
+  /* 氷の結晶: 淡い青の面が光る。スポットは六角形の結晶 */
+  html[data-skin="ice"]{
+    --bg:#DFF3FA; --card:#F8FDFF; --card2:#E4F2F8; --line:#A9CFE0;
+    --fg:#12384A; --muted:#315D73; --accent:#0B5F8A; --accent2:#6D28D9;
+    --good:#146636; --bad:#B4233A; --court:#C75B21;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --font:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --bg-image:conic-gradient(from 20deg at 18% 12%, rgba(125,211,252,.34), transparent 24%, rgba(255,255,255,.55) 36%, transparent 52%, rgba(125,211,252,.24) 72%, transparent), conic-gradient(from 200deg at 86% 82%, rgba(167,243,208,.28), transparent 26%, rgba(255,255,255,.5) 40%, transparent 58%, rgba(125,211,252,.26) 78%, transparent), radial-gradient(circle at 72% 22%, rgba(255,255,255,.9) 0 1.5px, transparent 2.5px), radial-gradient(circle at 28% 76%, rgba(255,255,255,.85) 0 1.5px, transparent 2.5px);
+    --radius:4px; --radius-sm:3px; --card-border:1px solid #A9CFE0; --card-shadow:0 6px 18px rgba(11,95,138,.16), inset 0 1px 0 #FFFFFF;
+    --spot-bg:#BFE9F7; --spot-border:2px solid #FFFFFF; --spot-fg:#0B3D5C; --spot-radius:0; --spot-shadow:0 3px 9px rgba(11,95,138,.28);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#EFF9FD; --court-paint:#D6EDF7; --court-line:#6FA8C2; --court-3p:#0B5F8A; --court-board:#12384A; --court-rim:#C75B21;
+    --nav-bg:#F8FDFF; --nav-border:1px solid #A9CFE0; --nav-fg:#315D73; --nav-active:#0B5F8A;
+    --toast-bg:#12384A; --toast-fg:#F2FBFF; --chart-grid:#CBE6F1;
+    --gold:#8A5A00; --tier-green:#146636; --tier-purple:#6D28D9; --goal-low:#93B7C7;
+  }
+  /* HUD: 暗い画面に水色の計器表示。方眼と発光でSFの照準器のように */
+  html[data-skin="hud"]{
+    --bg:#020B12; --card:#041824; --card2:#07263A; --line:#0E7C9B;
+    --fg:#DFFBFF; --muted:#9ADCEB; --accent:#00E5FF; --accent2:#FFD166;
+    --good:#4CF2B0; --bad:#FF8FA3; --court:#00E5FF;
+    --on-accent:#02141C; --on-accent-chip:#02141C;
+    --font:"DotGothic16","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:linear-gradient(rgba(0,229,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.10) 1px, transparent 1px), radial-gradient(circle at 50% 38%, rgba(0,229,255,.13), transparent 58%);
+    --bg-size:32px 32px, 32px 32px, auto;
+    --radius:2px; --radius-sm:2px; --card-border:1px solid #0E7C9B; --card-shadow:0 0 0 1px rgba(0,229,255,.18), 0 0 14px rgba(0,229,255,.14);
+    --spot-bg:#041824; --spot-border:2px solid #00E5FF; --spot-fg:#00E5FF; --spot-radius:0; --spot-shadow:0 0 10px rgba(0,229,255,.55);
+    --label-shadow:1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000;
+    --court-floor:#03131F; --court-paint:#07263A; --court-line:#39C6DE; --court-3p:#00E5FF; --court-board:#DFFBFF; --court-rim:#FFD166;
+    --nav-bg:#03131F; --nav-border:1px solid #0E7C9B; --nav-fg:#9ADCEB; --nav-active:#00E5FF;
+    --toast-bg:#00E5FF; --toast-fg:#02141C; --chart-grid:#0B3448;
+    --gold:#FFD166; --tier-green:#4CF2B0; --tier-purple:#C3A0FF; --goal-low:#4E7E8F;
+  }
+  /* 昭和レトロ: クリーム地に放射線と太い字。昔のポスターの印刷色 */
+  html[data-skin="retro"]{
+    --bg:#F6E7C8; --card:#FFF8E8; --card2:#F1DFBB; --line:#173F3A;
+    --fg:#173F3A; --muted:#4E5A52; --accent:#B42318; --accent2:#14507A;
+    --good:#17663A; --bad:#B42318; --court:#B45309;
+    --on-accent:#FFF8E8; --on-accent-chip:#FFF8E8;
+    --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:repeating-conic-gradient(from -90deg at 50% -12%, rgba(180,35,24,.13) 0 7deg, transparent 7deg 15deg), radial-gradient(circle at 50% -8%, rgba(245,183,0,.38), transparent 42%);
+    --radius:6px; --radius-sm:4px; --card-border:3px solid #173F3A; --card-shadow:4px 4px 0 #D9A441;
+    --spot-bg:#B42318; --spot-border:3px solid #FFF8E8; --spot-fg:#FFF8E8; --spot-shadow:2px 2px 0 #173F3A;
+    --label-shadow:0 0 3px #FFF8E8, 0 0 2px #FFF8E8;
+    --court-floor:#FFF3D6; --court-paint:#F1DFBB; --court-line:#173F3A; --court-3p:#B42318; --court-board:#173F3A; --court-rim:#B45309;
+    --nav-bg:#173F3A; --nav-border:4px solid #D9A441; --nav-fg:#F1DFBB; --nav-active:#FFD166;
+    --toast-bg:#B42318; --toast-fg:#FFF8E8; --chart-grid:#E2CFA3;
+    --gold:#7A4D00; --tier-green:#17663A; --tier-purple:#6D28D9; --goal-low:#A89572;
+  }
+  /* 青海波: 藍の波紋を重ねた和柄。生成りのカードと朱の差し色 */
+  html[data-skin="seigaiha"]{
+    --bg:#EAF1F7; --card:#FFF9EE; --card2:#F2E7D3; --line:#B9C9D8;
+    --fg:#1E2A38; --muted:#44566B; --accent:#A93B2A; --accent2:#14507A;
+    --good:#17663A; --bad:#A93B2A; --court:#C75B21;
+    --on-accent:#FFF8EC; --on-accent-chip:#FFF8EC;
+    --font:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --font-head:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --bg-image:radial-gradient(circle at 28px 30px, transparent 23px, rgba(18,59,99,.24) 24px 26px, transparent 27px), radial-gradient(circle at 0 30px, transparent 23px, rgba(18,59,99,.18) 24px 26px, transparent 27px), radial-gradient(circle at 56px 30px, transparent 23px, rgba(18,59,99,.18) 24px 26px, transparent 27px), radial-gradient(circle at 28px 2px, transparent 23px, rgba(18,59,99,.14) 24px 26px, transparent 27px);
+    --bg-size:56px 28px;
+    --radius:8px; --radius-sm:5px; --card-border:1px solid #B9C9D8; --card-shadow:0 3px 10px rgba(18,59,99,.14);
+    --spot-bg:#A93B2A; --spot-border:3px solid #FFF9EE; --spot-fg:#FFF8EC; --spot-shadow:0 2px 6px rgba(18,59,99,.32);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFF9EE; --court-paint:#E3EDF6; --court-line:#5B7C9C; --court-3p:#A93B2A; --court-board:#1E2A38; --court-rim:#C75B21;
+    --nav-bg:#123B63; --nav-border:3px double #D9A441; --nav-fg:#DCEBF7; --nav-active:#FFD166;
+    --toast-bg:#123B63; --toast-fg:#FFF8EC; --chart-grid:#D5E1EC;
+    --gold:#8A5A00; --tier-green:#17663A; --tier-purple:#5B4A8A; --goal-low:#9DB2C4;
+  }
   /* ===== 色違い: ジャンルの設定のうち、変わる値だけを上書きする ===== */
   html[data-skin="classic"][data-tone="blue"]{ /* ブルー */
     --accent:#3aa0ff; --accent2:#ff7a1a; --spot-bg:rgba(58,160,255,.9);
@@ -731,6 +880,35 @@ function setSkinAttr(id, tone){
     -webkit-backdrop-filter:blur(12px) saturate(1.4); backdrop-filter:blur(12px) saturate(1.4);}
   /* ステンドグラス: カードの表面に斜めの艶を入れて、色ガラスの光り方に寄せる */
   html[data-skin="stained"] .card{background-image:linear-gradient(160deg, rgba(255,255,255,.06), transparent 45%);}
+
+  /* 水彩: カードの表面にも色のにじみを入れる */
+  html[data-skin="watercolor"] .card{background-image:radial-gradient(circle at 8% 0%, rgba(244,114,182,.13), transparent 42%), radial-gradient(circle at 96% 12%, rgba(56,189,248,.12), transparent 40%), radial-gradient(circle at 88% 100%, rgba(250,204,21,.12), transparent 42%);}
+  html[data-skin="watercolor"] h1{letter-spacing:.06em;}
+  /* 折り紙: カードに斜めの折り目、スポットは菱形、ボタンは角を折る */
+  html[data-skin="origami"] .card{background-image:linear-gradient(135deg, transparent 49.6%, rgba(32,36,46,.10) 50%, transparent 50.4%), linear-gradient(315deg, rgba(23,78,166,.05), transparent 42%);}
+  html[data-skin="origami"] .spot .dot{clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%);}
+  html[data-skin="origami"] .btn{clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);}
+  /* デニム: ボタンにも白いステッチを入れる */
+  html[data-skin="denim"] .card{background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px);}
+  html[data-skin="denim"] .btn{border:2px dashed rgba(255,255,255,.78); box-shadow:inset 0 0 0 2px rgba(22,52,95,.22);}
+  /* コンクリート: 見出しは黄色のずらし影、ボタンは黒枠のベタ影 */
+  html[data-skin="concrete"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.02em; text-shadow:2px 2px 0 #FFD21F;}
+  html[data-skin="concrete"] .btn{border:2px solid #17191C; box-shadow:3px 3px 0 #17191C;}
+  /* 氷の結晶: カードに斜めの艶、スポットは六角形 */
+  html[data-skin="ice"] .card{background-image:linear-gradient(125deg, rgba(255,255,255,.72), transparent 38%, rgba(125,211,252,.14) 68%, transparent);}
+  html[data-skin="ice"] .spot .dot{clip-path:polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);}
+  html[data-skin="ice"] h1{letter-spacing:.1em;}
+  /* HUD: 見出しとボタンを計器らしく。カードの角に照準の刻みを入れる */
+  html[data-skin="hud"] body{font-synthesis:none;}
+  html[data-skin="hud"] h1{letter-spacing:.12em; text-shadow:0 0 8px var(--accent);}
+  html[data-skin="hud"] .card{background-image:linear-gradient(var(--accent),var(--accent)) left top/14px 2px no-repeat, linear-gradient(var(--accent),var(--accent)) left top/2px 14px no-repeat, linear-gradient(var(--accent),var(--accent)) right top/14px 2px no-repeat, linear-gradient(var(--accent),var(--accent)) right top/2px 14px no-repeat, linear-gradient(var(--accent),var(--accent)) left bottom/14px 2px no-repeat, linear-gradient(var(--accent),var(--accent)) left bottom/2px 14px no-repeat, linear-gradient(var(--accent),var(--accent)) right bottom/14px 2px no-repeat, linear-gradient(var(--accent),var(--accent)) right bottom/2px 14px no-repeat;}
+  html[data-skin="hud"] .btn{clip-path:polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); box-shadow:0 0 12px rgba(0,229,255,.35);}
+  html[data-skin="hud"] .spot .dot{clip-path:polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);}
+  /* 昭和レトロ: 見出しは太い字に赤のずらし影 */
+  html[data-skin="retro"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.03em; text-shadow:2px 2px 0 rgba(180,35,24,.35);}
+  html[data-skin="retro"] .btn{border:2px solid #173F3A; box-shadow:3px 3px 0 #173F3A;}
+  /* 青海波: 見出しは字間を広げて和の題字に */
+  html[data-skin="seigaiha"] h1{letter-spacing:.12em; font-weight:700;}
 
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%; overflow:hidden;}
@@ -4260,7 +4438,55 @@ var SKINS = [
     'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFB020;border:3px solid #0B0B10;box-shadow:0 0 8px rgba(255,176,32,.6)',
     'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#FFB020;border:3px solid #0B0B10;box-shadow:0 0 8px rgba(255,176,32,.6)',
     'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#FFB020;border:3px solid #0B0B10;box-shadow:0 0 8px rgba(255,176,32,.6)' ] },
-    tones: [{ id: 'standard', name: '標準', sw: ['#101018', '#FFB020', '#1B1B28'] }] }
+    tones: [{ id: 'standard', name: '標準', sw: ['#101018', '#FFB020', '#1B1B28'] }] },
+  { id: 'watercolor', name: '水彩', prev: { bg: 'radial-gradient(circle at 14% 16%, rgba(244,114,182,.55), transparent 48%), radial-gradient(circle at 86% 22%, rgba(56,189,248,.5), transparent 48%), radial-gradient(circle at 78% 88%, rgba(250,204,21,.5), transparent 46%), #F8F4E9', parts: [
+    'left:6px;right:6px;top:6px;height:18px;border-radius:12px 4px 13px 5px;background:rgba(255,254,249,.88);border:1px solid #D8CDB8',
+    'left:16px;top:34px;width:20px;height:20px;border-radius:48% 52% 55% 45%/52% 46% 54% 48%;background:#9D2C5A;border:2px solid #FFFFFF',
+    'left:56px;top:40px;width:20px;height:20px;border-radius:55% 45% 48% 52%/46% 54% 48% 52%;background:#175E8C;border:2px solid #FFFFFF',
+    'right:14px;top:32px;width:20px;height:20px;border-radius:48% 52% 55% 45%/52% 46% 54% 48%;background:#9D2C5A;border:2px solid #FFFFFF' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#F8F4E9', '#9D2C5A', '#FFFEF9'] }] },
+  { id: 'origami', name: '折り紙', prev: { bg: 'linear-gradient(135deg, rgba(23,78,166,.34) 0 24%, transparent 24%), linear-gradient(315deg, rgba(180,35,42,.32) 0 22%, transparent 22%), linear-gradient(45deg, rgba(245,183,0,.36) 0 18%, transparent 18%), #F2EFE6', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#FFFDF7;border:1px solid #CFC6B2;box-shadow:3px 3px 0 rgba(32,36,46,.18)',
+    'left:18px;top:34px;width:18px;height:18px;background:#B4232A;border:2px solid #FFFFFF;transform:rotate(45deg)',
+    'left:58px;top:40px;width:18px;height:18px;background:#174EA6;border:2px solid #FFFFFF;transform:rotate(45deg)',
+    'right:16px;top:32px;width:18px;height:18px;background:#B4232A;border:2px solid #FFFFFF;transform:rotate(45deg)' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#F2EFE6', '#B4232A', '#FFFDF7'] }] },
+  { id: 'denim', name: 'デニム', prev: { bg: 'repeating-linear-gradient(45deg, rgba(255,255,255,.10) 0 2px, transparent 2px 5px), #16345F', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:4px;background:#1D4174;border:2px dashed #F59E0B',
+    'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#D9E2EC;border:3px solid #B7791F;box-shadow:inset 0 0 0 2px #F4F7FF',
+    'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#D9E2EC;border:3px solid #B7791F;box-shadow:inset 0 0 0 2px #F4F7FF',
+    'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#D9E2EC;border:3px solid #B7791F;box-shadow:inset 0 0 0 2px #F4F7FF' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#16345F', '#FFB347', '#1D4174'] }] },
+  { id: 'concrete', name: 'コンクリート', prev: { bg: 'repeating-linear-gradient(45deg,#17191C 0 9px,#FFD21F 9px 18px) 0 0/100% 11px no-repeat, radial-gradient(circle, rgba(23,25,28,.24) 1px, transparent 1.4px) 0 0/15px 15px, #9AA0A3', parts: [
+    'left:6px;right:6px;top:16px;height:15px;background:#E8E6E0;border:3px solid #17191C;box-shadow:3px 3px 0 #17191C',
+    'left:16px;top:40px;width:19px;height:19px;border-radius:46% 54% 52% 48%/54% 46% 54% 46%;background:#FFD21F;border:3px solid #17191C',
+    'left:58px;top:43px;width:19px;height:19px;border-radius:54% 46% 48% 52%/46% 54% 46% 54%;background:#FFD21F;border:3px solid #17191C',
+    'right:14px;top:38px;width:19px;height:19px;border-radius:46% 54% 52% 48%/54% 46% 54% 46%;background:#FFD21F;border:3px solid #17191C' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#9AA0A3', '#A61E14', '#E8E6E0'] }] },
+  { id: 'ice', name: '氷の結晶', prev: { bg: 'conic-gradient(from 20deg at 20% 15%, rgba(125,211,252,.65), rgba(255,255,255,.75), rgba(125,211,252,.45), rgba(167,243,208,.5), rgba(125,211,252,.65)), #DFF3FA', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:rgba(248,253,255,.9);border:1px solid #A9CFE0;box-shadow:inset 0 1px 0 #FFFFFF',
+    'left:16px;top:34px;width:22px;height:20px;background:#BFE9F7;border:2px solid #FFFFFF;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)',
+    'left:56px;top:40px;width:22px;height:20px;background:#BFE9F7;border:2px solid #FFFFFF;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)',
+    'right:14px;top:32px;width:22px;height:20px;background:#BFE9F7;border:2px solid #FFFFFF;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#DFF3FA', '#0B5F8A', '#F8FDFF'] }] },
+  { id: 'hud', name: 'HUD', prev: { bg: 'linear-gradient(rgba(0,229,255,.20) 1px, transparent 1px) 0 0/18px 18px, linear-gradient(90deg, rgba(0,229,255,.20) 1px, transparent 1px) 0 0/18px 18px, #020B12', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#041824;border:1px solid #00E5FF;box-shadow:0 0 7px rgba(0,229,255,.45)',
+    'left:16px;top:34px;width:20px;height:20px;background:#041824;border:2px solid #00E5FF;box-shadow:0 0 7px rgba(0,229,255,.55);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)',
+    'left:56px;top:40px;width:20px;height:20px;background:#041824;border:2px solid #00E5FF;box-shadow:0 0 7px rgba(0,229,255,.55);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)',
+    'right:14px;top:32px;width:20px;height:20px;background:#041824;border:2px solid #FFD166;box-shadow:0 0 7px rgba(255,209,102,.45);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#020B12', '#00E5FF', '#041824'] }] },
+  { id: 'retro', name: '昭和レトロ', prev: { bg: 'repeating-conic-gradient(from -90deg at 50% -18%, rgba(180,35,24,.28) 0 7deg, transparent 7deg 15deg), radial-gradient(circle at 50% -8%, rgba(245,183,0,.65), transparent 48%), #F6E7C8', parts: [
+    'left:6px;right:6px;top:8px;height:16px;border-radius:3px;background:#FFF8E8;border:3px solid #173F3A;box-shadow:3px 3px 0 #D9A441',
+    'left:16px;top:36px;width:20px;height:20px;border-radius:50%;background:#B42318;border:3px solid #FFF8E8;box-shadow:2px 2px 0 #173F3A',
+    'left:56px;top:41px;width:20px;height:20px;border-radius:50%;background:#B42318;border:3px solid #FFF8E8;box-shadow:2px 2px 0 #173F3A',
+    'right:14px;top:34px;width:20px;height:20px;border-radius:50%;background:#B42318;border:3px solid #FFF8E8;box-shadow:2px 2px 0 #173F3A' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#F6E7C8', '#B42318', '#FFF8E8'] }] },
+  { id: 'seigaiha', name: '青海波', prev: { bg: 'radial-gradient(circle at 24px 26px, transparent 19px, rgba(18,59,99,.42) 20px 22px, transparent 23px) 0 0/48px 24px, radial-gradient(circle at 0 26px, transparent 19px, rgba(18,59,99,.30) 20px 22px, transparent 23px) 0 0/48px 24px, #EAF1F7', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:4px;background:#FFF9EE;border:1px solid #B9C9D8',
+    'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#A93B2A;border:3px solid #FFF9EE',
+    'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#A93B2A;border:3px solid #FFF9EE',
+    'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#A93B2A;border:3px solid #FFF9EE' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#EAF1F7', '#A93B2A', '#FFF9EE'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
 function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
@@ -4299,7 +4525,15 @@ var SKIN_MINI_PROFILES = {
   washi:      { rx: 3, dot: 'fill', line: '#8A7B5C', bgPrev: true },
   frosted:    { rx: 6, dot: 'fill', bgPrev: true },
   notebook:   { rx: 3, dot: 'redring', line: '#B9D2F2', bgPrev: true },
-  stained:    { rx: 2, dot: 'leadfill', line: '#0B0B10', bgPrev: true }
+  stained:    { rx: 2, dot: 'leadfill', line: '#0B0B10', bgPrev: true },
+  watercolor: { rx: 6, dot: 'fill', line: '#D8CDB8', bgPrev: true },
+  origami:    { rx: 1, dot: 'origami', line: '#20242E', bgPrev: true, shape: 'diamond' },
+  denim:      { rx: 3, dot: 'denimbtn', line: '#F59E0B', dash: true, bgPrev: true },
+  concrete:   { rx: 1, dot: 'spray', line: '#111111', bgPrev: true },
+  ice:        { rx: 2, dot: 'icehex', line: '#7FB6CC', bgPrev: true, shape: 'hex' },
+  hud:        { rx: 1, dot: 'hudring', line: '#00E5FF', glow: true, bgPrev: true, shape: 'oct' },
+  retro:      { rx: 2, dot: 'fill', line: '#173F3A', bgPrev: true },
+  seigaiha:   { rx: 3, dot: 'fill', line: '#123B63', bgPrev: true }
 };
 function skinMiniBg(sk, t){
   var p = SKIN_MINI_PROFILES[sk.id] || {};
@@ -4341,11 +4575,23 @@ function skinMiniSvg(sk, t){
     jersey: 'fill="'+ac+'" stroke="'+sf+'" stroke-width="2"',
     inkring: 'fill="#FFFFFF" stroke="#111111" stroke-width="2.5"',
     redring: 'fill="#FFFFFF" stroke="#D61C4E" stroke-width="2.5"',
-    leadfill: 'fill="'+ac+'" stroke="#0B0B10" stroke-width="2.5"'
+    leadfill: 'fill="'+ac+'" stroke="#0B0B10" stroke-width="2.5"',
+    origami: 'fill="'+ac+'" stroke="#FFFFFF" stroke-width="1.8"',
+    denimbtn: 'fill="#D9E2EC" stroke="#B7791F" stroke-width="2"',
+    spray: 'fill="#FFD21F" stroke="#111111" stroke-width="2.2"',
+    icehex: 'fill="#BFE9F7" stroke="#0B5F8A" stroke-width="1.8"',
+    hudring: 'fill="'+bg+'" stroke="'+ac+'" stroke-width="2"'
   }[p.dot] || ('fill="'+ac+'" stroke="#FFFFFF" stroke-width="1.5"');
   [[30, 29], [50, 43], [88, 30]].forEach(function(pt){
     if(p.glow) s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="7.5" fill="'+(p.dot === 'ring2' ? sf : ac)+'" opacity=".3"/>';
-    s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" '+dotAttr+'/>';
+    if(p.shape){
+      var rel = { diamond: [[0,-6],[6,0],[0,6],[-6,0]],
+        hex: [[-3,-5],[3,-5],[6,0],[3,5],[-3,5],[-6,0]],
+        oct: [[-2,-5.5],[2,-5.5],[5.5,-2],[5.5,2],[2,5.5],[-2,5.5],[-5.5,2],[-5.5,-2]] }[p.shape];
+      s += '<polygon points="'+rel.map(function(q){ return (pt[0]+q[0])+','+(pt[1]+q[1]); }).join(' ')+'" '+dotAttr+'/>';
+    } else {
+      s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" '+dotAttr+'/>';
+    }
   });
   // 下部のボタン風の帯
   s += '<rect x="38" y="54" width="44" height="6" rx="3" fill="'+ac+'"/>';
