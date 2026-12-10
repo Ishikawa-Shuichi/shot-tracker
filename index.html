@@ -4241,9 +4241,11 @@ function renderSpotList(){
   var personalHost=document.getElementById('spotListPersonal');
   if(!sharedHost || !personalHost) return;
   sharedHost.innerHTML=''; personalHost.innerHTML='';
-  document.getElementById('sharedListHint').textContent = state.isHost ? '' : '共通スポットの追加・削除はホストのみ行えます';
+  document.getElementById('sharedListHint').textContent = state.isHost
+    ? '移動・削除はスマホからはできません。変えたいときはClaude/Museに頼んでください'
+    : '共通スポットの追加はホストのみ行えます';
 
-  function row(sp, host, deletable, guardDelete){
+  function row(sp, host, deletable){
     var el=document.createElement('div'); el.className='listitem';
     var hasSits = sp.scope==='personal' && sp.situations && sp.situations.length;
     el.innerHTML='<span>'+esc(sp.name)+(hasSits ? ' <span class="muted" style="font-size:11px">('+sp.situations.map(esc).join('/')+')</span>' : '')+'</span>';
@@ -4273,21 +4275,10 @@ function renderSpotList(){
           renderCourt(); renderEditCourt(); fillSpotSelectors(); renderSpotList(); toast('削除しました'); }
         catch(e){ toast('エラー: '+e.message); }
       }
-      if(guardDelete){
-        // 共通スポットはめったに変更しない前提なので、誤操作防止に2回押しを要求する
-        // (1回目で「本当に削除？」に変わり、3秒以内にもう一度押すと削除される)
-        var armed = false, armTimer = null;
-        onTap(del, function(){
-          if(armed){ clearTimeout(armTimer); doDelete(); return; }
-          armed = true; del.textContent='本当に削除？'; del.style.color='var(--bad)'; del.style.borderColor='var(--bad)';
-          armTimer = setTimeout(function(){ armed=false; del.textContent='削除'; del.style.color=''; del.style.borderColor=''; }, 3000);
-        });
-      }else{
-        onTap(del, function(){
-          if(!confirm(sp.name+' を削除しますか？(過去の記録は残ります)')) return;
-          doDelete();
-        });
-      }
+      onTap(del, function(){
+        if(!confirm(sp.name+' を削除しますか？(過去の記録は残ります)')) return;
+        doDelete();
+      });
       el.appendChild(del);
     }
     host.appendChild(el);
@@ -4299,7 +4290,10 @@ function renderSpotList(){
   var tn = editTargetName();
   document.getElementById('personalListTitle').textContent = tn ? tn+'さんのスポット一覧' : 'マイスポット一覧';
   if(!shared.length) sharedHost.innerHTML = '<div class="muted center" style="padding:10px">まだありません</div>';
-  else shared.forEach(function(sp){ row(sp, sharedHost, state.isHost, true); });
+  // 共通スポットは一覧表示のみ。移動・削除のボタンはホストにも出さない
+  // (誤って押して全員のスポットを動かす/消す事故を防ぐため。位置変更や削除は
+  //  Claude/Museに依頼して、サーバー側の仕組み(updateSpot/deleteSpot)経由で行う運用)
+  else shared.forEach(function(sp){ row(sp, sharedHost, false); });
   if(!personal.length) personalHost.innerHTML = '<div class="muted center" style="padding:10px">まだありません</div>';
   else personal.forEach(function(sp){ row(sp, personalHost, true); });
 }
