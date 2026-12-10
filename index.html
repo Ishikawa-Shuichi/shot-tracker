@@ -51,7 +51,9 @@ var SKIN_TONE_IDS = {
   casino: ['standard'],
   xmastree: ['standard'],
   hunter: ['green', 'black', 'crimson'],
-  iseven: ['home', 'away', 'night']
+  iseven: ['home', 'away', 'night'],
+  guild: ['tavern', 'mage', 'forest'],
+  matsuri: ['night', 'dusk', 'aizome']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
 var currentSkinId = 'classic';
@@ -72,7 +74,9 @@ var SKIN_FONTS = {
   casino: 'family=Cinzel:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700;900',
   xmastree: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
   hunter: 'family=Dela+Gothic+One',
-  iseven: 'family=Dela+Gothic+One'
+  iseven: 'family=Dela+Gothic+One',
+  guild: 'family=Potta+One',
+  matsuri: 'family=RocknRoll+One'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
 function toneIsKnown(id, t){ return skinIsKnown(id) && SKIN_TONE_IDS[id].indexOf(t) !== -1; }
@@ -791,6 +795,80 @@ function setSkinAttr(id, tone){
     --toast-bg:#FFD21F; --toast-fg:#0A2A63; --chart-grid:#2E5CA8;
     --gold:#FFD21F; --tier-green:#4ADE80; --tier-purple:#D0A8FF; --goal-low:#8FA8CC;
   }
+  html[data-skin="guild"]{ /* ファンタジーギルド: 冒険者の酒場。金貨のスポット、宝箱や剣と盾が背景の奥から覗く */
+    --bg:#24160D; --card:#3A2412; --card2:#4A2F18; --line:#6B4A28;
+    --fg:#FFF3D6; --muted:#E3CFA4; --accent:#F2B632; --accent2:#8DE0B0;
+    --good:#7EE08A; --bad:#FFA0A0; --court:#F2B632;
+    --on-accent:#2A1A06; --on-accent-chip:#2A1A06;
+    --font-head:"Potta One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    /* 背景の一番下に画像生成アートを置き、カードや文字の隙間から覗かせる */
+    --bg-image:linear-gradient(rgba(36,22,13,0.45), rgba(36,22,13,0.45)), url("assets/guild-chest.svg?v=20261211a"), url("assets/guild-shield.svg?v=20261211a"), url("assets/guild-compass.svg?v=20261211a"), url("assets/guild-scroll.svg?v=20261211a"), radial-gradient(ellipse at 50% 42%, rgba(242,182,50,.14), transparent 55%);
+    --bg-size:auto, 210px auto, 170px auto, 130px auto, 150px auto, auto;
+    --bg-position:0 0, right -62px top 92px, left -56px bottom 96px, left -38px top 292px, right -46px bottom 270px, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    --radius:12px; --radius-sm:9px; --card-border:1px solid rgba(242,182,50,.5); --card-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 3px rgba(36,22,13,.9), inset 0 0 0 4px rgba(242,182,50,.28);
+    --spot-bg:#F2C040; --spot-border:3px solid #FFF3D6; --spot-fg:#3B2305; --spot-shadow:0 3px 8px rgba(0,0,0,.45);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#2A1A0E; --court-paint:#42291A; --court-line:#FFF3D6; --court-3p:#F2B632; --court-board:#FFFFFF; --court-rim:#F2B632;
+    --nav-bg:#1A0F08; --nav-border:1px solid rgba(242,182,50,.4); --nav-fg:#E3CFA4; --nav-active:#F2B632;
+    --toast-bg:#F2B632; --toast-fg:#2A1A06; --chart-grid:#6B4A28;
+    --gold:#F2B632; --tier-green:#7EE08A; --tier-purple:#D0A8FF; --goal-low:#A89070;
+  }
+  html[data-skin="guild"][data-tone="mage"]{ /* 魔法塔: 紺と紫の塔で金 */
+    --bg:#151B3A; --card:#1F2750; --card2:#2A3366; --line:#4A5599; --fg:#F6F4FF; --muted:#CBD3F5; --accent:#F2C14E; --accent2:#9AD0FF; --court:#F2C14E;
+    --on-accent:#2A1E04; --on-accent-chip:#2A1E04;
+    --bg-image:linear-gradient(rgba(21,27,58,0.45), rgba(21,27,58,0.45)), url("assets/guild-chest.svg?v=20261211a"), url("assets/guild-shield.svg?v=20261211a"), url("assets/guild-compass.svg?v=20261211a"), url("assets/guild-scroll.svg?v=20261211a"), radial-gradient(ellipse at 50% 42%, rgba(154,208,255,.14), transparent 55%);
+    --card-border:1px solid rgba(154,208,255,.5); --card-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 3px rgba(21,27,58,.9), inset 0 0 0 4px rgba(154,208,255,.28);
+    --court-floor:#181F44; --court-paint:#2A3468; --court-line:#F6F4FF; --court-3p:#F2C14E; --court-rim:#F2C14E;
+    --nav-bg:#0F1430; --nav-border:1px solid rgba(154,208,255,.4); --nav-fg:#CBD3F5; --nav-active:#F2C14E;
+    --toast-bg:#F2C14E; --toast-fg:#2A1E04; --chart-grid:#4A5599; --gold:#F2C14E; --goal-low:#8E98C8;
+  }
+  html[data-skin="guild"][data-tone="forest"]{ /* 森の拠点: 深い緑で金 */
+    --bg:#10261A; --card:#17361F; --card2:#1F4528; --line:#3C6B45; --fg:#F6F8E8; --muted:#CDE6C4; --accent:#E8C25A; --accent2:#8DE0B0; --court:#E8C25A;
+    --on-accent:#2A1E04; --on-accent-chip:#2A1E04;
+    --bg-image:linear-gradient(rgba(16,38,26,0.45), rgba(16,38,26,0.45)), url("assets/guild-chest.svg?v=20261211a"), url("assets/guild-shield.svg?v=20261211a"), url("assets/guild-compass.svg?v=20261211a"), url("assets/guild-scroll.svg?v=20261211a"), radial-gradient(ellipse at 50% 42%, rgba(232,194,90,.14), transparent 55%);
+    --card-border:1px solid rgba(232,194,90,.5); --card-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 3px rgba(16,38,26,.9), inset 0 0 0 4px rgba(232,194,90,.28);
+    --court-floor:#12301E; --court-paint:#1F4528; --court-line:#F6F8E8; --court-3p:#E8C25A; --court-rim:#E8C25A;
+    --nav-bg:#0B1B12; --nav-border:1px solid rgba(232,194,90,.4); --nav-fg:#CDE6C4; --nav-active:#E8C25A;
+    --toast-bg:#E8C25A; --toast-fg:#2A1E04; --chart-grid:#3C6B45; --gold:#E8C25A; --goal-low:#86A88C;
+  }
+  html[data-skin="matsuri"]{ /* 縁日: 夏祭りの夜店。水風船ヨーヨーのスポット、提灯や金魚が背景の奥から覗く */
+    --bg:#0E1736; --card:#16224C; --card2:#1F2E62; --line:#3A4C8C;
+    --fg:#FFF6E5; --muted:#C5D0F0; --accent:#FF8A4C; --accent2:#FFD166;
+    --good:#7EE08A; --bad:#FFA0A0; --court:#FF8A4C;
+    --on-accent:#2A1004; --on-accent-chip:#2A1004;
+    --font-head:"RocknRoll One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    /* 背景の一番下に画像生成アートを置き、カードや文字の隙間から覗かせる */
+    --bg-image:linear-gradient(rgba(14,23,54,0.45), rgba(14,23,54,0.45)), url("assets/matsuri-lantern.svg?v=20261211a"), url("assets/matsuri-goldfish.svg?v=20261211a"), url("assets/matsuri-cotton.svg?v=20261211a"), url("assets/matsuri-uchiwa.svg?v=20261211a"), radial-gradient(ellipse at 50% 42%, rgba(255,138,76,.14), transparent 55%);
+    --bg-size:auto, 100px auto, 190px auto, 120px auto, 150px auto, auto;
+    --bg-position:0 0, right -20px top 96px, left -62px bottom 96px, left -34px top 290px, right -48px bottom 268px, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    --radius:12px; --radius-sm:9px; --card-border:1px solid rgba(255,138,76,.5); --card-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 3px rgba(14,23,54,.9), inset 0 0 0 4px rgba(255,138,76,.28);
+    --spot-bg:#C62F3F; --spot-border:3px solid #FFF6E5; --spot-fg:#FFFFFF; --spot-shadow:0 3px 8px rgba(0,0,0,.45);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#121C40; --court-paint:#1F2E62; --court-line:#FFF6E5; --court-3p:#FF8A4C; --court-board:#FFFFFF; --court-rim:#FF8A4C;
+    --nav-bg:#0A1130; --nav-border:1px solid rgba(255,138,76,.4); --nav-fg:#C5D0F0; --nav-active:#FF8A4C;
+    --toast-bg:#FF8A4C; --toast-fg:#2A1004; --chart-grid:#3A4C8C;
+    --gold:#FF8A4C; --tier-green:#7EE08A; --tier-purple:#D0A8FF; --goal-low:#8794C4;
+  }
+  html[data-skin="matsuri"][data-tone="dusk"]{ /* 夕暮れ: 紫の空にだいだい */
+    --bg:#2A1236; --card:#3A1B4A; --card2:#4A2560; --line:#7A4A8E; --fg:#FFF3E8; --muted:#F0CFE8; --accent:#FF9A5C; --accent2:#FFD166; --court:#FF9A5C;
+    --on-accent:#2A1004; --on-accent-chip:#2A1004;
+    --bg-image:linear-gradient(rgba(42,18,54,0.45), rgba(42,18,54,0.45)), url("assets/matsuri-lantern.svg?v=20261211a"), url("assets/matsuri-goldfish.svg?v=20261211a"), url("assets/matsuri-cotton.svg?v=20261211a"), url("assets/matsuri-uchiwa.svg?v=20261211a"), radial-gradient(ellipse at 50% 42%, rgba(255,154,92,.14), transparent 55%);
+    --card-border:1px solid rgba(255,154,92,.5); --card-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 3px rgba(42,18,54,.9), inset 0 0 0 4px rgba(255,154,92,.28);
+    --court-floor:#321640; --court-paint:#4A2560; --court-line:#FFF3E8; --court-3p:#FF9A5C; --court-rim:#FF9A5C;
+    --nav-bg:#1E0B28; --nav-border:1px solid rgba(255,154,92,.4); --nav-fg:#F0CFE8; --nav-active:#FF9A5C;
+    --toast-bg:#FF9A5C; --toast-fg:#2A1004; --chart-grid:#7A4A8E; --gold:#FF9A5C; --goal-low:#B58AB8;
+  }
+  html[data-skin="matsuri"][data-tone="aizome"]{ /* 藍染: 藍色に金魚の橙 */
+    --bg:#0B2A3A; --card:#103A4E; --card2:#164B64; --line:#2F6F8C; --fg:#F2FBFF; --muted:#BEE3F0; --accent:#FFB347; --accent2:#FF9A8A; --court:#FFB347;
+    --on-accent:#2A1A04; --on-accent-chip:#2A1A04;
+    --bg-image:linear-gradient(rgba(11,42,58,0.45), rgba(11,42,58,0.45)), url("assets/matsuri-lantern.svg?v=20261211a"), url("assets/matsuri-goldfish.svg?v=20261211a"), url("assets/matsuri-cotton.svg?v=20261211a"), url("assets/matsuri-uchiwa.svg?v=20261211a"), radial-gradient(ellipse at 50% 42%, rgba(255,179,71,.14), transparent 55%);
+    --card-border:1px solid rgba(255,179,71,.5); --card-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 3px rgba(11,42,58,.9), inset 0 0 0 4px rgba(255,179,71,.28);
+    --court-floor:#0E3347; --court-paint:#164B64; --court-line:#F2FBFF; --court-3p:#FFB347; --court-rim:#FFB347;
+    --nav-bg:#071E2B; --nav-border:1px solid rgba(255,179,71,.4); --nav-fg:#BEE3F0; --nav-active:#FFB347;
+    --toast-bg:#FFB347; --toast-fg:#2A1A04; --chart-grid:#2F6F8C; --gold:#FFB347; --goal-low:#7FAFC2;
+  }
   /* ===== 色違い: ジャンルの設定のうち、変わる値だけを上書きする ===== */
   html[data-skin="classic"][data-tone="blue"]{ /* ブルー */
     --accent:#3aa0ff; --accent2:#ff7a1a; --spot-bg:rgba(58,160,255,.9);
@@ -1397,6 +1475,30 @@ function setSkinAttr(id, tone){
     background:radial-gradient(circle, rgba(255,255,255,.35), rgba(0,0,0,0) 72%);}
   html[data-skin="iseven"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.03em;}
   html[data-skin="iseven"] .btn{border:2px solid rgba(10,42,99,.55); box-shadow:0 4px 12px rgba(0,0,0,.35);}
+  /* ファンタジーギルド: スポットは金貨(正面の円)。数字は焦げ茶で、金貨の上でも読める */
+  html[data-skin="guild"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
+    color:#3B2305; text-shadow:0 1px 0 rgba(255,238,180,.9), 0 0 4px rgba(255,238,180,.7);}
+  html[data-skin="guild"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:112%; height:112%;
+    margin-left:-56.0%; margin-top:-56.0%; z-index:-2; pointer-events:none;
+    background:url("assets/guild-coin.svg?v=20261211a") center/100% 100% no-repeat;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));}
+  html[data-skin="guild"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.03em; text-shadow:0 0 10px rgba(242,182,50,.35);}
+  html[data-skin="guild"] .btn{border:2px solid rgba(42,26,6,.6); box-shadow:inset 0 0 0 2px rgba(255,243,214,.3), 0 4px 12px rgba(0,0,0,.45);}
+  /* 縁日: スポットは水風船のヨーヨー。玉を丸ボタンに重ね、ひもと結び目は上に覗かせる */
+  html[data-skin="matsuri"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
+    color:#FFFFFF; text-shadow:0 1px 3px rgba(80,0,10,.95), 0 0 7px rgba(80,0,10,.6);}
+  html[data-skin="matsuri"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:129.7%; height:181.8%;
+    margin-left:-57.9%; margin-top:-123.9%; z-index:-2; pointer-events:none;
+    background:url("assets/matsuri-yoyo.svg?v=20261211a") center/100% 100% no-repeat;
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,.45));}
+  html[data-skin="matsuri"] .spot .dot::after{
+    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(80,0,10,.35), rgba(0,0,0,0) 72%);}
+  html[data-skin="matsuri"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.03em; text-shadow:0 0 10px rgba(255,138,76,.35);}
+  html[data-skin="matsuri"] .btn{border:2px solid rgba(42,16,4,.55); box-shadow:0 4px 12px rgba(0,0,0,.4);}
 
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%; overflow:hidden;}
@@ -5033,7 +5135,21 @@ var SKINS = [
     'left:-4px;top:16px;width:36px;height:36px;opacity:.98;background:url("assets/iseven-logo.svg?v=20261210g") center/contain no-repeat',
     'left:24px;top:34px;width:28px;height:28px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));background:url("assets/iseven-emblem.svg?v=20261210g") center/contain no-repeat',
     'left:62px;top:40px;width:28px;height:28px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));background:url("assets/iseven-emblem.svg?v=20261210g") center/contain no-repeat' ] },
-    tones: [{ id: 'home', name: 'ホーム', sw: ['#0A2A63', '#FFD21F', '#10356F'] }, { id: 'away', name: 'アウェイ', sw: ['#EEF3FD', '#0B4FD6', '#FFFFFF'] }, { id: 'night', name: 'ナイト', sw: ['#050C1E', '#FFD21F', '#0B1830'] }] }
+    tones: [{ id: 'home', name: 'ホーム', sw: ['#0A2A63', '#FFD21F', '#10356F'] }, { id: 'away', name: 'アウェイ', sw: ['#EEF3FD', '#0B4FD6', '#FFFFFF'] }, { id: 'night', name: 'ナイト', sw: ['#050C1E', '#FFD21F', '#0B1830'] }] },
+  { id: 'guild', name: 'ファンタジーギルド', prev: { bg: 'radial-gradient(ellipse at 50% 42%, rgba(242,182,50,.32), transparent 60%), #24160D', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:6px;background:#3A2412;border:1px solid rgba(242,182,50,.7)',
+    'right:-8px;bottom:-8px;width:46px;height:47px;opacity:.95;transform:rotate(-4deg);background:url("assets/guild-chest.svg?v=20261211a") center/contain no-repeat',
+    'left:-6px;top:18px;width:34px;height:40px;opacity:.95;background:url("assets/guild-compass.svg?v=20261211a") center/contain no-repeat',
+    'left:24px;top:32px;width:26px;height:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));background:url("assets/guild-coin.svg?v=20261211a") center/contain no-repeat',
+    'left:62px;top:38px;width:26px;height:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));background:url("assets/guild-coin.svg?v=20261211a") center/contain no-repeat' ] },
+    tones: [{ id: 'tavern', name: '酒場', sw: ['#24160D', '#F2B632', '#3A2412'] }, { id: 'mage', name: '魔法塔', sw: ['#151B3A', '#F2C14E', '#1F2750'] }, { id: 'forest', name: '森の拠点', sw: ['#10261A', '#E8C25A', '#17361F'] }] },
+  { id: 'matsuri', name: '縁日', prev: { bg: 'radial-gradient(ellipse at 50% 42%, rgba(255,138,76,.32), transparent 60%), #0E1736', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:6px;background:#16224C;border:1px solid rgba(255,138,76,.7)',
+    'right:-6px;bottom:-10px;width:44px;height:36px;opacity:.95;background:url("assets/matsuri-goldfish.svg?v=20261211a") center/contain no-repeat',
+    'left:-2px;top:14px;width:26px;height:45px;opacity:.95;background:url("assets/matsuri-lantern.svg?v=20261211a") center/contain no-repeat',
+    'left:26px;top:22px;width:24px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));background:url("assets/matsuri-yoyo.svg?v=20261211a") center/contain no-repeat',
+    'left:64px;top:28px;width:24px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));background:url("assets/matsuri-yoyo.svg?v=20261211a") center/contain no-repeat' ] },
+    tones: [{ id: 'night', name: '夜の縁日', sw: ['#0E1736', '#FF8A4C', '#16224C'] }, { id: 'dusk', name: '夕暮れ', sw: ['#2A1236', '#FF9A5C', '#3A1B4A'] }, { id: 'aizome', name: '藍染', sw: ['#0B2A3A', '#FFB347', '#103A4E'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
 function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
@@ -5088,7 +5204,9 @@ var SKIN_MINI_PROFILES = {
   casino:     { rx: 3, dot: 'chip', line: '#E3C878', bgPrev: true },
   xmastree:   { rx: 5, dot: 'ornament', line: '#E8C56A', bgPrev: true },
   hunter:     { rx: 3, dot: 'hunterorb', line: '#E8C56A', glow: true, bgPrev: true },
-  iseven:     { rx: 3, dot: 'isevenemblem', line: '#FFD21F', bgPrev: true }
+  iseven:     { rx: 3, dot: 'isevenemblem', line: '#FFD21F', bgPrev: true },
+  guild:      { rx: 3, dot: 'guildcoin', line: '#F5E6C4', bgPrev: true },
+  matsuri:    { rx: 3, dot: 'yoyo', line: '#FFF1D6', bgPrev: true }
 };
 function skinMiniBg(sk, t){
   var p = SKIN_MINI_PROFILES[sk.id] || {};
@@ -5133,7 +5251,9 @@ function skinMiniSvg(sk, t){
     stained: '<image href="assets/stained-rose.svg?v=20261210e" x="90" y="28" width="36" height="35" opacity=".9"/>'+'<image href="assets/stained-bird.svg?v=20261210e" x="-2" y="24" width="24" height="30" opacity=".9"/>',
     hunter: '<image href="assets/hunter-card.svg?v=20261210e" x="88" y="30" width="38" height="29" opacity=".9"/>'+'<image href="assets/hunter-aura.svg?v=20261210e" x="-2" y="22" width="24" height="32" opacity=".9"/>',
     sunset: '<image href="assets/sunset-pole.svg?v=20261210d" x="98" y="22" width="26" height="42" opacity=".9"/>'+'<image href="assets/sunset-clouds.svg?v=20261210d" x="-6" y="42" width="44" height="17" opacity=".9"/>',
-    iseven: '<image href="assets/iseven-hoop.svg?v=20261210g" x="94" y="24" width="30" height="37" opacity=".9"/>'+'<image href="assets/iseven-logo.svg?v=20261210g" x="-2" y="22" width="28" height="28" opacity=".95"/>'
+    iseven: '<image href="assets/iseven-hoop.svg?v=20261210g" x="94" y="24" width="30" height="37" opacity=".9"/>'+'<image href="assets/iseven-logo.svg?v=20261210g" x="-2" y="22" width="28" height="28" opacity=".95"/>',
+    guild: '<image href="assets/guild-chest.svg?v=20261211a" x="88" y="30" width="36" height="37" opacity=".9"/>'+'<image href="assets/guild-compass.svg?v=20261211a" x="-2" y="22" width="24" height="29" opacity=".9"/>',
+    matsuri: '<image href="assets/matsuri-goldfish.svg?v=20261211a" x="88" y="36" width="36" height="31" opacity=".9"/>'+'<image href="assets/matsuri-lantern.svg?v=20261211a" x="-2" y="20" width="20" height="35" opacity=".9"/>'
   };
   if(miniArt[sk.id]) s += '<g opacity=".92">' + miniArt[sk.id] + '</g>';
   // コート  // コート(枠とセンターラインとサークル)。体育館の床は背景絵自体が実寸比率のコートなので重ねない
@@ -5172,7 +5292,7 @@ function skinMiniSvg(sk, t){
         oct: [[-2,-5.5],[2,-5.5],[5.5,-2],[5.5,2],[2,5.5],[-2,5.5],[-5.5,2],[-5.5,-2]],
         star: [[0.0,-6.5],[1.0,-3.9],[3.3,-5.6],[2.8,-2.8],[5.6,-3.2],[3.9,-1.0],[6.5,0.0],[3.9,1.0],[5.6,3.2],[2.8,2.8],[3.3,5.6],[1.0,3.9],[0.0,6.5],[-1.0,3.9],[-3.2,5.6],[-2.8,2.8],[-5.6,3.2],[-3.9,1.0],[-6.5,0.0],[-3.9,-1.0],[-5.6,-3.3],[-2.8,-2.8],[-3.3,-5.6],[-1.0,-3.9]] }[p.shape];
       s += '<polygon points="'+rel.map(function(q){ return (pt[0]+q[0])+','+(pt[1]+q[1]); }).join(' ')+'" '+dotAttr+'/>';
-    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem'){
+    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo'){
       // 画像生成アートのスポット(チップ/オーナメント/雪玉/熾火/クッキー/結晶/桜の花/渦巻きキャンディ/惑星/ボール/夕日)をスポット位置に置く
       var dotImg = {
         chip: ['assets/casino-chip-red.svg?v=20261210c', 'assets/casino-chip-blue.svg?v=20261210c'],
@@ -5184,7 +5304,8 @@ function skinMiniSvg(sk, t){
         retrosun: ['assets/retro-sun.svg?v=20261210e'],
         origamiflower: ['assets/origami-flower.svg?v=20261210e'], iceorb: ['assets/ice-orb.svg?v=20261210e'],
         stainedmedal: ['assets/stained-medallion.svg?v=20261210e'], hunterorb: ['assets/hunter-orb.svg?v=20261210e'],
-        isevenemblem: ['assets/iseven-emblem.svg?v=20261210g']
+        isevenemblem: ['assets/iseven-emblem.svg?v=20261210g'],
+        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a']
       }[p.dot];
       var di = dotImg[idx % dotImg.length];
       if(p.dot === 'ornament') s += '<image href="'+di+'" x="'+(pt[0]-5.06)+'" y="'+(pt[1]-7.85)+'" width="10.11" height="13.1"/>';
@@ -5198,6 +5319,8 @@ function skinMiniSvg(sk, t){
       else if(p.dot === 'stainedmedal') s += '<image href="'+di+'" x="'+(pt[0]-6.6)+'" y="'+(pt[1]-6.5)+'" width="13.2" height="13"/>';
       else if(p.dot === 'hunterorb') s += '<image href="'+di+'" x="'+(pt[0]-6.3)+'" y="'+(pt[1]-5.4)+'" width="12.6" height="10.9"/>';
       else if(p.dot === 'isevenemblem') s += '<image href="'+di+'" x="'+(pt[0]-6.6)+'" y="'+(pt[1]-6.6)+'" width="13.2" height="13.2"/>';
+      else if(p.dot === 'guildcoin') s += '<image href="'+di+'" x="'+(pt[0]-6.4)+'" y="'+(pt[1]-6.4)+'" width="12.8" height="12.8"/>';
+      else if(p.dot === 'yoyo') s += '<image href="'+di+'" x="'+(pt[0]-5.44)+'" y="'+(pt[1]-11.65)+'" width="12.2" height="17.1"/>';
       else s += '<image href="'+di+'" x="'+(pt[0]-5.3)+'" y="'+(pt[1]-5.3)+'" width="10.6" height="10.6"/>';
     } else {
       s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" '+dotAttr+'/>';
