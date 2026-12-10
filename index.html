@@ -30,7 +30,7 @@ var SKIN_TONE_IDS = {
   sunset: ['standard'],
   galaxy: ['violet', 'blue', 'pink', 'green'],
   candy: ['pink', 'mint', 'lemon', 'grape'],
-  christmas: ['tree', 'snow', 'gold']
+  christmas: ['tree', 'snow', 'gold', 'santa', 'illumi', 'aurora', 'knit', 'snowman']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
 var currentSkinId = 'classic';
@@ -497,6 +497,76 @@ function setSkinAttr(id, tone){
     --nav-bg:#0E1430; --nav-border:1px solid #3A4470; --nav-fg:#CFC79F; --nav-active:#FFC53D;
     --toast-bg:#FFC53D; --toast-fg:#241A02; --chart-grid:#2A3358;
     --gold:#FFC53D; --tier-green:#4BE08A; --tier-purple:#D0A8FF; --goal-low:#6A7194;
+  }
+  html[data-skin="christmas"][data-tone="santa"]{ /* サンタ: 深い赤に白いひげのクリームと金 */
+    --bg:#260A10; --card:#38121B; --card2:#471A26; --line:#6E2A38;
+    --fg:#FFF3E8; --muted:#F0C9C0; --accent:#FF9E9E; --accent2:#FFD166;
+    --good:#4BE08A; --bad:#FFA8B8; --court:#FFD166;
+    --on-accent:#330D12; --on-accent-chip:#330D12;
+    --bg-image:radial-gradient(circle at 16% 20%, rgba(255,209,102,.3) 0 1.5px, transparent 2.5px), radial-gradient(circle at 76% 14%, rgba(255,243,232,.28) 0 1.5px, transparent 2.5px), radial-gradient(circle at 86% 64%, rgba(255,209,102,.24) 0 1.5px, transparent 2.5px), radial-gradient(circle at 34% 78%, rgba(255,243,232,.2) 0 1.5px, transparent 2.5px);
+    --card-border:2px solid #8A6A1F; --card-shadow:0 4px 14px rgba(0,0,0,.35);
+    --spot-bg:#C8102E; --spot-border:3px solid #FFF3E8; --spot-fg:#FFFFFF; --spot-shadow:0 2px 8px rgba(0,0,0,.45);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#2E0D14; --court-paint:#471A26; --court-line:#F5D9CE; --court-3p:#FFD166; --court-board:#FFFFFF; --court-rim:#FF9E9E;
+    --nav-bg:#1E070C; --nav-border:1px solid #6E2A38; --nav-fg:#F0C9C0; --nav-active:#FFD166;
+    --toast-bg:#FFF3E8; --toast-fg:#38121B; --chart-grid:#5A2430;
+    --gold:#FFD166; --tier-green:#4BE08A; --tier-purple:#D0A8FF; --goal-low:#A96A72;
+  }
+  html[data-skin="christmas"][data-tone="illumi"]{ /* イルミネーション: 濃紺の夜に色とりどりの電飾 */
+    --bg:#0A0A2E; --card:#14143D; --card2:#1E1E52; --line:#3D3D8A;
+    --fg:#F2F4FF; --muted:#C5CBF5; --accent:#6FE7FF; --accent2:#FF8FD6;
+    --good:#4BE08A; --bad:#FF9EBB; --court:#FFE066;
+    --on-accent:#06202B; --on-accent-chip:#06202B;
+    --bg-image:radial-gradient(circle at 12% 18%, rgba(111,231,255,.55) 0 1.5px, transparent 2.5px), radial-gradient(circle at 38% 10%, rgba(255,143,214,.5) 0 1.5px, transparent 2.5px), radial-gradient(circle at 64% 22%, rgba(255,224,102,.55) 0 1.5px, transparent 2.5px), radial-gradient(circle at 86% 14%, rgba(92,242,184,.5) 0 1.5px, transparent 2.5px), radial-gradient(circle at 24% 66%, rgba(255,143,214,.4) 0 1.5px, transparent 2.5px), radial-gradient(circle at 78% 78%, rgba(111,231,255,.45) 0 1.5px, transparent 2.5px);
+    --card-border:1px solid #3D3D8A; --card-shadow:0 0 12px rgba(111,231,255,.14);
+    --spot-bg:#6FE7FF; --spot-border:3px solid #FF8FD6; --spot-fg:#06202B; --spot-shadow:0 0 10px rgba(111,231,255,.55);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#0D0D36; --court-paint:#1E1E52; --court-line:#A8B0E8; --court-3p:#6FE7FF; --court-board:#FFFFFF; --court-rim:#FF8FD6;
+    --nav-bg:#070724; --nav-border:1px solid #3D3D8A; --nav-fg:#C5CBF5; --nav-active:#FFE066;
+    --toast-bg:#FFE066; --toast-fg:#2A2003; --chart-grid:#2A2A5E;
+    --gold:#FFE066; --tier-green:#4BE08A; --tier-purple:#C9A7FF; --goal-low:#6A6FA8;
+  }
+  html[data-skin="christmas"][data-tone="aurora"]{ /* オーロラ: 冬の夜空にミントと紫の光のカーテン */
+    --bg:#041A1A; --card:#0A2A28; --card2:#113A36; --line:#1F5A52;
+    --fg:#EFFFF8; --muted:#B9E6D8; --accent:#4CF2B0; --accent2:#B794FF;
+    --good:#4CF2B0; --bad:#FF9EBB; --court:#4CF2B0;
+    --on-accent:#04231A; --on-accent-chip:#04231A;
+    --bg-image:linear-gradient(115deg, transparent 30%, rgba(76,242,176,.16) 45%, rgba(183,148,255,.14) 58%, transparent 72%), radial-gradient(circle at 20% 16%, rgba(255,255,255,.4) 0 1px, transparent 2px), radial-gradient(circle at 72% 10%, rgba(255,255,255,.35) 0 1px, transparent 2px), radial-gradient(circle at 86% 52%, rgba(255,255,255,.3) 0 1px, transparent 2px);
+    --card-border:1px solid #1F5A52; --card-shadow:0 0 12px rgba(76,242,176,.12);
+    --spot-bg:#4CF2B0; --spot-border:3px solid #EFFFF8; --spot-fg:#04231A; --spot-shadow:0 0 10px rgba(76,242,176,.5);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#06201E; --court-paint:#113A36; --court-line:#9FD8C8; --court-3p:#4CF2B0; --court-board:#FFFFFF; --court-rim:#B794FF;
+    --nav-bg:#031414; --nav-border:1px solid #1F5A52; --nav-fg:#B9E6D8; --nav-active:#4CF2B0;
+    --toast-bg:#EFFFF8; --toast-fg:#0A2A28; --chart-grid:#17453F;
+    --gold:#FFE066; --tier-green:#4CF2B0; --tier-purple:#C9A7FF; --goal-low:#5E8A80;
+  }
+  html[data-skin="christmas"][data-tone="knit"]{ /* ニット: クリーム地に赤と深緑の北欧セーター */
+    --bg:#FBF3E4; --card:#FFFFFF; --card2:#F7E8D2; --line:#E3C9A8;
+    --fg:#4A2C1A; --muted:#7A5540; --accent:#B3122B; --accent2:#14532D;
+    --good:#0B6E4F; --bad:#C2185B; --court:#B3122B;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --bg-image:repeating-linear-gradient(45deg, rgba(179,18,43,.05) 0 6px, transparent 6px 12px), repeating-linear-gradient(-45deg, rgba(20,83,45,.05) 0 6px, transparent 6px 12px);
+    --card-border:2px solid #E3C9A8; --card-shadow:0 4px 0 rgba(74,44,26,.12);
+    --spot-bg:#B3122B; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(74,44,26,.3);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFFDF8; --court-paint:#F7E8D2; --court-line:#D8B98F; --court-3p:#D8B98F; --court-board:#4A2C1A; --court-rim:#B3122B;
+    --nav-bg:#FFFFFF; --nav-border:2px solid #E3C9A8; --nav-fg:#7A5540; --nav-active:#B3122B;
+    --toast-bg:#4A2C1A; --toast-fg:#FFF6E9; --chart-grid:#EFE0C8;
+    --gold:#9A5B00; --tier-green:#0B6E4F; --tier-purple:#6C4BD8; --goal-low:#C4A582;
+  }
+  html[data-skin="christmas"][data-tone="snowman"]{ /* ゆきだるま: 雪の白と氷の青に、にんじんのオレンジ */
+    --bg:#EEF7FF; --card:#FFFFFF; --card2:#DDEFFF; --line:#B9D9F2;
+    --fg:#123A5C; --muted:#3E6484; --accent:#0B5FA5; --accent2:#C2410C;
+    --good:#0B6E4F; --bad:#C2185B; --court:#C2410C;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --bg-image:radial-gradient(circle at 14% 20%, rgba(11,95,165,.13) 0 2px, transparent 3px), radial-gradient(circle at 80% 14%, rgba(11,95,165,.1) 0 1.5px, transparent 2.5px), radial-gradient(circle at 88% 68%, rgba(11,95,165,.11) 0 2px, transparent 3px), radial-gradient(circle at 30% 82%, rgba(194,65,12,.1) 0 1.5px, transparent 2.5px);
+    --card-border:1px solid #B9D9F2; --card-shadow:0 4px 14px rgba(18,58,92,.08);
+    --spot-bg:#C2410C; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(18,58,92,.3);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFFFFF; --court-paint:#DDEFFF; --court-line:#8FBBDC; --court-3p:#8FBBDC; --court-board:#123A5C; --court-rim:#C2410C;
+    --nav-bg:#FFFFFF; --nav-border:1px solid #B9D9F2; --nav-fg:#3E6484; --nav-active:#0B5FA5;
+    --toast-bg:#123A5C; --toast-fg:#FFFFFF; --chart-grid:#CFE4F5;
+    --gold:#9A5B00; --tier-green:#0B6E4F; --tier-purple:#6C4BD8; --goal-low:#8FAEC6;
   }
   html[data-skin="jersey"][data-tone="red"]{ /* レッド */
     --accent:#B3122B; --accent2:#1D4ED8; --on-accent:#FFD23F; --on-accent-chip:#FFD23F; --spot-bg:#B3122B; --spot-border:3px solid #FFD23F; --spot-fg:#FFD23F;
@@ -4046,7 +4116,7 @@ var SKINS = [
     'left:16px;top:32px;width:22px;height:22px;border-radius:50%;background:#C8102E;border:2px solid #FFD166',
     'left:56px;top:38px;width:22px;height:22px;border-radius:50%;background:#C8102E;border:2px solid #FFD166',
     'right:14px;top:30px;width:22px;height:22px;border-radius:50%;background:#C8102E;border:2px solid #FFD166' ] },
-    tones: [{ id: 'tree', name: 'ツリー', sw: ['#0C241A', '#FF8585', '#123324'] }, { id: 'snow', name: '雪', sw: ['#F4F9FC', '#0E6BA8', '#FFFFFF'] }, { id: 'gold', name: 'ゴールド', sw: ['#0B1026', '#FFC53D', '#131A38'] }] }
+    tones: [{ id: 'tree', name: 'ツリー', sw: ['#0C241A', '#FF8585', '#123324'] }, { id: 'snow', name: '雪', sw: ['#F4F9FC', '#0E6BA8', '#FFFFFF'] }, { id: 'gold', name: 'ゴールド', sw: ['#0B1026', '#FFC53D', '#131A38'] }, { id: 'santa', name: 'サンタ', sw: ['#260A10', '#FF9E9E', '#38121B'] }, { id: 'illumi', name: 'イルミネーション', sw: ['#0A0A2E', '#6FE7FF', '#14143D'] }, { id: 'aurora', name: 'オーロラ', sw: ['#041A1A', '#4CF2B0', '#0A2A28'] }, { id: 'knit', name: 'ニット', sw: ['#FBF3E4', '#B3122B', '#FFFFFF'] }, { id: 'snowman', name: 'ゆきだるま', sw: ['#EEF7FF', '#0B5FA5', '#FFFFFF'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
 function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
