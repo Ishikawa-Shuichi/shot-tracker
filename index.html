@@ -120,7 +120,7 @@ function setSkinAttr(id, tone){
     --bg-image:none; --bg-size:auto; --bg-position:0 0; --bg-repeat:repeat;
     --radius:14px; --radius-sm:10px; --card-border:1px solid var(--line); --card-shadow:none;
     --spot-ring:#fff; --spot-shade:#000; /* ドット風の丸だけが使う: 枠の色と影の色 */
-    --spot-bg:rgba(255,122,26,.9); --spot-border:2px solid #fff; --spot-fg:#111; --spot-radius:50%; --spot-shadow:0 2px 6px rgba(0,0,0,.4);
+    --spot-bg:rgba(255,122,26,.9); --spot-border:2px solid #fff; --spot-fg:#111; --spot-radius:50%; --spot-shadow:0 2px 6px rgba(0,0,0,.4); --spot-text-shadow:none;
     --label-fg:var(--fg); --label-shadow:0 1px 3px #000;
     --court-floor:none; --court-paint:none; --court-line:#4a5763; --court-3p:#6b7885; --court-board:#e0e0e0; --court-rim:var(--accent);
     --nav-bg:var(--card); --nav-border:1px solid var(--line); --nav-fg:var(--muted); --nav-active:var(--accent);
@@ -156,9 +156,9 @@ function setSkinAttr(id, tone){
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
     --radius:24px; --radius-sm:14px; --card-border:1px solid #E1E8F3; --card-shadow:0 4px 14px rgba(27,42,74,.07);
-    --spot-bg:#0F766E; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(27,42,74,.25);
+    --spot-bg:#0F766E; --spot-border:3px solid #1B2A4A; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(27,42,74,.35); --spot-text-shadow:0 1px 2px rgba(15,23,42,.55);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
-    --court-floor:#FFF8F0; --court-paint:#FFEDD5; --court-line:#94A3B8; --court-3p:#94A3B8; --court-board:#1B2A4A; --court-rim:#C2410C;
+    --court-floor:#FFF8F0; --court-paint:#FFEDD5; --court-line:#64748B; --court-3p:#64748B; --court-board:#1B2A4A; --court-rim:#C2410C;
     --nav-bg:#FFFFFF; --nav-border:1px solid #E1E8F3;
     --toast-bg:#1B2A4A; --chart-grid:#E2E8F0;
     --gold:#B45309; --tier-green:#15803D; --tier-purple:#7C3AED; --goal-low:#94A3B8;
@@ -423,9 +423,9 @@ function setSkinAttr(id, tone){
     --font-head:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
     --bg-image:repeating-linear-gradient(0deg, rgba(138,123,92,.05) 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, rgba(138,123,92,.04) 0 1px, transparent 1px 7px), radial-gradient(ellipse at 50% 0%, rgba(255,252,240,.7), transparent 60%);
     --radius:6px; --radius-sm:4px; --card-border:1px solid #D8C9A8; --card-shadow:0 2px 6px rgba(95,85,70,.15);
-    --spot-bg:#A93B2A; --spot-border:2px solid #FFFDF6; --spot-fg:#FFF8EC; --spot-shadow:0 1px 4px rgba(46,42,36,.35);
+    --spot-bg:#A93B2A; --spot-border:2px solid #5F5546; --spot-fg:#FFF8EC; --spot-shadow:0 1px 4px rgba(46,42,36,.35); --spot-text-shadow:0 1px 2px rgba(46,42,36,.55);
     --label-shadow:0 0 3px #F5EEDD, 0 0 2px #F5EEDD;
-    --court-floor:#FBF6E9; --court-paint:#EFE3C8; --court-line:#8A7B5C; --court-3p:#A93B2A; --court-board:#2E2A24; --court-rim:#A93B2A;
+    --court-floor:#FBF6E9; --court-paint:#EFE3C8; --court-line:#6B5D43; --court-3p:#A93B2A; --court-board:#2E2A24; --court-rim:#A93B2A;
     --nav-bg:#FFFDF6; --nav-border:3px double #A08C66; --nav-fg:#5F5546; --nav-active:#A93B2A;
     --toast-bg:#2E2A24; --toast-fg:#F5EEDD; --chart-grid:#E4D9BE;
     --gold:#8A5A00; --tier-green:#2E6B34; --tier-purple:#5B4A8A; --goal-low:#B4A888;
@@ -438,9 +438,9 @@ function setSkinAttr(id, tone){
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --bg-image:radial-gradient(circle at 15% 10%, rgba(255,183,213,.75), transparent 55%), radial-gradient(circle at 85% 15%, rgba(147,197,253,.8), transparent 55%), radial-gradient(circle at 80% 85%, rgba(167,243,208,.75), transparent 55%), radial-gradient(circle at 10% 90%, rgba(221,214,254,.8), transparent 55%), linear-gradient(160deg, #FDF4FF, #E0F2FE 55%, #ECFDF5);
     --radius:20px; --radius-sm:14px; --card-border:1px solid rgba(255,255,255,.75); --card-shadow:0 8px 24px rgba(59,89,152,.18);
-    --spot-bg:rgba(255,255,255,.65); --spot-border:2px solid #FFFFFF; --spot-fg:#4C1D95; --spot-shadow:0 4px 12px rgba(59,89,152,.25);
+    --spot-bg:rgba(255,255,255,.65); --spot-border:2px solid #6D28D9; --spot-fg:#4C1D95; --spot-shadow:0 4px 12px rgba(59,89,152,.25);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
-    --court-floor:rgba(255,255,255,.35); --court-paint:rgba(255,255,255,.5); --court-line:#7C93B8; --court-3p:#6D28D9; --court-board:#1B2A44; --court-rim:#E8590C;
+    --court-floor:rgba(255,255,255,.35); --court-paint:rgba(255,255,255,.5); --court-line:#5B7CA8; --court-3p:#6D28D9; --court-board:#1B2A44; --court-rim:#E8590C;
     --nav-bg:rgba(255,255,255,.6); --nav-border:1px solid rgba(255,255,255,.75); --nav-fg:#3F5069; --nav-active:#6D28D9;
     --toast-bg:#1B2A44; --toast-fg:#FFFFFF; --chart-grid:rgba(124,147,184,.35);
     --gold:#9A5B00; --tier-green:#146636; --tier-purple:#6D28D9; --goal-low:#93A5C0;
@@ -457,7 +457,7 @@ function setSkinAttr(id, tone){
     --radius:6px; --radius-sm:4px; --card-border:2px solid #B9D2F2; --card-shadow:0 2px 0 rgba(29,78,216,.12);
     --spot-bg:#FFFFFF; --spot-border:3px solid #D61C4E; --spot-fg:#B3122B; --spot-shadow:0 1px 3px rgba(30,42,68,.18);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
-    --court-floor:#FFFFFF; --court-paint:#EAF2FF; --court-line:#7FA8E0; --court-3p:#1D4ED8; --court-board:#1E2A44; --court-rim:#D61C4E;
+    --court-floor:#FFFFFF; --court-paint:#EAF2FF; --court-line:#4A7CC4; --court-3p:#1D4ED8; --court-board:#1E2A44; --court-rim:#D61C4E;
     --nav-bg:#FFFFFF; --nav-border:2px solid #B9D2F2; --nav-fg:#4A5A78; --nav-active:#1D4ED8;
     --toast-bg:#1E2A44; --toast-fg:#FFFFFF; --chart-grid:#DCE9FA;
     --gold:#9A5B00; --tier-green:#146636; --tier-purple:#6D28D9; --goal-low:#A9BCD9;
@@ -492,9 +492,9 @@ function setSkinAttr(id, tone){
     --font-head:"Kaisei Decol","Hiragino Mincho ProN","Yu Mincho",serif;
     --bg-image:radial-gradient(circle at 12% 12%, rgba(244,114,182,.28), transparent 34%), radial-gradient(circle at 88% 18%, rgba(56,189,248,.25), transparent 36%), radial-gradient(circle at 78% 86%, rgba(250,204,21,.24), transparent 34%), radial-gradient(circle at 16% 88%, rgba(74,222,128,.20), transparent 36%), radial-gradient(circle at 52% 52%, rgba(192,132,252,.14), transparent 48%);
     --radius:20px 8px 22px 10px; --radius-sm:13px 5px 14px 6px; --card-border:1px solid #D8CDB8; --card-shadow:0 6px 18px rgba(96,78,52,.13);
-    --spot-bg:#9D2C5A; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-radius:48% 52% 55% 45% / 52% 46% 54% 48%; --spot-shadow:0 3px 9px rgba(157,44,90,.32);
+    --spot-bg:#9D2C5A; --spot-border:3px solid #5B2333; --spot-fg:#FFFFFF; --spot-text-shadow:0 1px 2px rgba(38,50,56,.55); --spot-radius:48% 52% 55% 45% / 52% 46% 54% 48%; --spot-shadow:0 3px 9px rgba(157,44,90,.32);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
-    --court-floor:#FFFDF6; --court-paint:#F6E8EF; --court-line:#8A9A90; --court-3p:#9D2C5A; --court-board:#263238; --court-rim:#C75B21;
+    --court-floor:#FFFDF6; --court-paint:#F6E8EF; --court-line:#5F7263; --court-3p:#9D2C5A; --court-board:#263238; --court-rim:#C75B21;
     --nav-bg:#FFFEF9; --nav-border:1px solid #D8CDB8; --nav-fg:#4E5D66; --nav-active:#9D2C5A;
     --toast-bg:#263238; --toast-fg:#FFF8EC; --chart-grid:#E5DCC8;
     --gold:#8A5A00; --tier-green:#17663A; --tier-purple:#6D28D9; --goal-low:#A99F8D;
@@ -623,7 +623,7 @@ function setSkinAttr(id, tone){
     --bg-image:radial-gradient(circle at 28px 30px, transparent 23px, rgba(18,59,99,.24) 24px 26px, transparent 27px), radial-gradient(circle at 0 30px, transparent 23px, rgba(18,59,99,.18) 24px 26px, transparent 27px), radial-gradient(circle at 56px 30px, transparent 23px, rgba(18,59,99,.18) 24px 26px, transparent 27px), radial-gradient(circle at 28px 2px, transparent 23px, rgba(18,59,99,.14) 24px 26px, transparent 27px);
     --bg-size:56px 28px;
     --radius:8px; --radius-sm:5px; --card-border:1px solid #B9C9D8; --card-shadow:0 3px 10px rgba(18,59,99,.14);
-    --spot-bg:#A93B2A; --spot-border:3px solid #FFF9EE; --spot-fg:#FFF8EC; --spot-shadow:0 2px 6px rgba(18,59,99,.32);
+    --spot-bg:#A93B2A; --spot-border:3px solid #123B63; --spot-fg:#FFF8EC; --spot-text-shadow:0 1px 2px rgba(30,42,56,.55); --spot-shadow:0 2px 6px rgba(18,59,99,.32);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
     --court-floor:#FFF9EE; --court-paint:#E3EDF6; --court-line:#5B7C9C; --court-3p:#A93B2A; --court-board:#1E2A38; --court-rim:#C75B21;
     --nav-bg:#123B63; --nav-border:3px double #D9A441; --nav-fg:#DCEBF7; --nav-active:#FFD166;
@@ -933,9 +933,9 @@ function setSkinAttr(id, tone){
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --bg-image:radial-gradient(circle at 14% 22%, rgba(14,107,168,.14) 0 2px, transparent 3px), radial-gradient(circle at 78% 16%, rgba(14,107,168,.1) 0 1.5px, transparent 2.5px), radial-gradient(circle at 88% 66%, rgba(14,107,168,.12) 0 2px, transparent 3px), radial-gradient(circle at 32% 80%, rgba(14,107,168,.09) 0 1.5px, transparent 2.5px);
     --card-border:1px solid #C9DCE8; --card-shadow:0 4px 14px rgba(23,58,74,.08);
-    --spot-bg:#0E6BA8; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(23,58,74,.3);
+    --spot-bg:#0E6BA8; --spot-border:3px solid #173A4A; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(23,58,74,.3); --spot-text-shadow:0 1px 2px rgba(23,58,74,.55);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
-    --court-floor:#FFFFFF; --court-paint:#EAF3F9; --court-line:#9DBFD4; --court-3p:#9DBFD4; --court-board:#173A4A; --court-rim:#C8102E;
+    --court-floor:#FFFFFF; --court-paint:#EAF3F9; --court-line:#5B87A3; --court-3p:#5B87A3; --court-board:#173A4A; --court-rim:#C8102E;
     --nav-bg:#FFFFFF; --nav-border:1px solid #C9DCE8; --nav-fg:#47687A; --nav-active:#0E6BA8;
     --toast-bg:#173A4A; --toast-fg:#FFFFFF; --chart-grid:#DCE9F1;
     --gold:#9A5B00; --tier-green:#0B6E4F; --tier-purple:#6C4BD8; --goal-low:#9DB8C6;
@@ -1003,9 +1003,9 @@ function setSkinAttr(id, tone){
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --bg-image:repeating-linear-gradient(45deg, rgba(179,18,43,.05) 0 6px, transparent 6px 12px), repeating-linear-gradient(-45deg, rgba(20,83,45,.05) 0 6px, transparent 6px 12px);
     --card-border:2px solid #E3C9A8; --card-shadow:0 4px 0 rgba(74,44,26,.12);
-    --spot-bg:#B3122B; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(74,44,26,.3);
+    --spot-bg:#B3122B; --spot-border:3px solid #4A2C1A; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(74,44,26,.3); --spot-text-shadow:0 1px 2px rgba(74,44,26,.55);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
-    --court-floor:#FFFDF8; --court-paint:#F7E8D2; --court-line:#D8B98F; --court-3p:#D8B98F; --court-board:#4A2C1A; --court-rim:#B3122B;
+    --court-floor:#FFFDF8; --court-paint:#F7E8D2; --court-line:#A97C46; --court-3p:#A97C46; --court-board:#4A2C1A; --court-rim:#B3122B;
     --nav-bg:#FFFFFF; --nav-border:2px solid #E3C9A8; --nav-fg:#7A5540; --nav-active:#B3122B;
     --toast-bg:#4A2C1A; --toast-fg:#FFF6E9; --chart-grid:#EFE0C8;
     --gold:#9A5B00; --tier-green:#0B6E4F; --tier-purple:#6C4BD8; --goal-low:#C4A582;
@@ -1017,9 +1017,9 @@ function setSkinAttr(id, tone){
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --bg-image:radial-gradient(circle at 14% 20%, rgba(11,95,165,.13) 0 2px, transparent 3px), radial-gradient(circle at 80% 14%, rgba(11,95,165,.1) 0 1.5px, transparent 2.5px), radial-gradient(circle at 88% 68%, rgba(11,95,165,.11) 0 2px, transparent 3px), radial-gradient(circle at 30% 82%, rgba(194,65,12,.1) 0 1.5px, transparent 2.5px);
     --card-border:1px solid #B9D9F2; --card-shadow:0 4px 14px rgba(18,58,92,.08);
-    --spot-bg:#C2410C; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(18,58,92,.3);
+    --spot-bg:#C2410C; --spot-border:3px solid #123A5C; --spot-fg:#FFFFFF; --spot-shadow:0 2px 6px rgba(18,58,92,.3); --spot-text-shadow:0 1px 2px rgba(18,58,92,.55);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
-    --court-floor:#FFFFFF; --court-paint:#DDEFFF; --court-line:#8FBBDC; --court-3p:#8FBBDC; --court-board:#123A5C; --court-rim:#C2410C;
+    --court-floor:#FFFFFF; --court-paint:#DDEFFF; --court-line:#4A7CA5; --court-3p:#4A7CA5; --court-board:#123A5C; --court-rim:#C2410C;
     --nav-bg:#FFFFFF; --nav-border:1px solid #B9D9F2; --nav-fg:#3E6484; --nav-active:#0B5FA5;
     --toast-bg:#123A5C; --toast-fg:#FFFFFF; --chart-grid:#CFE4F5;
     --gold:#9A5B00; --tier-green:#0B6E4F; --tier-purple:#6C4BD8; --goal-low:#8FAEC6;
@@ -1084,7 +1084,7 @@ function setSkinAttr(id, tone){
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
     --bg-image:linear-gradient(rgba(238,243,253,.45), rgba(238,243,253,.45)), url("assets/iseven-hoop.svg?v=20261210g"), url("assets/iseven-logo.svg?v=20261210g"), radial-gradient(ellipse at 50% 40%, rgba(11,79,214,.08), transparent 55%);
     --card-border:1px solid #B9CBEA; --card-shadow:0 4px 14px rgba(10,42,99,.14);
-    --spot-bg:#0B4FD6; --spot-border:3px solid #FFD21F; --spot-fg:#FFFFFF; --spot-shadow:0 3px 8px rgba(10,42,99,.3);
+    --spot-bg:#0B4FD6; --spot-border:3px solid #0A2A63; --spot-fg:#FFFFFF; --spot-shadow:0 3px 8px rgba(10,42,99,.3); --spot-text-shadow:0 1px 2px rgba(10,42,99,.55);
     --label-shadow:0 0 3px #EEF3FD, 0 0 2px #EEF3FD;
     --court-floor:#F7FAFF; --court-paint:#DCE8FB; --court-line:#0A2A63; --court-3p:#0B4FD6; --court-board:#0A2A63; --court-rim:#D97706;
     --nav-bg:#FFFFFF; --nav-border:1px solid #B9CBEA; --nav-fg:#33507F; --nav-active:#0B4FD6;
@@ -1431,7 +1431,7 @@ function setSkinAttr(id, tone){
   .spot{position:absolute; transform:translate(-50%,-50%); text-align:center;}
   .spot .dot{width:44px; height:44px; border-radius:var(--spot-radius); background:var(--spot-bg);
     border:var(--spot-border); display:flex; align-items:center; justify-content:center;
-    font-size:11px; font-weight:800; color:var(--spot-fg); box-shadow:var(--spot-shadow);}
+    font-size:11px; font-weight:800; color:var(--spot-fg); box-shadow:var(--spot-shadow); text-shadow:var(--spot-text-shadow);}
   /* ラベルは絶対配置で丸の下にぶら下げ、.spotの箱幅に影響させない。
      箱幅がラベル幅まで広がると、左寄せの丸が(ラベル幅-丸幅)/2だけ左にズレて
      「設定でタップした位置と記録画面の丸の位置が合わない」ため */
