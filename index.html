@@ -769,18 +769,19 @@ function setSkinAttr(id, tone){
     --toast-bg:#E8B93C; --toast-fg:#2A1E02; --chart-grid:#2E5B40;
     --gold:#E8B93C; --tier-green:#4ADE80; --tier-purple:#D0A8FF; --goal-low:#6E9377;
   }
-  /* アイセブン: 所属クラブチームの青×黄。公式ロゴは画像ファイルが手元に無いため使わず、
-     エンブレム・リング・ボールのモチーフで組む。「7」を大きく推す図柄は使わない */
+  /* アイセブン: 所属クラブチームの青×黄。公式ロゴ(Instagram公式アカウントの
+     プロフィール画像をそのまま切り抜き)を背景のワンポイントに入れる。
+     「7」を大きく推す図柄は使わない(公式ロゴ自体は可) */
   html[data-skin="iseven"]{
     --bg:#0A2A63; --card:#10356F; --card2:#17407E; --line:#2E5CA8;
     --fg:#FFFFFF; --muted:#C9D9F2; --accent:#FFD21F; --accent2:#8FBEFF;
     --good:#4ADE80; --bad:#FF8FA3; --court:#FFD21F;
     --on-accent:#231A00; --on-accent-chip:#231A00;
     --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
-    /* 背景の一番下にリングとボールを置き、隙間から少しだけ覗かせる(装飾は控えめに) */
-    --bg-image:linear-gradient(rgba(10,42,99,.38), rgba(10,42,99,.38)), url("assets/iseven-hoop.svg?v=20261210f"), url("assets/iseven-ball.svg?v=20261210f"), radial-gradient(ellipse at 50% 40%, rgba(255,210,31,.13), transparent 55%);
-    --bg-size:auto, 195px auto, 135px auto, auto;
-    --bg-position:0 0, right -58px bottom 96px, left -42px top 252px, 0 0;
+    /* 背景の一番下にリングと公式ロゴを置き、隙間から少しだけ覗かせる(装飾は控えめに) */
+    --bg-image:linear-gradient(rgba(10,42,99,.38), rgba(10,42,99,.38)), url("assets/iseven-hoop.svg?v=20261210g"), url("assets/iseven-logo.svg?v=20261210g"), radial-gradient(ellipse at 50% 40%, rgba(255,210,31,.13), transparent 55%);
+    --bg-size:auto, 195px auto, 150px auto, auto;
+    --bg-position:0 0, right -58px bottom 96px, left -38px top 238px, 0 0;
     --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat;
     --radius:12px; --radius-sm:9px; --card-border:1px solid rgba(255,210,31,.45); --card-shadow:0 6px 18px rgba(0,0,0,.45);
     --spot-bg:#FFD21F; --spot-border:3px solid #FFFFFF; --spot-fg:#0A2A63; --spot-shadow:0 3px 8px rgba(0,0,0,.45);
@@ -1081,7 +1082,7 @@ function setSkinAttr(id, tone){
     --fg:#0A2A63; --muted:#33507F; --accent:#0B4FD6; --accent2:#8A5A00;
     --good:#146636; --bad:#C2185B; --court:#0B4FD6;
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
-    --bg-image:linear-gradient(rgba(238,243,253,.45), rgba(238,243,253,.45)), url("assets/iseven-hoop.svg?v=20261210f"), url("assets/iseven-ball.svg?v=20261210f"), radial-gradient(ellipse at 50% 40%, rgba(11,79,214,.08), transparent 55%);
+    --bg-image:linear-gradient(rgba(238,243,253,.45), rgba(238,243,253,.45)), url("assets/iseven-hoop.svg?v=20261210g"), url("assets/iseven-logo.svg?v=20261210g"), radial-gradient(ellipse at 50% 40%, rgba(11,79,214,.08), transparent 55%);
     --card-border:1px solid #B9CBEA; --card-shadow:0 4px 14px rgba(10,42,99,.14);
     --spot-bg:#0B4FD6; --spot-border:3px solid #FFD21F; --spot-fg:#FFFFFF; --spot-shadow:0 3px 8px rgba(10,42,99,.3);
     --label-shadow:0 0 3px #EEF3FD, 0 0 2px #EEF3FD;
@@ -1093,7 +1094,7 @@ function setSkinAttr(id, tone){
   html[data-skin="iseven"][data-tone="night"]{ /* ナイト: 濃紺の夜に黄色 */
     --bg:#050C1E; --card:#0B1830; --card2:#112344; --line:#24406E;
     --fg:#F2F6FF; --muted:#A9BEE0;
-    --bg-image:linear-gradient(rgba(5,12,30,.42), rgba(5,12,30,.42)), url("assets/iseven-hoop.svg?v=20261210f"), url("assets/iseven-ball.svg?v=20261210f"), radial-gradient(ellipse at 50% 40%, rgba(255,210,31,.12), transparent 55%);
+    --bg-image:linear-gradient(rgba(5,12,30,.42), rgba(5,12,30,.42)), url("assets/iseven-hoop.svg?v=20261210g"), url("assets/iseven-logo.svg?v=20261210g"), radial-gradient(ellipse at 50% 40%, rgba(255,210,31,.12), transparent 55%);
     --card-shadow:0 6px 18px rgba(0,0,0,.55);
     --court-floor:#071228; --court-paint:#112344; --court-line:#DCE8FF;
     --nav-bg:#040A18; --nav-fg:#A9BEE0; --chart-grid:#24406E; --goal-low:#5F779E;
@@ -1388,7 +1389,7 @@ function setSkinAttr(id, tone){
   html[data-skin="iseven"] .spot .dot::before{
     content:''; position:absolute; left:50%; top:50%; width:142%; height:142%;
     margin-left:-71.0%; margin-top:-71.0%; z-index:-2; pointer-events:none;
-    background:url("assets/iseven-emblem.svg?v=20261210f") center/100% 100% no-repeat;
+    background:url("assets/iseven-emblem.svg?v=20261210g") center/100% 100% no-repeat;
     filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));}
   html[data-skin="iseven"] .spot .dot::after{
     content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
@@ -5028,10 +5029,10 @@ var SKINS = [
     tones: [{ id: 'green', name: 'グリーン', sw: ['#0A1F16', '#E8B93C', '#10291D'] }, { id: 'black', name: 'ブラックゴールド', sw: ['#101010', '#E8B93C', '#1A1A1A'] }, { id: 'crimson', name: 'クリムゾン', sw: ['#260A10', '#FFD166', '#38121B'] }] },
   { id: 'iseven', name: 'アイセブン', prev: { bg: 'radial-gradient(ellipse at 50% 42%, rgba(255,210,31,.3), transparent 60%), #0A2A63', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:6px;background:#10356F;border:1px solid rgba(255,210,31,.6)',
-    'right:-8px;bottom:-12px;width:44px;height:55px;opacity:.95;background:url("assets/iseven-hoop.svg?v=20261210f") center/contain no-repeat',
-    'left:-6px;top:18px;width:34px;height:34px;opacity:.95;background:url("assets/iseven-ball.svg?v=20261210f") center/contain no-repeat',
-    'left:24px;top:34px;width:28px;height:28px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));background:url("assets/iseven-emblem.svg?v=20261210f") center/contain no-repeat',
-    'left:62px;top:40px;width:28px;height:28px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));background:url("assets/iseven-emblem.svg?v=20261210f") center/contain no-repeat' ] },
+    'right:-8px;bottom:-12px;width:44px;height:55px;opacity:.95;background:url("assets/iseven-hoop.svg?v=20261210g") center/contain no-repeat',
+    'left:-4px;top:16px;width:36px;height:36px;opacity:.98;background:url("assets/iseven-logo.svg?v=20261210g") center/contain no-repeat',
+    'left:24px;top:34px;width:28px;height:28px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));background:url("assets/iseven-emblem.svg?v=20261210g") center/contain no-repeat',
+    'left:62px;top:40px;width:28px;height:28px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));background:url("assets/iseven-emblem.svg?v=20261210g") center/contain no-repeat' ] },
     tones: [{ id: 'home', name: 'ホーム', sw: ['#0A2A63', '#FFD21F', '#10356F'] }, { id: 'away', name: 'アウェイ', sw: ['#EEF3FD', '#0B4FD6', '#FFFFFF'] }, { id: 'night', name: 'ナイト', sw: ['#050C1E', '#FFD21F', '#0B1830'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
@@ -5132,7 +5133,7 @@ function skinMiniSvg(sk, t){
     stained: '<image href="assets/stained-rose.svg?v=20261210e" x="90" y="28" width="36" height="35" opacity=".9"/>'+'<image href="assets/stained-bird.svg?v=20261210e" x="-2" y="24" width="24" height="30" opacity=".9"/>',
     hunter: '<image href="assets/hunter-card.svg?v=20261210e" x="88" y="30" width="38" height="29" opacity=".9"/>'+'<image href="assets/hunter-aura.svg?v=20261210e" x="-2" y="22" width="24" height="32" opacity=".9"/>',
     sunset: '<image href="assets/sunset-pole.svg?v=20261210d" x="98" y="22" width="26" height="42" opacity=".9"/>'+'<image href="assets/sunset-clouds.svg?v=20261210d" x="-6" y="42" width="44" height="17" opacity=".9"/>',
-    iseven: '<image href="assets/iseven-hoop.svg?v=20261210f" x="94" y="24" width="30" height="37" opacity=".9"/>'+'<image href="assets/iseven-ball.svg?v=20261210f" x="-3" y="24" width="26" height="26" opacity=".9"/>'
+    iseven: '<image href="assets/iseven-hoop.svg?v=20261210g" x="94" y="24" width="30" height="37" opacity=".9"/>'+'<image href="assets/iseven-logo.svg?v=20261210g" x="-2" y="22" width="28" height="28" opacity=".95"/>'
   };
   if(miniArt[sk.id]) s += '<g opacity=".92">' + miniArt[sk.id] + '</g>';
   // コート  // コート(枠とセンターラインとサークル)。体育館の床は背景絵自体が実寸比率のコートなので重ねない
@@ -5183,7 +5184,7 @@ function skinMiniSvg(sk, t){
         retrosun: ['assets/retro-sun.svg?v=20261210e'],
         origamiflower: ['assets/origami-flower.svg?v=20261210e'], iceorb: ['assets/ice-orb.svg?v=20261210e'],
         stainedmedal: ['assets/stained-medallion.svg?v=20261210e'], hunterorb: ['assets/hunter-orb.svg?v=20261210e'],
-        isevenemblem: ['assets/iseven-emblem.svg?v=20261210f']
+        isevenemblem: ['assets/iseven-emblem.svg?v=20261210g']
       }[p.dot];
       var di = dotImg[idx % dotImg.length];
       if(p.dot === 'ornament') s += '<image href="'+di+'" x="'+(pt[0]-5.06)+'" y="'+(pt[1]-7.85)+'" width="10.11" height="13.1"/>';
