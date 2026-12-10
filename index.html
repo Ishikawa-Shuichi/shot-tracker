@@ -670,8 +670,8 @@ function setSkinAttr(id, tone){
     --on-accent:#2A1E02; --on-accent-chip:#2A1E02;
     --font:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
     --font-head:"Cinzel","Hiragino Mincho ProN","Yu Mincho",serif;
-    --bg-image:radial-gradient(circle, rgba(255,255,255,.045) 1px, transparent 1.6px), radial-gradient(ellipse at 50% 42%, rgba(227,181,5,.10), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.4), transparent 60%);
-    --bg-size:14px 14px, auto, auto;
+    --bg-image:repeating-conic-gradient(from 0deg at 112% -12%, rgba(200,16,46,.20) 0deg 9deg, rgba(247,243,227,.10) 9deg 18deg, rgba(10,10,10,.22) 18deg 27deg), radial-gradient(circle, rgba(255,255,255,.045) 1px, transparent 1.6px), radial-gradient(ellipse at 50% 42%, rgba(227,181,5,.10), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.4), transparent 60%);
+    --bg-size:auto, 14px 14px, auto, auto;
     --radius:12px; --radius-sm:9px; --card-border:1px solid rgba(227,181,5,.55); --card-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 0 0 3px rgba(11,61,46,.9), inset 0 0 0 4px rgba(227,181,5,.35);
     --spot-bg:#C8102E; --spot-border:2px solid #5E0716; --spot-fg:#FFF8EC; --spot-shadow:0 4px 10px rgba(0,0,0,.55), inset 0 -3px 6px rgba(0,0,0,.35);
     --label-shadow:0 1px 3px #000;
@@ -687,7 +687,8 @@ function setSkinAttr(id, tone){
     --good:#7BE8A8; --bad:#FFA3AB; --court:#F2C14E;
     --on-accent:#33230A; --on-accent-chip:#33230A;
     --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
-    --bg-image:radial-gradient(circle at 14% 12%, rgba(255,107,107,.85) 0 2.5px, rgba(255,107,107,.25) 5px, transparent 8px), radial-gradient(circle at 78% 8%, rgba(242,193,78,.9) 0 2.5px, rgba(242,193,78,.28) 5px, transparent 8px), radial-gradient(circle at 46% 26%, rgba(124,196,255,.85) 0 2.5px, rgba(124,196,255,.25) 5px, transparent 8px), radial-gradient(circle at 90% 38%, rgba(255,158,199,.85) 0 2.5px, rgba(255,158,199,.25) 5px, transparent 8px), radial-gradient(circle at 8% 52%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle at 64% 62%, rgba(255,107,107,.8) 0 2.5px, rgba(255,107,107,.22) 5px, transparent 8px), radial-gradient(circle at 30% 80%, rgba(124,196,255,.8) 0 2.5px, rgba(124,196,255,.22) 5px, transparent 8px), radial-gradient(circle at 86% 88%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), repeating-linear-gradient(115deg, rgba(255,255,255,.028) 0 6px, transparent 6px 14px), radial-gradient(ellipse at 50% -12%, rgba(242,193,78,.14), transparent 55%);
+    --bg-image:radial-gradient(circle at 14% 12%, rgba(255,107,107,.85) 0 2.5px, rgba(255,107,107,.25) 5px, transparent 8px), radial-gradient(circle at 78% 8%, rgba(242,193,78,.9) 0 2.5px, rgba(242,193,78,.28) 5px, transparent 8px), radial-gradient(circle at 46% 26%, rgba(124,196,255,.85) 0 2.5px, rgba(124,196,255,.25) 5px, transparent 8px), radial-gradient(circle at 90% 38%, rgba(255,158,199,.85) 0 2.5px, rgba(255,158,199,.25) 5px, transparent 8px), radial-gradient(circle at 8% 52%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle at 64% 62%, rgba(255,107,107,.8) 0 2.5px, rgba(255,107,107,.22) 5px, transparent 8px), radial-gradient(circle at 30% 80%, rgba(124,196,255,.8) 0 2.5px, rgba(124,196,255,.22) 5px, transparent 8px), radial-gradient(circle at 86% 88%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle, rgba(255,255,255,.5) 1px, transparent 1.7px), repeating-linear-gradient(115deg, rgba(255,255,255,.028) 0 6px, transparent 6px 14px), radial-gradient(ellipse at 50% -12%, rgba(242,193,78,.14), transparent 55%);
+    --bg-size:auto, auto, auto, auto, auto, auto, auto, auto, 46px 46px, auto, auto;
     --radius:16px; --radius-sm:12px; --card-border:1px solid rgba(242,193,78,.5); --card-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,248,236,.14);
     --spot-bg:#D7263D; --spot-border:2px solid #F2C14E; --spot-fg:#FFF8EC; --spot-shadow:0 5px 12px rgba(0,0,0,.55);
     --label-shadow:0 1px 3px #000;
@@ -1035,7 +1036,8 @@ function setSkinAttr(id, tone){
   html[data-skin="kirie"] .btn{border:2px solid #E8EEF9; box-shadow:3px 3px 0 rgba(6,14,32,.55);}
   html[data-skin="kirie"] h1{letter-spacing:.12em; font-weight:700;}
   /* カジノ: スポットはポーカーチップ。縁に白い矩形(エッジスポット)を8つ回し、内側に白い円の線を引く。
-     見出しはカジノの看板らしくセリフ体で字間を広げ、ボタンはチップの破線縁取りにする */
+     見出しはカジノの看板らしくセリフ体で字間を広げ、ボタンはチップの破線縁取りにする。
+     トランプの世界観として、ヘッダーとタブバーにスートの列、カードの隅にA/Kのインデックスとダイスを入れる */
   html[data-skin="casino"] .spot .dot{
     background:
       radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%),
@@ -1044,23 +1046,97 @@ function setSkinAttr(id, tone){
   }
   html[data-skin="casino"] h1{font-family:var(--font-head); letter-spacing:.14em; font-weight:700; color:#F2D98C; text-shadow:0 1px 6px rgba(227,181,5,.35);}
   html[data-skin="casino"] .btn{border:2px dashed rgba(42,30,2,.65); box-shadow:inset 0 0 0 2px rgba(255,248,236,.35), 0 4px 12px rgba(0,0,0,.4);}
-  /* クリスマスツリー: スポットはオーナメントの玉。左上に光沢を入れた赤い玉に、金のキャップ(吊り下げ金具)を付ける。
-     ボタンは金のモールらしく破線で縁取る */
+  html[data-skin="casino"] .btn:not(.sub)::before{content:'♠ '; color:#5E0716;}
+  html[data-skin="casino"] header{position:relative; padding-bottom:22px;}
+  html[data-skin="casino"] header::after{
+    content:'♠ ♥ ♦ ♣ ♠ ♥ ♦ ♣ ♠ ♥ ♦ ♣'; position:absolute; left:0; right:0; bottom:1px;
+    text-align:center; font-size:12px; letter-spacing:.55em; color:rgba(242,217,140,.75); pointer-events:none;
+  }
+  html[data-skin="casino"] .card{position:relative;}
+  html[data-skin="casino"] .card::before{
+    content:'A♠'; position:absolute; top:5px; right:10px; pointer-events:none;
+    font-family:var(--font-head); font-weight:700; font-size:15px; color:rgba(247,243,227,.32);
+  }
+  html[data-skin="casino"] .card:nth-of-type(even)::before{content:'K♥'; color:rgba(255,138,142,.42);}
+  html[data-skin="casino"] .card::after{
+    content:'⚄'; position:absolute; bottom:2px; right:9px; pointer-events:none;
+    font-size:19px; line-height:1; color:rgba(242,217,140,.30);
+  }
+  html[data-skin="casino"] nav::before{
+    content:'♣ ♦ ♥ ♠ ♣ ♦ ♥ ♠ ♣ ♦ ♥ ♠'; position:absolute; left:0; right:0; top:-17px;
+    text-align:center; font-size:11px; letter-spacing:.55em; color:rgba(242,217,140,.55); pointer-events:none;
+  }
+  /* クリスマスツリー: スポットはオーナメントの玉。紐で吊るされた光沢のある玉に、金のキャップ(吊り下げ金具)を付け、
+     赤・金・青の3色を順に回す。見出しにはてっぺんの星、ヘッダーとタブバーには飾り玉のガーランド、
+     カードの上辺にもガーランド、ボタンはキャンディケインの縞にする */
   html[data-skin="xmastree"] .spot .dot{
     position:relative;
     background:
-      radial-gradient(circle at 32% 26%, rgba(255,233,233,.95) 0 12%, rgba(255,233,233,0) 30%),
-      radial-gradient(circle at 50% 42%, #E84A5F 0%, #C81E35 52%, #8E1224 100%);
+      radial-gradient(circle at 30% 24%, rgba(255,240,240,.98) 0 11%, rgba(255,240,240,0) 30%),
+      radial-gradient(circle at 68% 78%, rgba(255,255,255,.28) 0 7%, rgba(255,255,255,0) 20%),
+      linear-gradient(180deg, transparent 70%, rgba(242,193,78,.9) 71% 76%, transparent 77%),
+      radial-gradient(circle at 50% 40%, #F0566E 0%, #C81E35 52%, #7E0E20 100%);
+  }
+  html[data-skin="xmastree"] .court-wrap .spot:nth-of-type(3n+2) .dot{
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,252,230,.98) 0 11%, rgba(255,252,230,0) 30%),
+      radial-gradient(circle at 68% 78%, rgba(255,255,255,.3) 0 7%, rgba(255,255,255,0) 20%),
+      linear-gradient(180deg, transparent 70%, rgba(200,30,53,.9) 71% 76%, transparent 77%),
+      radial-gradient(circle at 50% 40%, #E8B84B 0%, #B8860B 55%, #7A5606 100%);
+  }
+  html[data-skin="xmastree"] .court-wrap .spot:nth-of-type(3n) .dot{
+    background:
+      radial-gradient(circle at 30% 24%, rgba(235,245,255,.98) 0 11%, rgba(235,245,255,0) 30%),
+      radial-gradient(circle at 68% 78%, rgba(255,255,255,.3) 0 7%, rgba(255,255,255,0) 20%),
+      linear-gradient(180deg, transparent 70%, rgba(242,193,78,.9) 71% 76%, transparent 77%),
+      radial-gradient(circle at 50% 40%, #5B8DEF 0%, #2456C8 55%, #15337A 100%);
   }
   html[data-skin="xmastree"] .spot .dot::before{
-    content:''; position:absolute; left:50%; top:-8px; width:15px; height:9px; margin-left:-7.5px;
+    content:''; position:absolute; left:50%; top:-10px; width:17px; height:10px; margin-left:-8.5px;
     border-radius:2px 2px 1px 1px; border:1px solid #8A6A14;
-    background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px);
-    box-shadow:0 1px 3px rgba(0,0,0,.5);
+    background:repeating-linear-gradient(90deg, #F2D98C 0 2px, #B98F2E 2px 4px);
+    box-shadow:0 1px 3px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,248,236,.8);
   }
-  html[data-skin="xmastree"] .spot.small .dot::before{top:-7px; width:12px; height:8px; margin-left:-6px;}
+  html[data-skin="xmastree"] .spot .dot::after{
+    content:''; position:absolute; left:50%; top:-27px; width:2px; height:17px; margin-left:-1px;
+    background:linear-gradient(180deg, rgba(242,193,78,0), rgba(242,193,78,.95));
+    border-radius:1px; pointer-events:none;
+  }
+  html[data-skin="xmastree"] .spot.small .dot::before{top:-8px; width:13px; height:8px; margin-left:-6.5px;}
+  html[data-skin="xmastree"] .spot.small .dot::after{top:-21px; height:13px;}
   html[data-skin="xmastree"] h1{letter-spacing:.05em; text-shadow:0 0 10px rgba(242,193,78,.35);}
-  html[data-skin="xmastree"] .btn{border:2px dashed rgba(51,35,10,.55); box-shadow:0 4px 12px rgba(0,0,0,.4);}
+  html[data-skin="xmastree"] h1::after{
+    content:' ★'; color:#F2C14E; font-size:19px; vertical-align:1px;
+    text-shadow:0 0 8px rgba(242,193,78,.95), 0 0 18px rgba(242,193,78,.55);
+  }
+  html[data-skin="xmastree"] header{position:relative; padding-bottom:24px;}
+  html[data-skin="xmastree"] header::after, html[data-skin="xmastree"] nav::before{
+    content:''; position:absolute; left:8px; right:8px; height:13px; pointer-events:none;
+    background:
+      radial-gradient(circle at 14px 8px, #E84A5F 0 4.5px, rgba(232,74,95,.25) 6px, transparent 7.5px),
+      radial-gradient(circle at 42px 8px, #F2C14E 0 4.5px, rgba(242,193,78,.25) 6px, transparent 7.5px),
+      radial-gradient(circle at 70px 8px, #5B8DEF 0 4.5px, rgba(91,141,239,.25) 6px, transparent 7.5px),
+      linear-gradient(180deg, rgba(242,193,78,.65), rgba(242,193,78,.65)) 0 3px/100% 1.5px no-repeat;
+    background-size:84px 13px, 84px 13px, 84px 13px, 100% 13px;
+    background-repeat:repeat-x;
+  }
+  html[data-skin="xmastree"] header::after{bottom:2px;}
+  html[data-skin="xmastree"] nav::before{top:-14px;}
+  html[data-skin="xmastree"] .card{position:relative;}
+  html[data-skin="xmastree"] .card::before{
+    content:''; position:absolute; top:0; left:14px; right:14px; height:9px; pointer-events:none;
+    background:
+      radial-gradient(circle at 10px 5px, rgba(232,74,95,.9) 0 3px, transparent 4px),
+      radial-gradient(circle at 34px 5px, rgba(242,193,78,.9) 0 3px, transparent 4px),
+      radial-gradient(circle at 58px 5px, rgba(91,141,239,.9) 0 3px, transparent 4px),
+      linear-gradient(180deg, rgba(242,193,78,.5), rgba(242,193,78,.5)) 0 1px/100% 1.5px no-repeat;
+    background-size:72px 9px, 72px 9px, 72px 9px, 100% 9px;
+    background-repeat:repeat-x;
+  }
+  html[data-skin="xmastree"] .btn{
+    border:2px dashed rgba(51,35,10,.55); box-shadow:0 4px 12px rgba(0,0,0,.4);
+    background-image:repeating-linear-gradient(45deg, rgba(200,30,53,.20) 0 9px, rgba(255,248,236,.14) 9px 18px);
+  }
 
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%; overflow:hidden;}
@@ -4657,20 +4733,28 @@ var SKINS = [
     'left:55px;top:41px;width:22px;height:22px;background:#FFFFFF;clip-path:polygon(50% 0,58% 20%,75% 7%,72% 28%,93% 25%,80% 42%,100% 50%,80% 58%,93% 75%,72% 72%,75% 93%,58% 80%,50% 100%,42% 80%,25% 93%,28% 72%,7% 75%,20% 58%,0 50%,20% 42%,7% 25%,28% 28%,25% 7%,42% 20%)',
     'right:13px;top:33px;width:22px;height:22px;background:#FFFFFF;clip-path:polygon(50% 0,58% 20%,75% 7%,72% 28%,93% 25%,80% 42%,100% 50%,80% 58%,93% 75%,72% 72%,75% 93%,58% 80%,50% 100%,42% 80%,25% 93%,28% 72%,7% 75%,20% 58%,0 50%,20% 42%,7% 25%,28% 28%,25% 7%,42% 20%)' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#16294D', '#FFD166', '#1E3560'] }] },
-  { id: 'casino', name: 'カジノ', prev: { bg: 'radial-gradient(circle at 50% 62%, transparent 33px, rgba(227,181,5,.55) 34px 35px, transparent 36px), radial-gradient(circle, rgba(255,255,255,.05) 1px, transparent 1.6px) 0 0/12px 12px, #0B3D2E', parts: [
+  { id: 'casino', name: 'カジノ', prev: { bg: 'repeating-conic-gradient(from 0deg at 112% -20%, rgba(200,16,46,.35) 0deg 12deg, rgba(247,243,227,.16) 12deg 24deg, rgba(10,10,10,.35) 24deg 36deg), radial-gradient(circle at 50% 62%, transparent 33px, rgba(227,181,5,.55) 34px 35px, transparent 36px), radial-gradient(circle, rgba(255,255,255,.05) 1px, transparent 1.6px) 0 0/12px 12px, #0B3D2E', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:6px;background:#0E4A37;border:1px solid rgba(227,181,5,.7);box-shadow:inset 0 0 0 2px rgba(227,181,5,.3)',
+    'right:26px;top:27px;width:17px;height:24px;border-radius:2px;background:repeating-linear-gradient(45deg, #C8102E 0 3px, #8E1224 3px 6px);border:2px solid #FFF8EC;transform:rotate(-13deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
+    'right:9px;top:28px;width:17px;height:24px;border-radius:2px;background:radial-gradient(circle at 50% 52%, #1A1A1A 0 4px, transparent 5px), radial-gradient(circle at 22% 16%, #1A1A1A 0 1.8px, transparent 2.6px), #FFF8EC;border:1px solid #C9DEC9;transform:rotate(11deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
+    'left:44px;top:30px;width:15px;height:15px;border-radius:3px;background:radial-gradient(circle at 26% 26%, #1A1A1A 0 1.7px, transparent 2.4px), radial-gradient(circle at 74% 26%, #1A1A1A 0 1.7px, transparent 2.4px), radial-gradient(circle at 50% 50%, #C8102E 0 1.7px, transparent 2.4px), radial-gradient(circle at 26% 74%, #1A1A1A 0 1.7px, transparent 2.4px), radial-gradient(circle at 74% 74%, #1A1A1A 0 1.7px, transparent 2.4px), #FFF8EC;transform:rotate(-9deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
     'left:16px;top:36px;width:20px;height:20px;border-radius:50%;border:2px solid #5E0716;background:radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%), radial-gradient(circle at 50% 50%, transparent 0 63%, rgba(255,248,236,.95) 64% 67%, transparent 68%), repeating-conic-gradient(from -8deg, #FFF8EC 0deg 16deg, #C8102E 16deg 45deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
     'left:56px;top:42px;width:20px;height:20px;border-radius:50%;border:2px solid #5E0716;background:radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%), radial-gradient(circle at 50% 50%, transparent 0 63%, rgba(255,248,236,.95) 64% 67%, transparent 68%), repeating-conic-gradient(from -8deg, #FFF8EC 0deg 16deg, #C8102E 16deg 45deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
     'right:14px;top:34px;width:20px;height:20px;border-radius:50%;border:2px solid #5E0716;background:radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%), radial-gradient(circle at 50% 50%, transparent 0 63%, rgba(255,248,236,.95) 64% 67%, transparent 68%), repeating-conic-gradient(from -8deg, #FFF8EC 0deg 16deg, #C8102E 16deg 45deg);box-shadow:0 3px 6px rgba(0,0,0,.5)' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#0B3D2E', '#EABE0A', '#0E4A37'] }] },
-  { id: 'xmastree', name: 'クリスマスツリー', prev: { bg: 'radial-gradient(circle at 16% 20%, rgba(255,107,107,.95) 0 2px, transparent 4px), radial-gradient(circle at 70% 14%, rgba(242,193,78,.95) 0 2px, transparent 4px), radial-gradient(circle at 88% 44%, rgba(124,196,255,.9) 0 2px, transparent 4px), radial-gradient(circle at 34% 68%, rgba(255,158,199,.9) 0 2px, transparent 4px), repeating-linear-gradient(115deg, rgba(255,255,255,.04) 0 5px, transparent 5px 12px), #0C2B1C', parts: [
+  { id: 'xmastree', name: 'クリスマスツリー', prev: { bg: 'radial-gradient(circle at 16% 20%, rgba(255,107,107,.95) 0 2px, transparent 4px), radial-gradient(circle at 70% 14%, rgba(242,193,78,.95) 0 2px, transparent 4px), radial-gradient(circle at 88% 44%, rgba(124,196,255,.9) 0 2px, transparent 4px), radial-gradient(circle at 34% 68%, rgba(255,158,199,.9) 0 2px, transparent 4px), radial-gradient(circle, rgba(255,255,255,.55) 1px, transparent 1.7px) 0 0/34px 34px, repeating-linear-gradient(115deg, rgba(255,255,255,.04) 0 5px, transparent 5px 12px), #0C2B1C', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:8px;background:#123B28;border:1px solid rgba(242,193,78,.6)',
-    'left:22px;top:33px;width:8px;height:6px;border-radius:2px 2px 1px 1px;border:1px solid #8A6A14;background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px)',
-    'left:16px;top:38px;width:20px;height:20px;border-radius:50%;border:2px solid #F2C14E;background:radial-gradient(circle at 32% 26%, rgba(255,233,233,.95) 0 12%, rgba(255,233,233,0) 30%), radial-gradient(circle at 50% 42%, #E84A5F, #C81E35 52%, #8E1224);box-shadow:0 3px 6px rgba(0,0,0,.5)',
-    'left:62px;top:39px;width:8px;height:6px;border-radius:2px 2px 1px 1px;border:1px solid #8A6A14;background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px)',
-    'left:56px;top:44px;width:20px;height:20px;border-radius:50%;border:2px solid #F2C14E;background:radial-gradient(circle at 32% 26%, rgba(255,233,233,.95) 0 12%, rgba(255,233,233,0) 30%), radial-gradient(circle at 50% 42%, #E84A5F, #C81E35 52%, #8E1224);box-shadow:0 3px 6px rgba(0,0,0,.5)',
-    'right:20px;top:31px;width:8px;height:6px;border-radius:2px 2px 1px 1px;border:1px solid #8A6A14;background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px)',
-    'right:14px;top:36px;width:20px;height:20px;border-radius:50%;border:2px solid #F2C14E;background:radial-gradient(circle at 32% 26%, rgba(255,233,233,.95) 0 12%, rgba(255,233,233,0) 30%), radial-gradient(circle at 50% 42%, #E84A5F, #C81E35 52%, #8E1224);box-shadow:0 3px 6px rgba(0,0,0,.5)' ] },
+    'left:50%;top:0px;width:17px;height:17px;margin-left:-8.5px;background:#F2C14E;clip-path:polygon(50% 0,63% 35%,100% 35%,70% 58%,81% 95%,50% 73%,19% 95%,30% 58%,0 35%,37% 35%);filter:drop-shadow(0 0 5px rgba(242,193,78,.9))',
+    'left:8px;right:8px;top:21px;height:9px;background:radial-gradient(circle at 8px 5px, #E84A5F 0 3px, transparent 4px), radial-gradient(circle at 30px 5px, #F2C14E 0 3px, transparent 4px), radial-gradient(circle at 52px 5px, #5B8DEF 0 3px, transparent 4px), linear-gradient(180deg, rgba(242,193,78,.65), rgba(242,193,78,.65)) 0 1px/100% 1.5px no-repeat;background-size:66px 9px,66px 9px,66px 9px,100% 9px;background-repeat:repeat-x',
+    'left:25px;top:26px;width:2px;height:9px;background:linear-gradient(180deg, rgba(242,193,78,0), #F2C14E)',
+    'left:22px;top:34px;width:8px;height:6px;border-radius:2px 2px 1px 1px;border:1px solid #8A6A14;background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px)',
+    'left:16px;top:39px;width:20px;height:20px;border-radius:50%;border:2px solid #F2C14E;background:radial-gradient(circle at 32% 26%, rgba(255,233,233,.95) 0 12%, rgba(255,233,233,0) 30%), linear-gradient(180deg, transparent 70%, rgba(242,193,78,.9) 71% 76%, transparent 77%), radial-gradient(circle at 50% 42%, #E84A5F, #C81E35 52%, #8E1224);box-shadow:0 3px 6px rgba(0,0,0,.5)',
+    'left:65px;top:32px;width:2px;height:9px;background:linear-gradient(180deg, rgba(242,193,78,0), #F2C14E)',
+    'left:62px;top:40px;width:8px;height:6px;border-radius:2px 2px 1px 1px;border:1px solid #8A6A14;background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px)',
+    'left:56px;top:44px;width:20px;height:20px;border-radius:50%;border:2px solid #F2C14E;background:radial-gradient(circle at 32% 26%, rgba(255,252,230,.95) 0 12%, rgba(255,252,230,0) 30%), linear-gradient(180deg, transparent 70%, rgba(200,30,53,.9) 71% 76%, transparent 77%), radial-gradient(circle at 50% 42%, #E8B84B, #B8860B 55%, #7A5606);box-shadow:0 3px 6px rgba(0,0,0,.5)',
+    'right:23px;top:24px;width:2px;height:9px;background:linear-gradient(180deg, rgba(242,193,78,0), #F2C14E)',
+    'right:20px;top:32px;width:8px;height:6px;border-radius:2px 2px 1px 1px;border:1px solid #8A6A14;background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px)',
+    'right:14px;top:37px;width:20px;height:20px;border-radius:50%;border:2px solid #F2C14E;background:radial-gradient(circle at 32% 26%, rgba(235,245,255,.95) 0 12%, rgba(235,245,255,0) 30%), linear-gradient(180deg, transparent 70%, rgba(242,193,78,.9) 71% 76%, transparent 77%), radial-gradient(circle at 50% 42%, #5B8DEF, #2456C8 55%, #15337A);box-shadow:0 3px 6px rgba(0,0,0,.5)' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#0C2B1C', '#F2C14E', '#123B28'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
@@ -4777,7 +4861,7 @@ function skinMiniSvg(sk, t){
     cookie: 'fill="#8A4F22" stroke="#FFF6E8" stroke-width="2" stroke-dasharray="2.5 2"',
     kirie: 'fill="#FFFFFF" stroke="#16294D" stroke-width="1.2"'
   }[p.dot] || ('fill="'+ac+'" stroke="#FFFFFF" stroke-width="1.5"');
-  [[30, 29], [50, 43], [88, 30]].forEach(function(pt){
+  [[30, 29], [50, 43], [88, 30]].forEach(function(pt, idx){
     if(p.glow) s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="7.5" fill="'+(p.dot === 'ring2' ? sf : ac)+'" opacity=".3"/>';
     if(p.shape){
       var rel = { diamond: [[0,-6],[6,0],[0,6],[-6,0]],
@@ -4791,9 +4875,13 @@ function skinMiniSvg(sk, t){
         + '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="4.1" fill="none" stroke="#FFF8EC" stroke-width="1.9" stroke-dasharray="1.61 1.61"/>'
         + '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="2.7" fill="#A50D26" stroke="rgba(255,248,236,.9)" stroke-width=".6"/>';
     } else if(p.dot === 'ornament'){
-      // オーナメントの玉: 金のキャップ+光沢のある赤い玉
-      s += '<rect x="'+(pt[0]-2.2)+'" y="'+(pt[1]-8)+'" width="4.4" height="2.8" rx=".6" fill="#E8C56A" stroke="#8A6A14" stroke-width=".5"/>'
-        + '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" fill="#C81E35" stroke="#F2C14E" stroke-width="1.2"/>'
+      // オーナメントの玉: 紐+金のキャップ+光沢のある玉(赤・金・青)。下部に飾りの帯も入れる
+      var ball = ['#C81E35', '#B8860B', '#2456C8'][idx % 3];
+      var band = ['#F2C14E', '#C81E35', '#F2C14E'][idx % 3];
+      s += '<line x1="'+pt[0]+'" y1="'+(pt[1]-13)+'" x2="'+pt[0]+'" y2="'+(pt[1]-7.6)+'" stroke="#F2C14E" stroke-width=".9"/>'
+        + '<rect x="'+(pt[0]-2.2)+'" y="'+(pt[1]-8)+'" width="4.4" height="2.8" rx=".6" fill="#E8C56A" stroke="#8A6A14" stroke-width=".5"/>'
+        + '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" fill="'+ball+'" stroke="#F2C14E" stroke-width="1.2"/>'
+        + '<path d="M '+(pt[0]-4.4)+' '+(pt[1]+2.6)+' A 5 5 0 0 0 '+(pt[0]+4.4)+' '+(pt[1]+2.6)+'" fill="none" stroke="'+band+'" stroke-width="1"/>'
         + '<circle cx="'+(pt[0]-1.8)+'" cy="'+(pt[1]-1.9)+'" r="1.4" fill="#FFE9E9" opacity=".9"/>';
     } else {
       s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" '+dotAttr+'/>';
@@ -4801,6 +4889,17 @@ function skinMiniSvg(sk, t){
   });
   // 下部のボタン風の帯
   s += '<rect x="38" y="54" width="44" height="6" rx="3" fill="'+ac+'"/>';
+  // ジャンルの装飾: クリスマスツリーはてっぺんの星とガーランド、カジノはスートの列とトランプ
+  if(sk.id === 'xmastree'){
+    s += '<polygon points="60,4.5 61.6,8.4 65.8,8.6 62.5,11.2 63.6,15.2 60,12.8 56.4,15.2 57.5,11.2 54.2,8.6 58.4,8.4" fill="#F2C14E"/>'
+      + '<circle cx="20" cy="18.5" r="1.7" fill="#E84A5F"/><circle cx="38" cy="18.5" r="1.7" fill="#F2C14E"/>'
+      + '<circle cx="82" cy="18.5" r="1.7" fill="#5B8DEF"/><circle cx="100" cy="18.5" r="1.7" fill="#E84A5F"/>'
+      + '<line x1="8" y1="16.6" x2="112" y2="16.6" stroke="#F2C14E" stroke-opacity=".6" stroke-width=".8"/>';
+  } else if(sk.id === 'casino'){
+    s += '<text x="60" y="63.4" font-size="6.5" letter-spacing="2.5" text-anchor="middle" fill="#EABE0A">♠♥♦♣</text>'
+      + '<g transform="rotate(11 104 40)"><rect x="99" y="33" width="10" height="14" rx="1.2" fill="#FFF8EC"/>'
+      + '<circle cx="104" cy="40" r="2.2" fill="#1A1A1A"/><circle cx="101.4" cy="35.6" r="1" fill="#1A1A1A"/></g>';
+  }
   return s + '</svg>';
 }
 function skinMiniHtml(sk, t){
