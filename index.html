@@ -18,6 +18,8 @@ var SKIN_TONE_IDS = {
   classic: ['orange', 'blue', 'green', 'pink', 'purple', 'red', 'yellow', 'teal'],
   pixel: ['gold', 'pink', 'mint', 'red', 'orange', 'blue', 'purple', 'mono'],
   arcade: ['blue', 'green', 'orange', 'purple', 'red'],
+  famirpg: ['gold', 'mint', 'ruby', 'silver'],
+  arcade84: ['yellow', 'cyan', 'red', 'green'],
   gbgreen: ['standard'],
   scoreboard: ['amber', 'green', 'red', 'blue', 'white'],
   chalk: ['standard'],
@@ -35,7 +37,8 @@ var currentSkinId = 'classic';
 var currentToneId = 'orange';
 var skinFontLoaded = {};
 var SKIN_FONTS = {
-  pixel: 'family=DotGothic16', arcade: 'family=DotGothic16', gbgreen: 'family=DotGothic16', scoreboard: 'family=DotGothic16', galaxy: 'family=DotGothic16',
+  pixel: 'family=DotGothic16', arcade: 'family=DotGothic16', famirpg: 'family=DotGothic16',
+  arcade84: 'family=DotGothic16&family=Press+Start+2P', gbgreen: 'family=DotGothic16', scoreboard: 'family=DotGothic16', galaxy: 'family=DotGothic16',
   chalk: 'family=Yomogi', round: 'family=M+PLUS+Rounded+1c:wght@400;700;800', sakura: 'family=M+PLUS+Rounded+1c:wght@400;700;800', candy: 'family=M+PLUS+Rounded+1c:wght@400;700;800', christmas: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
   jersey: 'family=Dela+Gothic+One'
 };
@@ -83,6 +86,7 @@ function setSkinAttr(id, tone){
     --on-accent:#111; --on-accent-chip:#fff;
     --font:-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif; --font-head:var(--font);
     --bg-image:none; --radius:14px; --radius-sm:10px; --card-border:1px solid var(--line); --card-shadow:none;
+    --spot-ring:#fff; --spot-shade:#000; /* ドット風の丸だけが使う: 枠の色と影の色 */
     --spot-bg:rgba(255,122,26,.9); --spot-border:2px solid #fff; --spot-fg:#111; --spot-radius:50%; --spot-shadow:0 2px 6px rgba(0,0,0,.4);
     --label-fg:var(--fg); --label-shadow:0 1px 3px #000;
     --court-floor:none; --court-paint:none; --court-line:#4a5763; --court-3p:#6b7885; --court-board:#e0e0e0; --court-rim:var(--accent);
@@ -104,6 +108,7 @@ function setSkinAttr(id, tone){
     --font:"DotGothic16","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
     --radius:4px; --radius-sm:2px; --card-border:3px solid #F2F2F2;
     --spot-bg:#10143A; --spot-border:3px solid #FFD23F; --spot-fg:#FFD23F; --spot-radius:0; --spot-shadow:3px 3px 0 #000;
+    --spot-ring:var(--spot-fg); --spot-shade:#000;
     /* コートの白線と重なっても読めるよう、昔のゲームの字幕のように1ドットの黒フチで囲む */
     --label-shadow:1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
     --court-floor:#141846; --court-paint:#232A6E; --court-line:#F2F2F2; --court-3p:#F2F2F2; --court-board:#F2F2F2; --court-rim:#FF8A3D;
@@ -169,6 +174,39 @@ function setSkinAttr(id, tone){
     --gold:#FFE600; --tier-green:#39FF88; --tier-purple:#C792FF; --goal-low:#6B5B95;
   }
   html[data-skin="arcade"] h1{text-shadow:0 0 8px var(--accent);}
+  /* ファミコンRPG: 紺の画面に白い枠。ドラクエのメッセージ窓のように、角ばった枠とドットの影で組む(Geminiの案を取り込み) */
+  html[data-skin="famirpg"]{
+    --bg:#121426; --card:#1B203B; --card2:#252C4F; --line:#8FA4FF;
+    --fg:#F4F7FF; --muted:#AEB9E6; --accent:#FFD13B; --accent2:#4CE0B3;
+    --good:#4ADE80; --bad:#FF6B8B; --court:#FFD13B;
+    --on-accent:#121426; --on-accent-chip:#121426;
+    --font:"DotGothic16","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --radius:4px; --radius-sm:2px; --card-border:2px solid #8FA4FF; --card-shadow:0 4px 0 #090B17;
+    --spot-bg:#FFD13B; --spot-border:3px solid #FFFFFF; --spot-fg:#121426; --spot-radius:4px; --spot-shadow:0 3px 0 #8A6400;
+    --spot-ring:#FFFFFF; --spot-shade:#8A6400;
+    --label-shadow:1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000;
+    --court-floor:#19213D; --court-paint:#283561; --court-line:#DCE4FF; --court-3p:#7C93FF; --court-board:#F4F7FF; --court-rim:#FFD13B;
+    --nav-bg:#121426; --nav-border:2px solid #8FA4FF; --nav-fg:#AEB9E6; --nav-active:#FFD13B;
+    --toast-bg:#F4F7FF; --toast-fg:#121426; --chart-grid:#2E3866;
+    --gold:#FFD13B; --tier-green:#4ADE80; --tier-purple:#C084FC; --goal-low:#5A6499;
+  }
+  /* レトロアーケード84: 紫の筐体に赤い枠と水色のずらし影。ランキングやスコアをハイスコア画面のように見せる(Geminiの案を取り込み) */
+  html[data-skin="arcade84"]{
+    --bg:#190B28; --card:#26113D; --card2:#341754; --line:#F43F5E;
+    --fg:#FFF1F2; --muted:#FDA4AF; --accent:#FACC15; --accent2:#22D3EE;
+    --good:#4ADE80; --bad:#FB7185; --court:#FACC15;
+    --on-accent:#190B28; --on-accent-chip:#190B28;
+    --font:"DotGothic16","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --font-head:"Press Start 2P","DotGothic16","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --radius:6px; --radius-sm:4px; --card-border:2px solid #FB7185; --card-shadow:4px 4px 0 #22D3EE;
+    --spot-bg:#22D3EE; --spot-border:3px solid #FFF1F2; --spot-fg:#190B28; --spot-radius:6px; --spot-shadow:2px 2px 0 #F43F5E;
+    --spot-ring:#FFF1F2; --spot-shade:#F43F5E;
+    --label-shadow:1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000;
+    --court-floor:#210F36; --court-paint:#3B1961; --court-line:#FACC15; --court-3p:#22D3EE; --court-board:#FFF1F2; --court-rim:#FB7185;
+    --nav-bg:#190B28; --nav-border:2px solid #F43F5E; --nav-fg:#FDA4AF; --nav-active:#FACC15;
+    --toast-bg:#FACC15; --toast-fg:#190B28; --chart-grid:#3E1C66;
+    --gold:#FACC15; --tier-green:#4ADE80; --tier-purple:#E879F9; --goal-low:#8A5BB0;
+  }
   /* みどり4色: 昔の携帯ゲーム機の画面のように、濃淡の緑だけで組む(レベルの色分けも濃淡になる) */
   html[data-skin="gbgreen"]{
     --bg:#8BAC0F; --card:#9BBC0F; --card2:#8BAC0F; --line:#306230;
@@ -480,10 +518,30 @@ function setSkinAttr(id, tone){
     --accent:#1E4FD8; --accent2:#C2410C; --on-accent:#FFD23F; --on-accent-chip:#FFD23F; --spot-bg:#1E4FD8; --spot-border:3px solid #FFD23F; --spot-fg:#FFD23F;
     --court-3p:#1E4FD8; --court-board:#1E4FD8; --nav-bg:#1E4FD8; --nav-border:4px solid #FFD23F; --nav-fg:#F0F2F8; --nav-active:#FFD23F; --toast-bg:#1E4FD8;
   }
+  html[data-skin="famirpg"][data-tone="mint"]{ /* まほうのミント */
+    --accent:#4CE0B3; --accent2:#FFD13B; --spot-bg:#4CE0B3; --spot-shadow:0 3px 0 #166B52; --spot-shade:#166B52; --nav-active:#4CE0B3; --court-rim:#4CE0B3; --gold:#4CE0B3; --court:#4CE0B3;
+  }
+  html[data-skin="famirpg"][data-tone="ruby"]{ /* ほのおのルビー */
+    --accent:#FF6B6B; --spot-bg:#FF6B6B; --spot-shadow:0 3px 0 #8F2424; --spot-shade:#8F2424; --nav-active:#FF6B6B; --court-rim:#FF6B6B; --gold:#FF6B6B; --court:#FF6B6B;
+  }
+  html[data-skin="famirpg"][data-tone="silver"]{ /* せいなるシルバー */
+    --accent:#E2E8F0; --spot-bg:#E2E8F0; --spot-shadow:0 3px 0 #64748B; --spot-shade:#64748B; --nav-active:#E2E8F0; --court-rim:#E2E8F0; --gold:#E2E8F0; --court:#E2E8F0;
+  }
+  html[data-skin="arcade84"][data-tone="cyan"]{ /* ターボシアン */
+    --accent:#22D3EE; --accent2:#FACC15; --spot-bg:#FACC15; --nav-active:#22D3EE; --toast-bg:#22D3EE; --card-shadow:4px 4px 0 #FACC15; --gold:#22D3EE; --court:#22D3EE;
+  }
+  html[data-skin="arcade84"][data-tone="red"]{ /* ハイパーレッド */
+    --accent:#FB7185; --accent2:#22D3EE; --spot-bg:#FB7185; --nav-active:#FB7185; --toast-bg:#FB7185; --card-shadow:4px 4px 0 #FACC15; --gold:#FB7185; --court:#FB7185;
+  }
+  html[data-skin="arcade84"][data-tone="green"]{ /* エメラルド1UP */
+    --accent:#4ADE80; --accent2:#22D3EE; --spot-bg:#4ADE80; --nav-active:#4ADE80; --toast-bg:#4ADE80; --card-shadow:4px 4px 0 #38BDF8; --gold:#4ADE80; --court:#4ADE80;
+  }
   /* ドット系: 太字はドットフォントだと潰れるので、太さを機械的に付けない。コートの線もにじませない */
-  html[data-skin="pixel"] body, html[data-skin="arcade"] body, html[data-skin="gbgreen"] body, html[data-skin="scoreboard"] body, html[data-skin="galaxy"] body{font-synthesis:none;}
+  html[data-skin="pixel"] body, html[data-skin="arcade"] body, html[data-skin="famirpg"] body, html[data-skin="arcade84"] body, html[data-skin="gbgreen"] body, html[data-skin="scoreboard"] body, html[data-skin="galaxy"] body{font-synthesis:none;}
+  /* レトロアーケード84: ヘッダーの Lv バッジだけ英数字のドットフォント(Press Start 2P。日本語は含まれないので、本文はDotGothic16のまま) */
+  html[data-skin="arcade84"] #levelBadge{font-family:var(--font-head); font-size:10px; letter-spacing:0;}
   html[data-skin="pixel"] .toast{border:3px solid #F2F2F2; border-radius:4px;}
-  html[data-skin="pixel"] svg.court, html[data-skin="arcade"] svg.court, html[data-skin="gbgreen"] svg.court, html[data-skin="scoreboard"] svg.court, html[data-skin="galaxy"] svg.court{shape-rendering:crispEdges;}
+  html[data-skin="pixel"] svg.court, html[data-skin="arcade"] svg.court, html[data-skin="famirpg"] svg.court, html[data-skin="arcade84"] svg.court, html[data-skin="gbgreen"] svg.court, html[data-skin="scoreboard"] svg.court, html[data-skin="galaxy"] svg.court{shape-rendering:crispEdges;}
   /* ユニフォーム: ヘッダーを主色の帯+差し色の2本線にする(色違いでも変数で追従する) */
   html[data-skin="jersey"] header{background:var(--accent); color:#FFFFFF; margin-bottom:12px;
     box-shadow:0 4px 0 var(--on-accent), 0 7px 0 var(--bg), 0 9px 0 var(--on-accent);}
@@ -531,6 +589,58 @@ function setSkinAttr(id, tone){
     font-size:11px; color:var(--label-fg); text-shadow:var(--label-shadow); text-align:center;}
   .spot .lab div{white-space:nowrap;}
   .spot.small .dot{width:34px;height:34px;font-size:10px;}
+  /* ドット風の丸: 角を階段状に欠いた丸のボタン(ドット / ファミコンRPG / レトロアーケード84)。
+     画像は使わず、四角のグラデーションを重ねて「影・枠・中身」を描く。丸の外に影が出るぶん、箱の中で丸を左上に寄せて、文字もその中心に合わせる */
+  html[data-skin="pixel"] .spot .dot, html[data-skin="famirpg"] .spot .dot, html[data-skin="arcade84"] .spot .dot{
+    border:0; border-radius:0; box-shadow:none; padding:0 3px 3px 0;
+    background:
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 13px 4px/15px 3px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 10px 7px/21px 3px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 7px 10px/27px 3px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 4px 13px/33px 15px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 7px 28px/27px 3px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 10px 31px/21px 3px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 13px 34px/15px 3px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 13px 1px/15px 3px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 7px 4px/27px 3px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 4px 7px/33px 6px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 1px 13px/39px 15px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 4px 28px/33px 6px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 7px 34px/27px 3px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 13px 37px/15px 3px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 16px 4px/15px 3px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 10px 7px/27px 3px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 7px 10px/33px 6px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 4px 16px/39px 15px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 7px 31px/33px 6px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 10px 37px/27px 3px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 16px 40px/15px 3px no-repeat;
+  }
+  html[data-skin="pixel"] .spot.small .dot, html[data-skin="famirpg"] .spot.small .dot, html[data-skin="arcade84"] .spot.small .dot{
+    border:0; border-radius:0; box-shadow:none; padding:0 2px 2px 0;
+    background:
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 11px 5px/10px 2px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 9px 7px/14px 2px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 7px 9px/18px 2px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 5px 11px/22px 10px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 7px 21px/18px 2px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 9px 23px/14px 2px no-repeat,
+      linear-gradient(var(--spot-bg),var(--spot-bg)) 11px 25px/10px 2px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 11px 3px/10px 2px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 7px 5px/18px 2px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 5px 7px/22px 4px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 3px 11px/26px 10px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 5px 21px/22px 4px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 7px 25px/18px 2px no-repeat,
+      linear-gradient(var(--spot-ring),var(--spot-ring)) 11px 27px/10px 2px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 13px 5px/10px 2px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 9px 7px/18px 2px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 7px 9px/22px 4px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 5px 13px/26px 10px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 7px 23px/22px 4px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 9px 27px/18px 2px no-repeat,
+      linear-gradient(var(--spot-shade),var(--spot-shade)) 13px 29px/10px 2px no-repeat;
+  }
 
   /* タブバー */
   nav{position:fixed; left:0; right:0; bottom:0; display:flex; background:var(--nav-bg);
@@ -3855,6 +3965,18 @@ var SKINS = [
     'left:56px;top:40px;width:22px;height:20px;background:#120B24;border:2px solid #FF3DBE;box-shadow:0 0 6px #FF3DBE',
     'right:14px;top:30px;width:22px;height:20px;background:#120B24;border:2px solid #FF3DBE;box-shadow:0 0 6px #FF3DBE' ] },
     tones: [{ id: 'blue', name: 'ネオンブルー', sw: ['#07040F', '#00F0FF', '#FF3DBE'] }, { id: 'green', name: 'グリーン', sw: ['#07040F', '#39FF88', '#FFE600'] }, { id: 'orange', name: 'オレンジ', sw: ['#07040F', '#FFA31F', '#FF3D5A'] }, { id: 'purple', name: 'パープル', sw: ['#07040F', '#C792FF', '#00F0FF'] }, { id: 'red', name: 'レッド', sw: ['#07040F', '#FF4D6D', '#FFE600'] }] },
+  { id: 'famirpg', name: 'ファミコンRPG', prev: { bg: '#121426', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#1B203B;border:2px solid #8FA4FF',
+    'left:16px;top:32px;width:22px;height:20px;background:#FFD13B;border:2px solid #FFFFFF;box-shadow:0 3px 0 #8A6400',
+    'left:56px;top:40px;width:22px;height:20px;background:#FFD13B;border:2px solid #FFFFFF;box-shadow:0 3px 0 #8A6400',
+    'right:14px;top:30px;width:22px;height:20px;background:#FFD13B;border:2px solid #FFFFFF;box-shadow:0 3px 0 #8A6400' ] },
+    tones: [{ id: 'gold', name: 'こうていゴールド', sw: ['#121426', '#FFD13B', '#1B203B'] }, { id: 'mint', name: 'まほうのミント', sw: ['#121426', '#4CE0B3', '#1B203B'] }, { id: 'ruby', name: 'ほのおのルビー', sw: ['#121426', '#FF6B6B', '#1B203B'] }, { id: 'silver', name: 'せいなるシルバー', sw: ['#121426', '#E2E8F0', '#1B203B'] }] },
+  { id: 'arcade84', name: 'レトロアーケード84', prev: { bg: '#190B28', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#26113D;border:2px solid #FB7185',
+    'left:16px;top:32px;width:22px;height:20px;background:#22D3EE;border:2px solid #FFF1F2;box-shadow:2px 2px 0 #F43F5E',
+    'left:56px;top:40px;width:22px;height:20px;background:#22D3EE;border:2px solid #FFF1F2;box-shadow:2px 2px 0 #F43F5E',
+    'right:14px;top:30px;width:22px;height:20px;background:#22D3EE;border:2px solid #FFF1F2;box-shadow:2px 2px 0 #F43F5E' ] },
+    tones: [{ id: 'yellow', name: 'コインイエロー', sw: ['#190B28', '#FACC15', '#26113D'] }, { id: 'cyan', name: 'ターボシアン', sw: ['#190B28', '#22D3EE', '#26113D'] }, { id: 'red', name: 'ハイパーレッド', sw: ['#190B28', '#FB7185', '#26113D'] }, { id: 'green', name: 'エメラルド1UP', sw: ['#190B28', '#4ADE80', '#26113D'] }] },
   { id: 'gbgreen', name: 'みどり4色', prev: { bg: '#8BAC0F', parts: [
     'left:6px;right:6px;top:6px;height:16px;background:#9BBC0F;border:2px solid #0F380F',
     'left:16px;top:32px;width:22px;height:20px;background:#0F380F;box-shadow:2px 2px 0 #306230',
