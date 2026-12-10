@@ -164,21 +164,13 @@ function setSkinAttr(id, tone){
     --fg:#2A1B0F; --muted:#4E3A28; --accent:#1E3A5F; --accent2:#B42318;
     --good:#15803D; --bad:#B42318; --court:#B42318;
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
-    /* 床の板目に、コートの白線(ペイント+フリースローサークル/センターサークル+センターライン/3Pアーク/サイドライン)を描く */
-    --bg-image:
-      radial-gradient(circle at 50% 132px, transparent 0 29px, rgba(255,255,255,.7) 29px 32px, transparent 32px),
-      radial-gradient(circle at 50% 34%, transparent 0 104px, rgba(255,255,255,.7) 104px 107px, transparent 107px),
-      linear-gradient(180deg, transparent calc(34% - 1.5px), rgba(255,255,255,.7) calc(34% - 1.5px), rgba(255,255,255,.7) calc(34% + 1.5px), transparent calc(34% + 1.5px)),
-      radial-gradient(circle at 50% 114%, transparent 0 235px, rgba(255,255,255,.6) 235px 238px, transparent 238px),
-      linear-gradient(rgba(180,35,24,.18), rgba(180,35,24,.18)),
-      linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.75)),
-      linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.75)),
-      linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.75)),
-      linear-gradient(90deg, transparent 0 14px, rgba(255,255,255,.5) 14px 17px, transparent 17px calc(100% - 17px), rgba(255,255,255,.5) calc(100% - 17px) calc(100% - 14px), transparent calc(100% - 14px)),
+    /* 床の板目の上に、実寸比率のコート白線を描く(FIBA基準: ペイント幅4.9m・FTライン5.8m・
+       FT/センターサークル半径1.8m・3P半径6.75m+コーナー0.9m・制限区域アーク半径1.25m) */
+    --bg-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20150%20150%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23FFFFFF%27%20stroke-opacity%3D%27.78%27%20stroke-width%3D%271.15%27%3E%3Cpath%20d%3D%27M1%20149%20V1%20H149%20V149%27%2F%3E%3Cline%20x1%3D%270%27%20y1%3D%27141%27%20x2%3D%27150%27%20y2%3D%27141%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%27141%27%20r%3D%2718%27%2F%3E%3Crect%20x%3D%2750.5%27%20y%3D%271%27%20width%3D%2749%27%20height%3D%2758%27%20fill%3D%27%23B42318%27%20fill-opacity%3D%27.16%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2759%27%20r%3D%2718%27%2F%3E%3Cpath%20d%3D%27M9%201%20V30.9%20A67.5%2067.5%200%200%200%20141%2030.9%20V1%27%2F%3E%3Cpath%20d%3D%27M62.5%2013%20V16.75%20A12.5%2012.5%200%200%200%2087.5%2016.75%20V13%27%2F%3E%3Cpath%20d%3D%27M46.5%2020%20H50.5%20M46.5%2033%20H50.5%20M46.5%2046%20H50.5%20M99.5%2020%20H103.5%20M99.5%2033%20H103.5%20M99.5%2046%20H103.5%27%2F%3E%3C%2Fg%3E%3Cline%20x1%3D%2766%27%20y1%3D%2713%27%20x2%3D%2784%27%20y2%3D%2713%27%20stroke%3D%27%23FFFFFF%27%20stroke-opacity%3D%27.9%27%20stroke-width%3D%271.7%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2716.75%27%20r%3D%272.3%27%20fill%3D%27none%27%20stroke%3D%27%23D9480F%27%20stroke-opacity%3D%27.9%27%20stroke-width%3D%271.1%27%2F%3E%3C%2Fsvg%3E"),
       repeating-linear-gradient(90deg, #E3B87F 0 38px, #C99A5E 38px 39px, #DCAE73 39px 77px, #C99A5E 77px 78px);
-    --bg-size:auto, auto, auto, auto, 170px 132px, 176px 3px, 3px 132px, 3px 132px, auto, auto;
-    --bg-position:0 0, 0 0, 0 0, 0 0, 50% 0, 50% 132px, calc(50% - 88px) 0, calc(50% + 85px) 0, 0 0, 0 0;
-    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    --bg-size:min(600px, 96vw) auto, auto;
+    --bg-position:50% 54px, 0 0;
+    --bg-repeat:no-repeat, repeat;
     --radius:12px; --radius-sm:8px; --card-border:1px solid #E2D3BD; --card-shadow:0 2px 0 rgba(90,60,30,.18);
     --spot-bg:#FFFFFF; --spot-border:3px solid #1E3A5F; --spot-fg:#1E3A5F; --spot-shadow:0 2px 4px rgba(42,27,15,.35);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
@@ -670,8 +662,11 @@ function setSkinAttr(id, tone){
     --on-accent:#2A1E02; --on-accent-chip:#2A1E02;
     --font:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
     --font-head:"Cinzel","Hiragino Mincho ProN","Yu Mincho",serif;
-    --bg-image:repeating-conic-gradient(from 0deg at 112% -12%, rgba(200,16,46,.20) 0deg 9deg, rgba(247,243,227,.10) 9deg 18deg, rgba(10,10,10,.22) 18deg 27deg), radial-gradient(circle, rgba(255,255,255,.045) 1px, transparent 1.6px), radial-gradient(ellipse at 50% 42%, rgba(227,181,5,.10), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.4), transparent 60%);
-    --bg-size:auto, 14px 14px, auto, auto;
+    /* 背景の一番下に大きなトランプを置き、カードや文字の隙間から覗かせる */
+    --bg-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20140%20196%27%3E%3Cg%20transform%3D%27rotate%28-12%2070%2098%29%27%20opacity%3D%27.55%27%3E%3Crect%20x%3D%276%27%20y%3D%276%27%20width%3D%27128%27%20height%3D%27184%27%20rx%3D%2712%27%20fill%3D%27%23E9E2CC%27%20stroke%3D%27%23B98F2E%27%20stroke-width%3D%272%27%2F%3E%3Crect%20x%3D%2715%27%20y%3D%2715%27%20width%3D%27110%27%20height%3D%27166%27%20rx%3D%278%27%20fill%3D%27none%27%20stroke%3D%27%230B3D2E%27%20stroke-opacity%3D%27.35%27%20stroke-width%3D%271.5%27%2F%3E%3Ctext%20x%3D%2724%27%20y%3D%2746%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2734%27%20font-weight%3D%27bold%27%20fill%3D%27%2314201A%27%3EA%3C%2Ftext%3E%3Ctext%20x%3D%2723%27%20y%3D%2778%27%20font-size%3D%2730%27%20fill%3D%27%2314201A%27%3E%E2%99%A0%3C%2Ftext%3E%3Ctext%20x%3D%2770%27%20y%3D%27146%27%20font-size%3D%2788%27%20text-anchor%3D%27middle%27%20fill%3D%27%2314201A%27%3E%E2%99%A0%3C%2Ftext%3E%3Cg%20transform%3D%27rotate%28180%20108%20160%29%27%3E%3Ctext%20x%3D%27100%27%20y%3D%27158%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2734%27%20font-weight%3D%27bold%27%20fill%3D%27%2314201A%27%3EA%3C%2Ftext%3E%3Ctext%20x%3D%2799%27%20y%3D%27190%27%20font-size%3D%2730%27%20fill%3D%27%2314201A%27%3E%E2%99%A0%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20210%20210%27%3E%3Cdefs%3E%3Cpattern%20id%3D%27d%27%20width%3D%2714%27%20height%3D%2714%27%20patternUnits%3D%27userSpaceOnUse%27%20patternTransform%3D%27rotate%2845%29%27%3E%3Crect%20width%3D%2714%27%20height%3D%2714%27%20fill%3D%27%237E1224%27%2F%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%278%27%20height%3D%278%27%20fill%3D%27none%27%20stroke%3D%27%23E9E2CC%27%20stroke-opacity%3D%27.55%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Cg%20opacity%3D%27.52%27%3E%3Cg%20transform%3D%27rotate%2811%2070%20105%29%27%3E%3Crect%20x%3D%2714%27%20y%3D%2726%27%20width%3D%27112%27%20height%3D%27158%27%20rx%3D%2710%27%20fill%3D%27url%28%23d%29%27%20stroke%3D%27%23E9E2CC%27%20stroke-width%3D%273%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27rotate%28-9%20140%20105%29%27%3E%3Crect%20x%3D%2786%27%20y%3D%2726%27%20width%3D%27112%27%20height%3D%27158%27%20rx%3D%2710%27%20fill%3D%27%23E9E2CC%27%20stroke%3D%27%23B98F2E%27%20stroke-width%3D%272%27%2F%3E%3Crect%20x%3D%2794%27%20y%3D%2734%27%20width%3D%2796%27%20height%3D%27142%27%20rx%3D%277%27%20fill%3D%27none%27%20stroke%3D%27%238E1224%27%20stroke-opacity%3D%27.4%27%20stroke-width%3D%271.5%27%2F%3E%3Ctext%20x%3D%27102%27%20y%3D%2766%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2730%27%20font-weight%3D%27bold%27%20fill%3D%27%23A50D26%27%3EK%3C%2Ftext%3E%3Ctext%20x%3D%27101%27%20y%3D%2794%27%20font-size%3D%2726%27%20fill%3D%27%23A50D26%27%3E%E2%99%A5%3C%2Ftext%3E%3Ctext%20x%3D%27142%27%20y%3D%27140%27%20font-size%3D%2772%27%20text-anchor%3D%27middle%27%20fill%3D%27%23A50D26%27%3E%E2%99%A5%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"), repeating-conic-gradient(from 0deg at 112% -12%, rgba(200,16,46,.20) 0deg 9deg, rgba(247,243,227,.10) 9deg 18deg, rgba(10,10,10,.22) 18deg 27deg), radial-gradient(circle, rgba(255,255,255,.045) 1px, transparent 1.6px), radial-gradient(ellipse at 50% 42%, rgba(227,181,5,.10), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.4), transparent 60%);
+    --bg-size:205px auto, 235px auto, auto, 14px 14px, auto, auto;
+    --bg-position:right -58px top 76px, left -72px bottom 88px, 0 0, 0 0, 0 0, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, repeat, no-repeat, no-repeat;
     --radius:12px; --radius-sm:9px; --card-border:1px solid rgba(227,181,5,.55); --card-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 0 0 3px rgba(11,61,46,.9), inset 0 0 0 4px rgba(227,181,5,.35);
     --spot-bg:#C8102E; --spot-border:2px solid #5E0716; --spot-fg:#FFF8EC; --spot-shadow:0 4px 10px rgba(0,0,0,.55), inset 0 -3px 6px rgba(0,0,0,.35);
     --label-shadow:0 1px 3px #000;
@@ -687,8 +682,11 @@ function setSkinAttr(id, tone){
     --good:#7BE8A8; --bad:#FFA3AB; --court:#F2C14E;
     --on-accent:#33230A; --on-accent-chip:#33230A;
     --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
-    --bg-image:radial-gradient(circle at 14% 12%, rgba(255,107,107,.85) 0 2.5px, rgba(255,107,107,.25) 5px, transparent 8px), radial-gradient(circle at 78% 8%, rgba(242,193,78,.9) 0 2.5px, rgba(242,193,78,.28) 5px, transparent 8px), radial-gradient(circle at 46% 26%, rgba(124,196,255,.85) 0 2.5px, rgba(124,196,255,.25) 5px, transparent 8px), radial-gradient(circle at 90% 38%, rgba(255,158,199,.85) 0 2.5px, rgba(255,158,199,.25) 5px, transparent 8px), radial-gradient(circle at 8% 52%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle at 64% 62%, rgba(255,107,107,.8) 0 2.5px, rgba(255,107,107,.22) 5px, transparent 8px), radial-gradient(circle at 30% 80%, rgba(124,196,255,.8) 0 2.5px, rgba(124,196,255,.22) 5px, transparent 8px), radial-gradient(circle at 86% 88%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle, rgba(255,255,255,.5) 1px, transparent 1.7px), repeating-linear-gradient(115deg, rgba(255,255,255,.028) 0 6px, transparent 6px 14px), radial-gradient(ellipse at 50% -12%, rgba(242,193,78,.14), transparent 55%);
-    --bg-size:auto, auto, auto, auto, auto, auto, auto, auto, 46px 46px, auto, auto;
+    /* 背景の一番下にプレゼント箱・キャンディケイン・ベル・星を置き、隙間から覗かせる */
+    --bg-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20180%20180%27%3E%3Cg%20transform%3D%27rotate%286%2090%20105%29%27%20opacity%3D%27.6%27%3E%3Cellipse%20cx%3D%2768%27%20cy%3D%2738%27%20rx%3D%2724%27%20ry%3D%2713%27%20transform%3D%27rotate%28-28%2068%2038%29%27%20fill%3D%27none%27%20stroke%3D%27%23C9A227%27%20stroke-width%3D%278%27%2F%3E%3Cellipse%20cx%3D%27112%27%20cy%3D%2738%27%20rx%3D%2724%27%20ry%3D%2713%27%20transform%3D%27rotate%2828%20112%2038%29%27%20fill%3D%27none%27%20stroke%3D%27%23C9A227%27%20stroke-width%3D%278%27%2F%3E%3Crect%20x%3D%2727%27%20y%3D%2774%27%20width%3D%27126%27%20height%3D%2792%27%20rx%3D%275%27%20fill%3D%27%237E1B2E%27%2F%3E%3Crect%20x%3D%2719%27%20y%3D%2754%27%20width%3D%27142%27%20height%3D%2727%27%20rx%3D%275%27%20fill%3D%27%239C2438%27%2F%3E%3Crect%20x%3D%2782%27%20y%3D%2754%27%20width%3D%2716%27%20height%3D%27112%27%20fill%3D%27%23C9A227%27%2F%3E%3Ccircle%20cx%3D%2790%27%20cy%3D%2748%27%20r%3D%279%27%20fill%3D%27%23C9A227%27%2F%3E%3Crect%20x%3D%2727%27%20y%3D%2774%27%20width%3D%27126%27%20height%3D%2710%27%20fill%3D%27%23FFFFFF%27%20fill-opacity%3D%27.08%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20190%27%3E%3Cg%20transform%3D%27rotate%2814%2050%2095%29%27%20opacity%3D%27.55%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M38%20178%20V58%20a27%2027%200%200%201%2054%200%20v14%27%20stroke%3D%27%23E8E0D0%27%20stroke-width%3D%2718%27%2F%3E%3Cpath%20d%3D%27M38%20178%20V58%20a27%2027%200%200%201%2054%200%20v14%27%20stroke%3D%27%23B4232E%27%20stroke-width%3D%2718%27%20stroke-dasharray%3D%2715%2017%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20130%20150%27%3E%3Cg%20transform%3D%27rotate%28-8%2065%2080%29%27%20opacity%3D%27.58%27%3E%3Cellipse%20cx%3D%2746%27%20cy%3D%2724%27%20rx%3D%2717%27%20ry%3D%279%27%20transform%3D%27rotate%28-26%2046%2024%29%27%20fill%3D%27%239C2438%27%2F%3E%3Cellipse%20cx%3D%2784%27%20cy%3D%2724%27%20rx%3D%2717%27%20ry%3D%279%27%20transform%3D%27rotate%2826%2084%2024%29%27%20fill%3D%27%239C2438%27%2F%3E%3Ccircle%20cx%3D%2765%27%20cy%3D%2728%27%20r%3D%277%27%20fill%3D%27%23C81E35%27%2F%3E%3Cpath%20d%3D%27M65%2034%20c-20%200-30%2016-30%2038%200%2020-6%2030-13%2038%20h86%20c-7-8-13-18-13-38%200-22-10-38-30-38z%27%20fill%3D%27%23C9A227%27%2F%3E%3Cpath%20d%3D%27M45%2052%20c-4%2012-4%2030%201%2044%27%20fill%3D%27none%27%20stroke%3D%27%23FFF3D6%27%20stroke-opacity%3D%27.65%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Crect%20x%3D%2720%27%20y%3D%27108%27%20width%3D%2790%27%20height%3D%279%27%20rx%3D%274%27%20fill%3D%27%23A8841C%27%2F%3E%3Ccircle%20cx%3D%2765%27%20cy%3D%27128%27%20r%3D%2710%27%20fill%3D%27%238E6E14%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cpath%20d%3D%27M50%204%20L61%2037%20L96%2038%20L68%2059%20L78%2093%20L50%2072%20L22%2093%20L32%2059%20L4%2038%20L39%2037%20Z%27%20fill%3D%27%23C9A227%27%20opacity%3D%27.45%27%2F%3E%3C%2Fsvg%3E"), radial-gradient(circle at 14% 12%, rgba(255,107,107,.85) 0 2.5px, rgba(255,107,107,.25) 5px, transparent 8px), radial-gradient(circle at 78% 8%, rgba(242,193,78,.9) 0 2.5px, rgba(242,193,78,.28) 5px, transparent 8px), radial-gradient(circle at 46% 26%, rgba(124,196,255,.85) 0 2.5px, rgba(124,196,255,.25) 5px, transparent 8px), radial-gradient(circle at 90% 38%, rgba(255,158,199,.85) 0 2.5px, rgba(255,158,199,.25) 5px, transparent 8px), radial-gradient(circle at 8% 52%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle at 64% 62%, rgba(255,107,107,.8) 0 2.5px, rgba(255,107,107,.22) 5px, transparent 8px), radial-gradient(circle at 30% 80%, rgba(124,196,255,.8) 0 2.5px, rgba(124,196,255,.22) 5px, transparent 8px), radial-gradient(circle at 86% 88%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle, rgba(255,255,255,.5) 1px, transparent 1.7px), repeating-linear-gradient(115deg, rgba(255,255,255,.028) 0 6px, transparent 6px 14px), radial-gradient(ellipse at 50% -12%, rgba(242,193,78,.14), transparent 55%);
+    --bg-size:195px auto, 88px auto, 102px auto, 64px auto, auto, auto, auto, auto, auto, auto, auto, auto, 46px 46px, auto, auto;
+    --bg-position:right -46px bottom 104px, left -20px top 92px, left -12px bottom 100px, right 16% top 118px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
     --radius:16px; --radius-sm:12px; --card-border:1px solid rgba(242,193,78,.5); --card-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,248,236,.14);
     --spot-bg:#D7263D; --spot-border:2px solid #F2C14E; --spot-fg:#FFF8EC; --spot-shadow:0 5px 12px rgba(0,0,0,.55);
     --label-shadow:0 1px 3px #000;
@@ -1037,7 +1035,7 @@ function setSkinAttr(id, tone){
   html[data-skin="kirie"] h1{letter-spacing:.12em; font-weight:700;}
   /* カジノ: スポットはポーカーチップ。縁に白い矩形(エッジスポット)を8つ回し、内側に白い円の線を引く。
      見出しはカジノの看板らしくセリフ体で字間を広げ、ボタンはチップの破線縁取りにする。
-     トランプの世界観として、ヘッダーとタブバーにスートの列、カードの隅にA/Kのインデックスとダイスを入れる */
+     トランプの世界観として、背景に大きなトランプ、カードの隅にA/Kのインデックスとダイスを入れる */
   html[data-skin="casino"] .spot .dot{
     background:
       radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%),
@@ -1047,11 +1045,6 @@ function setSkinAttr(id, tone){
   html[data-skin="casino"] h1{font-family:var(--font-head); letter-spacing:.14em; font-weight:700; color:#F2D98C; text-shadow:0 1px 6px rgba(227,181,5,.35);}
   html[data-skin="casino"] .btn{border:2px dashed rgba(42,30,2,.65); box-shadow:inset 0 0 0 2px rgba(255,248,236,.35), 0 4px 12px rgba(0,0,0,.4);}
   html[data-skin="casino"] .btn:not(.sub)::before{content:'♠ '; color:#5E0716;}
-  html[data-skin="casino"] header{position:relative; padding-bottom:22px;}
-  html[data-skin="casino"] header::after{
-    content:'♠ ♥ ♦ ♣ ♠ ♥ ♦ ♣ ♠ ♥ ♦ ♣'; position:absolute; left:0; right:0; bottom:1px;
-    text-align:center; font-size:12px; letter-spacing:.55em; color:rgba(242,217,140,.75); pointer-events:none;
-  }
   html[data-skin="casino"] .card{position:relative;}
   html[data-skin="casino"] .card::before{
     content:'A♠'; position:absolute; top:5px; right:10px; pointer-events:none;
@@ -1062,13 +1055,9 @@ function setSkinAttr(id, tone){
     content:'⚄'; position:absolute; bottom:2px; right:9px; pointer-events:none;
     font-size:19px; line-height:1; color:rgba(242,217,140,.30);
   }
-  html[data-skin="casino"] nav::before{
-    content:'♣ ♦ ♥ ♠ ♣ ♦ ♥ ♠ ♣ ♦ ♥ ♠'; position:absolute; left:0; right:0; top:-17px;
-    text-align:center; font-size:11px; letter-spacing:.55em; color:rgba(242,217,140,.55); pointer-events:none;
-  }
   /* クリスマスツリー: スポットはオーナメントの玉。紐で吊るされた光沢のある玉に、金のキャップ(吊り下げ金具)を付け、
-     赤・金・青の3色を順に回す。見出しにはてっぺんの星、ヘッダーとタブバーには飾り玉のガーランド、
-     カードの上辺にもガーランド、ボタンはキャンディケインの縞にする */
+     赤・金・青の3色を順に回す。見出しにはてっぺんの星、背景にはプレゼント箱などの絵、
+     ボタンはキャンディケインの縞にする */
   html[data-skin="xmastree"] .spot .dot{
     position:relative;
     background:
@@ -1108,30 +1097,6 @@ function setSkinAttr(id, tone){
   html[data-skin="xmastree"] h1::after{
     content:' ★'; color:#F2C14E; font-size:19px; vertical-align:1px;
     text-shadow:0 0 8px rgba(242,193,78,.95), 0 0 18px rgba(242,193,78,.55);
-  }
-  html[data-skin="xmastree"] header{position:relative; padding-bottom:24px;}
-  html[data-skin="xmastree"] header::after, html[data-skin="xmastree"] nav::before{
-    content:''; position:absolute; left:8px; right:8px; height:13px; pointer-events:none;
-    background:
-      radial-gradient(circle at 14px 8px, #E84A5F 0 4.5px, rgba(232,74,95,.25) 6px, transparent 7.5px),
-      radial-gradient(circle at 42px 8px, #F2C14E 0 4.5px, rgba(242,193,78,.25) 6px, transparent 7.5px),
-      radial-gradient(circle at 70px 8px, #5B8DEF 0 4.5px, rgba(91,141,239,.25) 6px, transparent 7.5px),
-      linear-gradient(180deg, rgba(242,193,78,.65), rgba(242,193,78,.65)) 0 3px/100% 1.5px no-repeat;
-    background-size:84px 13px, 84px 13px, 84px 13px, 100% 13px;
-    background-repeat:repeat-x;
-  }
-  html[data-skin="xmastree"] header::after{bottom:2px;}
-  html[data-skin="xmastree"] nav::before{top:-14px;}
-  html[data-skin="xmastree"] .card{position:relative;}
-  html[data-skin="xmastree"] .card::before{
-    content:''; position:absolute; top:0; left:14px; right:14px; height:9px; pointer-events:none;
-    background:
-      radial-gradient(circle at 10px 5px, rgba(232,74,95,.9) 0 3px, transparent 4px),
-      radial-gradient(circle at 34px 5px, rgba(242,193,78,.9) 0 3px, transparent 4px),
-      radial-gradient(circle at 58px 5px, rgba(91,141,239,.9) 0 3px, transparent 4px),
-      linear-gradient(180deg, rgba(242,193,78,.5), rgba(242,193,78,.5)) 0 1px/100% 1.5px no-repeat;
-    background-size:72px 9px, 72px 9px, 72px 9px, 100% 9px;
-    background-repeat:repeat-x;
   }
   html[data-skin="xmastree"] .btn{
     border:2px dashed rgba(51,35,10,.55); box-shadow:0 4px 12px rgba(0,0,0,.4);
@@ -4586,11 +4551,10 @@ var SKINS = [
     'left:18px;top:36px;width:22px;height:22px;border-radius:50%;background:#0F766E;border:2px solid #FFFFFF',
     'right:16px;top:38px;width:22px;height:22px;border-radius:50%;background:#0F766E;border:2px solid #FFFFFF' ] },
     tones: [{ id: 'teal', name: 'ティール', sw: ['#EEF4FF', '#0F766E', '#FFFFFF'] }, { id: 'blue', name: 'ブルー', sw: ['#EEF4FF', '#1D4ED8', '#FFFFFF'] }, { id: 'pink', name: 'ピンク', sw: ['#EEF4FF', '#BE185D', '#FFFFFF'] }, { id: 'orange', name: 'オレンジ', sw: ['#EEF4FF', '#C2410C', '#FFFFFF'] }, { id: 'purple', name: 'パープル', sw: ['#EEF4FF', '#6D28D9', '#FFFFFF'] }, { id: 'green', name: 'グリーン', sw: ['#EEF4FF', '#15803D', '#FFFFFF'] }] },
-  { id: 'hardwood', name: '体育館の床', prev: { bg: 'repeating-linear-gradient(90deg,#E3B87F 0 18px,#C99A5E 18px 19px,#DCAE73 19px 37px,#C99A5E 37px 38px)', parts: [
-    'left:50%;top:0;width:40px;margin-left:-20px;height:32px;background:#B42318;border:2px solid #FFFFFF;border-top:none',
-    'left:10px;right:10px;top:-40px;height:92px;border:2px solid #FFFFFF;border-top:none;border-radius:0 0 999px 999px',
-    'left:14px;top:36px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #1E3A5F',
-    'right:14px;top:36px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #1E3A5F' ] },
+  { id: 'hardwood', name: '体育館の床', prev: { bg: 'url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20150%20150%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23FFFFFF%27%20stroke-opacity%3D%27.78%27%20stroke-width%3D%271.15%27%3E%3Cpath%20d%3D%27M1%20149%20V1%20H149%20V149%27%2F%3E%3Cline%20x1%3D%270%27%20y1%3D%27141%27%20x2%3D%27150%27%20y2%3D%27141%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%27141%27%20r%3D%2718%27%2F%3E%3Crect%20x%3D%2750.5%27%20y%3D%271%27%20width%3D%2749%27%20height%3D%2758%27%20fill%3D%27%23B42318%27%20fill-opacity%3D%27.16%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2759%27%20r%3D%2718%27%2F%3E%3Cpath%20d%3D%27M9%201%20V30.9%20A67.5%2067.5%200%200%200%20141%2030.9%20V1%27%2F%3E%3Cpath%20d%3D%27M62.5%2013%20V16.75%20A12.5%2012.5%200%200%200%2087.5%2016.75%20V13%27%2F%3E%3Cpath%20d%3D%27M46.5%2020%20H50.5%20M46.5%2033%20H50.5%20M46.5%2046%20H50.5%20M99.5%2020%20H103.5%20M99.5%2033%20H103.5%20M99.5%2046%20H103.5%27%2F%3E%3C%2Fg%3E%3Cline%20x1%3D%2766%27%20y1%3D%2713%27%20x2%3D%2784%27%20y2%3D%2713%27%20stroke%3D%27%23FFFFFF%27%20stroke-opacity%3D%27.9%27%20stroke-width%3D%271.7%27%2F%3E%3Ccircle%20cx%3D%2775%27%20cy%3D%2716.75%27%20r%3D%272.3%27%20fill%3D%27none%27%20stroke%3D%27%23D9480F%27%20stroke-opacity%3D%27.9%27%20stroke-width%3D%271.1%27%2F%3E%3C%2Fsvg%3E") center -4px/124% auto no-repeat, repeating-linear-gradient(90deg,#E3B87F 0 18px,#C99A5E 18px 19px,#DCAE73 19px 37px,#C99A5E 37px 38px)', parts: [
+    'left:14px;top:38px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #1E3A5F',
+    'left:50%;top:42px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#FFFFFF;border:3px solid #1E3A5F',
+    'right:14px;top:38px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #1E3A5F' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#DCAE73', '#1E3A5F', '#FFFDF8'] }] },
   { id: 'jersey', name: 'ユニフォーム', prev: { bg: '#F2F4F8', parts: [
     'left:0;right:0;top:0;height:24px;background:#0E1F47',
@@ -4735,8 +4699,8 @@ var SKINS = [
     tones: [{ id: 'standard', name: '標準', sw: ['#16294D', '#FFD166', '#1E3560'] }] },
   { id: 'casino', name: 'カジノ', prev: { bg: 'repeating-conic-gradient(from 0deg at 112% -20%, rgba(200,16,46,.35) 0deg 12deg, rgba(247,243,227,.16) 12deg 24deg, rgba(10,10,10,.35) 24deg 36deg), radial-gradient(circle at 50% 62%, transparent 33px, rgba(227,181,5,.55) 34px 35px, transparent 36px), radial-gradient(circle, rgba(255,255,255,.05) 1px, transparent 1.6px) 0 0/12px 12px, #0B3D2E', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:6px;background:#0E4A37;border:1px solid rgba(227,181,5,.7);box-shadow:inset 0 0 0 2px rgba(227,181,5,.3)',
-    'right:26px;top:27px;width:17px;height:24px;border-radius:2px;background:repeating-linear-gradient(45deg, #C8102E 0 3px, #8E1224 3px 6px);border:2px solid #FFF8EC;transform:rotate(-13deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
-    'right:9px;top:28px;width:17px;height:24px;border-radius:2px;background:radial-gradient(circle at 50% 52%, #1A1A1A 0 4px, transparent 5px), radial-gradient(circle at 22% 16%, #1A1A1A 0 1.8px, transparent 2.6px), #FFF8EC;border:1px solid #C9DEC9;transform:rotate(11deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
+    'right:15px;top:26px;width:19px;height:27px;opacity:.8;border-radius:2px;background:repeating-linear-gradient(45deg, #C8102E 0 3px, #8E1224 3px 6px);border:2px solid #FFF8EC;transform:rotate(-13deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
+    'right:-4px;top:24px;width:21px;height:30px;opacity:.85;border-radius:2px;background:radial-gradient(circle at 50% 52%, #1A1A1A 0 4px, transparent 5px), radial-gradient(circle at 22% 16%, #1A1A1A 0 1.8px, transparent 2.6px), #FFF8EC;border:1px solid #C9DEC9;transform:rotate(11deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
     'left:44px;top:30px;width:15px;height:15px;border-radius:3px;background:radial-gradient(circle at 26% 26%, #1A1A1A 0 1.7px, transparent 2.4px), radial-gradient(circle at 74% 26%, #1A1A1A 0 1.7px, transparent 2.4px), radial-gradient(circle at 50% 50%, #C8102E 0 1.7px, transparent 2.4px), radial-gradient(circle at 26% 74%, #1A1A1A 0 1.7px, transparent 2.4px), radial-gradient(circle at 74% 74%, #1A1A1A 0 1.7px, transparent 2.4px), #FFF8EC;transform:rotate(-9deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
     'left:16px;top:36px;width:20px;height:20px;border-radius:50%;border:2px solid #5E0716;background:radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%), radial-gradient(circle at 50% 50%, transparent 0 63%, rgba(255,248,236,.95) 64% 67%, transparent 68%), repeating-conic-gradient(from -8deg, #FFF8EC 0deg 16deg, #C8102E 16deg 45deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
     'left:56px;top:42px;width:20px;height:20px;border-radius:50%;border:2px solid #5E0716;background:radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%), radial-gradient(circle at 50% 50%, transparent 0 63%, rgba(255,248,236,.95) 64% 67%, transparent 68%), repeating-conic-gradient(from -8deg, #FFF8EC 0deg 16deg, #C8102E 16deg 45deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
@@ -4745,7 +4709,9 @@ var SKINS = [
   { id: 'xmastree', name: 'クリスマスツリー', prev: { bg: 'radial-gradient(circle at 16% 20%, rgba(255,107,107,.95) 0 2px, transparent 4px), radial-gradient(circle at 70% 14%, rgba(242,193,78,.95) 0 2px, transparent 4px), radial-gradient(circle at 88% 44%, rgba(124,196,255,.9) 0 2px, transparent 4px), radial-gradient(circle at 34% 68%, rgba(255,158,199,.9) 0 2px, transparent 4px), radial-gradient(circle, rgba(255,255,255,.55) 1px, transparent 1.7px) 0 0/34px 34px, repeating-linear-gradient(115deg, rgba(255,255,255,.04) 0 5px, transparent 5px 12px), #0C2B1C', parts: [
     'left:6px;right:6px;top:6px;height:16px;border-radius:8px;background:#123B28;border:1px solid rgba(242,193,78,.6)',
     'left:50%;top:0px;width:17px;height:17px;margin-left:-8.5px;background:#F2C14E;clip-path:polygon(50% 0,63% 35%,100% 35%,70% 58%,81% 95%,50% 73%,19% 95%,30% 58%,0 35%,37% 35%);filter:drop-shadow(0 0 5px rgba(242,193,78,.9))',
-    'left:8px;right:8px;top:21px;height:9px;background:radial-gradient(circle at 8px 5px, #E84A5F 0 3px, transparent 4px), radial-gradient(circle at 30px 5px, #F2C14E 0 3px, transparent 4px), radial-gradient(circle at 52px 5px, #5B8DEF 0 3px, transparent 4px), linear-gradient(180deg, rgba(242,193,78,.65), rgba(242,193,78,.65)) 0 1px/100% 1.5px no-repeat;background-size:66px 9px,66px 9px,66px 9px,100% 9px;background-repeat:repeat-x',
+    'right:-9px;bottom:-7px;width:36px;height:32px;border-radius:3px;opacity:.72;transform:rotate(6deg);background:linear-gradient(90deg,transparent 42%,#C9A227 42% 58%,transparent 58%),linear-gradient(180deg,#9C2438 0 24%,#7E1B2E 24%)',
+    'right:2px;bottom:23px;width:16px;height:9px;border-radius:50%;opacity:.72;transform:rotate(6deg);background:radial-gradient(circle at 50% 50%,#C9A227 0 3px,transparent 4px),radial-gradient(ellipse at 22% 50%,transparent 0 4px,#C9A227 4.5px 6px,transparent 7px),radial-gradient(ellipse at 78% 50%,transparent 0 4px,#C9A227 4.5px 6px,transparent 7px)',
+    'left:3px;top:24px;width:8px;height:36px;border-radius:999px;opacity:.7;transform:rotate(14deg);background:repeating-linear-gradient(45deg,#E8E0D0 0 5px,#B4232E 5px 10px)',
     'left:25px;top:26px;width:2px;height:9px;background:linear-gradient(180deg, rgba(242,193,78,0), #F2C14E)',
     'left:22px;top:34px;width:8px;height:6px;border-radius:2px 2px 1px 1px;border:1px solid #8A6A14;background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px)',
     'left:16px;top:39px;width:20px;height:20px;border-radius:50%;border:2px solid #F2C14E;background:radial-gradient(circle at 32% 26%, rgba(255,233,233,.95) 0 12%, rgba(255,233,233,0) 30%), linear-gradient(180deg, transparent 70%, rgba(242,193,78,.9) 71% 76%, transparent 77%), radial-gradient(circle at 50% 42%, #E84A5F, #C81E35 52%, #8E1224);box-shadow:0 3px 6px rgba(0,0,0,.5)',
@@ -4783,7 +4749,7 @@ var SKIN_MINI_PROFILES = {
   scoreboard: { rx: 3, dot: 'ringbg', glow: true },
   chalk:      { rx: 3, dot: 'ring', dotWidth: 2.5, line: '#CFE3D8', dash: true },
   round:      { rx: 6, dot: 'fill' },
-  hardwood:   { rx: 3, dot: 'paper', line: '#FFFFFF', bgPrev: true, courtClear: true },
+  hardwood:   { rx: 3, dot: 'paper', line: '#FFFFFF', bgPrev: true, courtClear: true, courtArt: true },
   jersey:     { rx: 0, dot: 'jersey', band: true },
   sakura:     { rx: 6, dot: 'fill' },
   sunset:     { rx: 4, dot: 'fill', bgPrev: true },
@@ -4835,10 +4801,25 @@ function skinMiniSvg(sk, t){
       + '<rect x="19" y="8" width="30" height="4" fill="'+ac+'" opacity=".55"/>'
       + '<rect x="99" y="7.5" width="12" height="5" rx="2.5" fill="'+ac+'"/>';
   }
-  // コート(枠とセンターラインとサークル)
-  s += '<rect x="5" y="20" width="110" height="31" rx="'+Math.min(p.rx, 4)+'" fill="'+sf+'" fill-opacity="'+(p.courtClear ? '0' : '.55')+'" stroke="'+line+'" stroke-opacity=".6" stroke-width="1.5"/>'
-    + '<line x1="60" y1="20" x2="60" y2="51" stroke="'+line+'" stroke-opacity=".6" stroke-width="1.2"/>'
-    + '<circle cx="60" cy="35.5" r="7" fill="none" stroke="'+line+'" stroke-opacity=".6" stroke-width="1.2"/>';
+  // 背景絵(カードやプレゼント箱)はコートの下に潜らせ、隙間から覗かせる
+  if(sk.id === 'casino'){
+    s += '<g opacity=".55"><g transform="rotate(11 14 46)"><rect x="6" y="34" width="16" height="23" rx="1.6" fill="#7E1224" stroke="#E9E2CC" stroke-width="1.4"/></g>'
+      + '<g transform="rotate(-10 106 34)"><rect x="97" y="21" width="18" height="26" rx="1.6" fill="#E9E2CC" stroke="#B98F2E"/>'
+      + '<text x="106" y="39" font-size="11" text-anchor="middle" fill="#14201A">♠</text></g></g>';
+  } else if(sk.id === 'xmastree'){
+    s += '<g opacity=".62"><g transform="rotate(6 104 48)"><rect x="92" y="40" width="24" height="17" rx="1.5" fill="#7E1B2E"/>'
+      + '<rect x="90" y="35" width="28" height="6" rx="1.5" fill="#9C2438"/><rect x="102" y="35" width="4" height="22" fill="#C9A227"/>'
+      + '<ellipse cx="99" cy="32" rx="4.5" ry="2.4" fill="none" stroke="#C9A227" stroke-width="1.6"/>'
+      + '<ellipse cx="109" cy="32" rx="4.5" ry="2.4" fill="none" stroke="#C9A227" stroke-width="1.6"/></g>'
+      + '<g transform="rotate(14 10 38)"><rect x="7" y="24" width="6" height="27" rx="3" fill="#E8E0D0"/>'
+      + '<rect x="7" y="24" width="6" height="27" rx="3" fill="none" stroke="#B4232E" stroke-width="6" stroke-dasharray="4 5" opacity=".8"/></g></g>';
+  }
+  // コート(枠とセンターラインとサークル)。体育館の床は背景絵自体が実寸比率のコートなので重ねない
+  if(!p.courtArt){
+    s += '<rect x="5" y="20" width="110" height="31" rx="'+Math.min(p.rx, 4)+'" fill="'+sf+'" fill-opacity="'+(p.courtClear ? '0' : '.55')+'" stroke="'+line+'" stroke-opacity=".6" stroke-width="1.5"/>'
+      + '<line x1="60" y1="20" x2="60" y2="51" stroke="'+line+'" stroke-opacity=".6" stroke-width="1.2"/>'
+      + '<circle cx="60" cy="35.5" r="7" fill="none" stroke="'+line+'" stroke-opacity=".6" stroke-width="1.2"/>';
+  }
   // スポットのドット(描き方はジャンルの実際のスポットに合わせる)
   var dotAttr = {
     fill:   'fill="'+ac+'" stroke="#FFFFFF" stroke-width="1.5"',
@@ -4889,16 +4870,9 @@ function skinMiniSvg(sk, t){
   });
   // 下部のボタン風の帯
   s += '<rect x="38" y="54" width="44" height="6" rx="3" fill="'+ac+'"/>';
-  // ジャンルの装飾: クリスマスツリーはてっぺんの星とガーランド、カジノはスートの列とトランプ
+  // ジャンルの装飾: クリスマスツリーはてっぺんの星だけ残す(列状の装飾は廃止し、絵は背景に置く)
   if(sk.id === 'xmastree'){
-    s += '<polygon points="60,4.5 61.6,8.4 65.8,8.6 62.5,11.2 63.6,15.2 60,12.8 56.4,15.2 57.5,11.2 54.2,8.6 58.4,8.4" fill="#F2C14E"/>'
-      + '<circle cx="20" cy="18.5" r="1.7" fill="#E84A5F"/><circle cx="38" cy="18.5" r="1.7" fill="#F2C14E"/>'
-      + '<circle cx="82" cy="18.5" r="1.7" fill="#5B8DEF"/><circle cx="100" cy="18.5" r="1.7" fill="#E84A5F"/>'
-      + '<line x1="8" y1="16.6" x2="112" y2="16.6" stroke="#F2C14E" stroke-opacity=".6" stroke-width=".8"/>';
-  } else if(sk.id === 'casino'){
-    s += '<text x="60" y="63.4" font-size="6.5" letter-spacing="2.5" text-anchor="middle" fill="#EABE0A">♠♥♦♣</text>'
-      + '<g transform="rotate(11 104 40)"><rect x="99" y="33" width="10" height="14" rx="1.2" fill="#FFF8EC"/>'
-      + '<circle cx="104" cy="40" r="2.2" fill="#1A1A1A"/><circle cx="101.4" cy="35.6" r="1" fill="#1A1A1A"/></g>';
+    s += '<polygon points="60,4.5 61.6,8.4 65.8,8.6 62.5,11.2 63.6,15.2 60,12.8 56.4,15.2 57.5,11.2 54.2,8.6 58.4,8.4" fill="#F2C14E"/>';
   }
   return s + '</svg>';
 }
