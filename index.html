@@ -605,6 +605,8 @@ function setSkinAttr(id, tone){
   @keyframes meterPop{0%{transform:scale(1)} 40%{transform:scale(1.025)} 100%{transform:scale(1)}}
   .meter-pop{animation:meterPop .45s cubic-bezier(.2,1.4,.4,1) both;}
   .level-meter-remain{font-size:20px; font-weight:800; color:var(--accent);}
+  /* 「次のレベルまで」の文言はスマホで縦に積まれて幅を取るので廃止し、その分Lvピルを大きく出す */
+  .level-meter-pill{font-size:21px; padding:5px 14px; border-width:2px;}
   /* ===== UI見直し(2026-12): 選手のみんなが開いた瞬間に「打ちたい」と思えるように =====
      触る場所は大きく、言葉は短く。「あと少し」が目に入る位置と大きさにする。色は全て着せ替え変数経由 */
   h1{font-size:18px;}
@@ -678,9 +680,8 @@ function setSkinAttr(id, tone){
     <!-- レベルメーター: 記録するたびに少しずつ貯まるのを見せ、「あと◯本でレベルアップ」を開いた瞬間に伝える。
          レベル情報(prev/total)が無い間は出さない -->
     <div class="card hidden" id="levelMeterCard">
-      <div class="row">
-        <span class="pill" id="levelMeterPill" style="font-weight:800">Lv.1</span>
-        <span class="grow" style="font-weight:700; margin-left:2px">次のレベルまで</span>
+      <div class="row" style="justify-content:space-between">
+        <span class="pill level-meter-pill" id="levelMeterPill" style="font-weight:800">Lv.1</span>
         <span class="level-meter-remain" id="levelMeterRemain"></span>
       </div>
       <div class="barbg level-meter-track" style="margin-top:10px"><div class="level-meter-bar" id="levelMeterBar" style="width:0%"></div></div>
