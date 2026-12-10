@@ -47,7 +47,9 @@ var SKIN_TONE_IDS = {
   snowdome: ['standard'],
   fireplace: ['standard'],
   gingerbread: ['standard'],
-  kirie: ['standard']
+  kirie: ['standard'],
+  casino: ['standard'],
+  xmastree: ['standard']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
 var currentSkinId = 'classic';
@@ -64,7 +66,9 @@ var SKIN_FONTS = {
   ice: 'family=Shippori+Mincho:wght@500;700', hud: 'family=DotGothic16',
   retro: 'family=Dela+Gothic+One', seigaiha: 'family=Shippori+Mincho:wght@500;700',
   snowdome: 'family=M+PLUS+Rounded+1c:wght@400;700;800', fireplace: 'family=Zen+Maru+Gothic:wght@500;700;900',
-  gingerbread: 'family=M+PLUS+Rounded+1c:wght@400;700;800', kirie: 'family=Shippori+Mincho:wght@500;700'
+  gingerbread: 'family=M+PLUS+Rounded+1c:wght@400;700;800', kirie: 'family=Shippori+Mincho:wght@500;700',
+  casino: 'family=Cinzel:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700;900',
+  xmastree: 'family=M+PLUS+Rounded+1c:wght@400;700;800'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
 function toneIsKnown(id, t){ return skinIsKnown(id) && SKIN_TONE_IDS[id].indexOf(t) !== -1; }
@@ -658,6 +662,40 @@ function setSkinAttr(id, tone){
     --toast-bg:#F7F3E8; --toast-fg:#16294D; --chart-grid:#2C4A7E;
     --gold:#FFD166; --tier-green:#5CF2B8; --tier-purple:#D0A8FF; --goal-low:#6E86AC;
   }
+  /* カジノ: 深緑のフェルトのテーブルに金の差し色。スポットは白い縁の矩形が入ったポーカーチップ */
+  html[data-skin="casino"]{
+    --bg:#0B3D2E; --card:#0E4A37; --card2:#12573F; --line:#1E6B4F;
+    --fg:#F7F3E3; --muted:#C9DEC9; --accent:#EABE0A; --accent2:#FF8A8E;
+    --good:#7BE8A8; --bad:#FFA3AB; --court:#EABE0A;
+    --on-accent:#2A1E02; --on-accent-chip:#2A1E02;
+    --font:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --font-head:"Cinzel","Hiragino Mincho ProN","Yu Mincho",serif;
+    --bg-image:radial-gradient(circle, rgba(255,255,255,.045) 1px, transparent 1.6px), radial-gradient(ellipse at 50% 42%, rgba(227,181,5,.10), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.4), transparent 60%);
+    --bg-size:14px 14px, auto, auto;
+    --radius:12px; --radius-sm:9px; --card-border:1px solid rgba(227,181,5,.55); --card-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 0 0 3px rgba(11,61,46,.9), inset 0 0 0 4px rgba(227,181,5,.35);
+    --spot-bg:#C8102E; --spot-border:2px solid #5E0716; --spot-fg:#FFF8EC; --spot-shadow:0 4px 10px rgba(0,0,0,.55), inset 0 -3px 6px rgba(0,0,0,.35);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#093527; --court-paint:#0E4A37; --court-line:#F7F3E3; --court-3p:#EABE0A; --court-board:#F7F3E3; --court-rim:#E5484D;
+    --nav-bg:#072A20; --nav-border:1px solid rgba(227,181,5,.45); --nav-fg:#C9DEC9; --nav-active:#EABE0A;
+    --toast-bg:#EABE0A; --toast-fg:#2A1E02; --chart-grid:#1E6B4F;
+    --gold:#EABE0A; --tier-green:#7BE8A8; --tier-purple:#D0A8FF; --goal-low:#7FA88F;
+  }
+  /* クリスマスツリー: 深緑の枝に電飾の光。スポットは金具の付いたオーナメントの玉 */
+  html[data-skin="xmastree"]{
+    --bg:#0C2B1C; --card:#123B28; --card2:#174A32; --line:#265C40;
+    --fg:#FFF8EC; --muted:#CFE3D2; --accent:#F2C14E; --accent2:#FF9E9E;
+    --good:#7BE8A8; --bad:#FFA3AB; --court:#F2C14E;
+    --on-accent:#33230A; --on-accent-chip:#33230A;
+    --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:radial-gradient(circle at 14% 12%, rgba(255,107,107,.85) 0 2.5px, rgba(255,107,107,.25) 5px, transparent 8px), radial-gradient(circle at 78% 8%, rgba(242,193,78,.9) 0 2.5px, rgba(242,193,78,.28) 5px, transparent 8px), radial-gradient(circle at 46% 26%, rgba(124,196,255,.85) 0 2.5px, rgba(124,196,255,.25) 5px, transparent 8px), radial-gradient(circle at 90% 38%, rgba(255,158,199,.85) 0 2.5px, rgba(255,158,199,.25) 5px, transparent 8px), radial-gradient(circle at 8% 52%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), radial-gradient(circle at 64% 62%, rgba(255,107,107,.8) 0 2.5px, rgba(255,107,107,.22) 5px, transparent 8px), radial-gradient(circle at 30% 80%, rgba(124,196,255,.8) 0 2.5px, rgba(124,196,255,.22) 5px, transparent 8px), radial-gradient(circle at 86% 88%, rgba(242,193,78,.85) 0 2.5px, rgba(242,193,78,.25) 5px, transparent 8px), repeating-linear-gradient(115deg, rgba(255,255,255,.028) 0 6px, transparent 6px 14px), radial-gradient(ellipse at 50% -12%, rgba(242,193,78,.14), transparent 55%);
+    --radius:16px; --radius-sm:12px; --card-border:1px solid rgba(242,193,78,.5); --card-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,248,236,.14);
+    --spot-bg:#D7263D; --spot-border:2px solid #F2C14E; --spot-fg:#FFF8EC; --spot-shadow:0 5px 12px rgba(0,0,0,.55);
+    --label-shadow:0 1px 3px #000;
+    --court-floor:#0A2417; --court-paint:#123B28; --court-line:#FFF3D6; --court-3p:#F2C14E; --court-board:#FFF8EC; --court-rim:#E5484D;
+    --nav-bg:#071F13; --nav-border:1px solid rgba(242,193,78,.4); --nav-fg:#CFE3D2; --nav-active:#F2C14E;
+    --toast-bg:#F2C14E; --toast-fg:#33230A; --chart-grid:#265C40;
+    --gold:#F2C14E; --tier-green:#7BE8A8; --tier-purple:#D0A8FF; --goal-low:#7FA88F;
+  }
   /* ===== 色違い: ジャンルの設定のうち、変わる値だけを上書きする ===== */
   html[data-skin="classic"][data-tone="blue"]{ /* ブルー */
     --accent:#3aa0ff; --accent2:#ff7a1a; --spot-bg:rgba(58,160,255,.9);
@@ -996,6 +1034,33 @@ function setSkinAttr(id, tone){
   html[data-skin="kirie"] .spot .dot{clip-path:polygon(50.0% 0.0%, 58.0% 20.1%, 75.0% 6.7%, 71.9% 28.1%, 93.3% 25.0%, 79.9% 42.0%, 100.0% 50.0%, 79.9% 58.0%, 93.3% 75.0%, 71.9% 71.9%, 75.0% 93.3%, 58.0% 79.9%, 50.0% 100.0%, 42.0% 79.9%, 25.0% 93.3%, 28.1% 71.9%, 6.7% 75.0%, 20.1% 58.0%, 0.0% 50.0%, 20.1% 42.0%, 6.7% 25.0%, 28.1% 28.1%, 25.0% 6.7%, 42.0% 20.1%);}
   html[data-skin="kirie"] .btn{border:2px solid #E8EEF9; box-shadow:3px 3px 0 rgba(6,14,32,.55);}
   html[data-skin="kirie"] h1{letter-spacing:.12em; font-weight:700;}
+  /* カジノ: スポットはポーカーチップ。縁に白い矩形(エッジスポット)を8つ回し、内側に白い円の線を引く。
+     見出しはカジノの看板らしくセリフ体で字間を広げ、ボタンはチップの破線縁取りにする */
+  html[data-skin="casino"] .spot .dot{
+    background:
+      radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%),
+      radial-gradient(circle at 50% 50%, transparent 0 63%, rgba(255,248,236,.95) 64% 67%, transparent 68%),
+      repeating-conic-gradient(from -8deg, #FFF8EC 0deg 16deg, #C8102E 16deg 45deg);
+  }
+  html[data-skin="casino"] h1{font-family:var(--font-head); letter-spacing:.14em; font-weight:700; color:#F2D98C; text-shadow:0 1px 6px rgba(227,181,5,.35);}
+  html[data-skin="casino"] .btn{border:2px dashed rgba(42,30,2,.65); box-shadow:inset 0 0 0 2px rgba(255,248,236,.35), 0 4px 12px rgba(0,0,0,.4);}
+  /* クリスマスツリー: スポットはオーナメントの玉。左上に光沢を入れた赤い玉に、金のキャップ(吊り下げ金具)を付ける。
+     ボタンは金のモールらしく破線で縁取る */
+  html[data-skin="xmastree"] .spot .dot{
+    position:relative;
+    background:
+      radial-gradient(circle at 32% 26%, rgba(255,233,233,.95) 0 12%, rgba(255,233,233,0) 30%),
+      radial-gradient(circle at 50% 42%, #E84A5F 0%, #C81E35 52%, #8E1224 100%);
+  }
+  html[data-skin="xmastree"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:-8px; width:15px; height:9px; margin-left:-7.5px;
+    border-radius:2px 2px 1px 1px; border:1px solid #8A6A14;
+    background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px);
+    box-shadow:0 1px 3px rgba(0,0,0,.5);
+  }
+  html[data-skin="xmastree"] .spot.small .dot::before{top:-7px; width:12px; height:8px; margin-left:-6px;}
+  html[data-skin="xmastree"] h1{letter-spacing:.05em; text-shadow:0 0 10px rgba(242,193,78,.35);}
+  html[data-skin="xmastree"] .btn{border:2px dashed rgba(51,35,10,.55); box-shadow:0 4px 12px rgba(0,0,0,.4);}
 
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%; overflow:hidden;}
@@ -4591,7 +4656,22 @@ var SKINS = [
     'left:15px;top:35px;width:22px;height:22px;background:#FFFFFF;clip-path:polygon(50% 0,58% 20%,75% 7%,72% 28%,93% 25%,80% 42%,100% 50%,80% 58%,93% 75%,72% 72%,75% 93%,58% 80%,50% 100%,42% 80%,25% 93%,28% 72%,7% 75%,20% 58%,0 50%,20% 42%,7% 25%,28% 28%,25% 7%,42% 20%)',
     'left:55px;top:41px;width:22px;height:22px;background:#FFFFFF;clip-path:polygon(50% 0,58% 20%,75% 7%,72% 28%,93% 25%,80% 42%,100% 50%,80% 58%,93% 75%,72% 72%,75% 93%,58% 80%,50% 100%,42% 80%,25% 93%,28% 72%,7% 75%,20% 58%,0 50%,20% 42%,7% 25%,28% 28%,25% 7%,42% 20%)',
     'right:13px;top:33px;width:22px;height:22px;background:#FFFFFF;clip-path:polygon(50% 0,58% 20%,75% 7%,72% 28%,93% 25%,80% 42%,100% 50%,80% 58%,93% 75%,72% 72%,75% 93%,58% 80%,50% 100%,42% 80%,25% 93%,28% 72%,7% 75%,20% 58%,0 50%,20% 42%,7% 25%,28% 28%,25% 7%,42% 20%)' ] },
-    tones: [{ id: 'standard', name: '標準', sw: ['#16294D', '#FFD166', '#1E3560'] }] }
+    tones: [{ id: 'standard', name: '標準', sw: ['#16294D', '#FFD166', '#1E3560'] }] },
+  { id: 'casino', name: 'カジノ', prev: { bg: 'radial-gradient(circle at 50% 62%, transparent 33px, rgba(227,181,5,.55) 34px 35px, transparent 36px), radial-gradient(circle, rgba(255,255,255,.05) 1px, transparent 1.6px) 0 0/12px 12px, #0B3D2E', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:6px;background:#0E4A37;border:1px solid rgba(227,181,5,.7);box-shadow:inset 0 0 0 2px rgba(227,181,5,.3)',
+    'left:16px;top:36px;width:20px;height:20px;border-radius:50%;border:2px solid #5E0716;background:radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%), radial-gradient(circle at 50% 50%, transparent 0 63%, rgba(255,248,236,.95) 64% 67%, transparent 68%), repeating-conic-gradient(from -8deg, #FFF8EC 0deg 16deg, #C8102E 16deg 45deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
+    'left:56px;top:42px;width:20px;height:20px;border-radius:50%;border:2px solid #5E0716;background:radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%), radial-gradient(circle at 50% 50%, transparent 0 63%, rgba(255,248,236,.95) 64% 67%, transparent 68%), repeating-conic-gradient(from -8deg, #FFF8EC 0deg 16deg, #C8102E 16deg 45deg);box-shadow:0 3px 6px rgba(0,0,0,.5)',
+    'right:14px;top:34px;width:20px;height:20px;border-radius:50%;border:2px solid #5E0716;background:radial-gradient(circle at 50% 50%, #A50D26 0 52%, transparent 53%), radial-gradient(circle at 50% 50%, transparent 0 63%, rgba(255,248,236,.95) 64% 67%, transparent 68%), repeating-conic-gradient(from -8deg, #FFF8EC 0deg 16deg, #C8102E 16deg 45deg);box-shadow:0 3px 6px rgba(0,0,0,.5)' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#0B3D2E', '#EABE0A', '#0E4A37'] }] },
+  { id: 'xmastree', name: 'クリスマスツリー', prev: { bg: 'radial-gradient(circle at 16% 20%, rgba(255,107,107,.95) 0 2px, transparent 4px), radial-gradient(circle at 70% 14%, rgba(242,193,78,.95) 0 2px, transparent 4px), radial-gradient(circle at 88% 44%, rgba(124,196,255,.9) 0 2px, transparent 4px), radial-gradient(circle at 34% 68%, rgba(255,158,199,.9) 0 2px, transparent 4px), repeating-linear-gradient(115deg, rgba(255,255,255,.04) 0 5px, transparent 5px 12px), #0C2B1C', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:8px;background:#123B28;border:1px solid rgba(242,193,78,.6)',
+    'left:22px;top:33px;width:8px;height:6px;border-radius:2px 2px 1px 1px;border:1px solid #8A6A14;background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px)',
+    'left:16px;top:38px;width:20px;height:20px;border-radius:50%;border:2px solid #F2C14E;background:radial-gradient(circle at 32% 26%, rgba(255,233,233,.95) 0 12%, rgba(255,233,233,0) 30%), radial-gradient(circle at 50% 42%, #E84A5F, #C81E35 52%, #8E1224);box-shadow:0 3px 6px rgba(0,0,0,.5)',
+    'left:62px;top:39px;width:8px;height:6px;border-radius:2px 2px 1px 1px;border:1px solid #8A6A14;background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px)',
+    'left:56px;top:44px;width:20px;height:20px;border-radius:50%;border:2px solid #F2C14E;background:radial-gradient(circle at 32% 26%, rgba(255,233,233,.95) 0 12%, rgba(255,233,233,0) 30%), radial-gradient(circle at 50% 42%, #E84A5F, #C81E35 52%, #8E1224);box-shadow:0 3px 6px rgba(0,0,0,.5)',
+    'right:20px;top:31px;width:8px;height:6px;border-radius:2px 2px 1px 1px;border:1px solid #8A6A14;background:repeating-linear-gradient(90deg, #E8C56A 0 2px, #B98F2E 2px 4px)',
+    'right:14px;top:36px;width:20px;height:20px;border-radius:50%;border:2px solid #F2C14E;background:radial-gradient(circle at 32% 26%, rgba(255,233,233,.95) 0 12%, rgba(255,233,233,0) 30%), radial-gradient(circle at 50% 42%, #E84A5F, #C81E35 52%, #8E1224);box-shadow:0 3px 6px rgba(0,0,0,.5)' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#0C2B1C', '#F2C14E', '#123B28'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
 function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
@@ -4642,7 +4722,9 @@ var SKIN_MINI_PROFILES = {
   snowdome:   { rx: 6, dot: 'snowball', line: '#DCEEFF', bgPrev: true },
   fireplace:  { rx: 3, dot: 'ember', line: '#F2D8BC', glow: true, bgPrev: true },
   gingerbread:{ rx: 5, dot: 'cookie', line: '#A97C46', bgPrev: true },
-  kirie:      { rx: 1, dot: 'kirie', line: '#E8EEF9', bgPrev: true, shape: 'star' }
+  kirie:      { rx: 1, dot: 'kirie', line: '#E8EEF9', bgPrev: true, shape: 'star' },
+  casino:     { rx: 3, dot: 'chip', line: '#E3C878', bgPrev: true },
+  xmastree:   { rx: 5, dot: 'ornament', line: '#E8C56A', bgPrev: true }
 };
 function skinMiniBg(sk, t){
   var p = SKIN_MINI_PROFILES[sk.id] || {};
@@ -4703,6 +4785,16 @@ function skinMiniSvg(sk, t){
         oct: [[-2,-5.5],[2,-5.5],[5.5,-2],[5.5,2],[2,5.5],[-2,5.5],[-5.5,2],[-5.5,-2]],
         star: [[0.0,-6.5],[1.0,-3.9],[3.3,-5.6],[2.8,-2.8],[5.6,-3.2],[3.9,-1.0],[6.5,0.0],[3.9,1.0],[5.6,3.2],[2.8,2.8],[3.3,5.6],[1.0,3.9],[0.0,6.5],[-1.0,3.9],[-3.2,5.6],[-2.8,2.8],[-5.6,3.2],[-3.9,1.0],[-6.5,0.0],[-3.9,-1.0],[-5.6,-3.3],[-2.8,-2.8],[-3.3,-5.6],[-1.0,-3.9]] }[p.shape];
       s += '<polygon points="'+rel.map(function(q){ return (pt[0]+q[0])+','+(pt[1]+q[1]); }).join(' ')+'" '+dotAttr+'/>';
+    } else if(p.dot === 'chip'){
+      // ポーカーチップ: 赤い円盤に、白い破線の縁(エッジスポット)と内側の白い円
+      s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" fill="#C8102E" stroke="#5E0716" stroke-width="1"/>'
+        + '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="4.1" fill="none" stroke="#FFF8EC" stroke-width="1.9" stroke-dasharray="1.61 1.61"/>'
+        + '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="2.7" fill="#A50D26" stroke="rgba(255,248,236,.9)" stroke-width=".6"/>';
+    } else if(p.dot === 'ornament'){
+      // オーナメントの玉: 金のキャップ+光沢のある赤い玉
+      s += '<rect x="'+(pt[0]-2.2)+'" y="'+(pt[1]-8)+'" width="4.4" height="2.8" rx=".6" fill="#E8C56A" stroke="#8A6A14" stroke-width=".5"/>'
+        + '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" fill="#C81E35" stroke="#F2C14E" stroke-width="1.2"/>'
+        + '<circle cx="'+(pt[0]-1.8)+'" cy="'+(pt[1]-1.9)+'" r="1.4" fill="#FFE9E9" opacity=".9"/>';
     } else {
       s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="5" '+dotAttr+'/>';
     }
