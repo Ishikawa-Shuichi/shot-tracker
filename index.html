@@ -30,7 +30,12 @@ var SKIN_TONE_IDS = {
   sunset: ['standard'],
   galaxy: ['violet', 'blue', 'pink', 'green'],
   candy: ['pink', 'mint', 'lemon', 'grape'],
-  christmas: ['tree', 'snow', 'gold', 'santa', 'illumi', 'aurora', 'knit', 'snowman']
+  christmas: ['tree', 'snow', 'gold', 'santa', 'illumi', 'aurora', 'knit', 'snowman'],
+  manga: ['standard'],
+  washi: ['standard'],
+  frosted: ['standard'],
+  notebook: ['standard'],
+  stained: ['standard']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
 var currentSkinId = 'classic';
@@ -40,7 +45,8 @@ var SKIN_FONTS = {
   pixel: 'family=DotGothic16', arcade: 'family=DotGothic16', famirpg: 'family=DotGothic16',
   arcade84: 'family=DotGothic16&family=Press+Start+2P', gbgreen: 'family=DotGothic16', scoreboard: 'family=DotGothic16', galaxy: 'family=DotGothic16',
   chalk: 'family=Yomogi', round: 'family=M+PLUS+Rounded+1c:wght@400;700;800', sakura: 'family=M+PLUS+Rounded+1c:wght@400;700;800', candy: 'family=M+PLUS+Rounded+1c:wght@400;700;800', christmas: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
-  jersey: 'family=Dela+Gothic+One'
+  jersey: 'family=Dela+Gothic+One', manga: 'family=Dela+Gothic+One',
+  washi: 'family=Shippori+Mincho:wght@500;700', notebook: 'family=Yomogi'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
 function toneIsKnown(id, t){ return skinIsKnown(id) && SKIN_TONE_IDS[id].indexOf(t) !== -1; }
@@ -85,7 +91,8 @@ function setSkinAttr(id, tone){
     /* 着せ替え(skin)で差し替える値。ここ(いつもの)の値は、着せ替え導入前の見た目と同じ */
     --on-accent:#111; --on-accent-chip:#fff;
     --font:-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif; --font-head:var(--font);
-    --bg-image:none; --radius:14px; --radius-sm:10px; --card-border:1px solid var(--line); --card-shadow:none;
+    --bg-image:none; --bg-size:auto; --bg-position:0 0; --bg-repeat:repeat;
+    --radius:14px; --radius-sm:10px; --card-border:1px solid var(--line); --card-shadow:none;
     --spot-ring:#fff; --spot-shade:#000; /* ドット風の丸だけが使う: 枠の色と影の色 */
     --spot-bg:rgba(255,122,26,.9); --spot-border:2px solid #fff; --spot-fg:#111; --spot-radius:50%; --spot-shadow:0 2px 6px rgba(0,0,0,.4);
     --label-fg:var(--fg); --label-shadow:0 1px 3px #000;
@@ -135,7 +142,21 @@ function setSkinAttr(id, tone){
     --fg:#2A1B0F; --muted:#4E3A28; --accent:#1E3A5F; --accent2:#B42318;
     --good:#15803D; --bad:#B42318; --court:#B42318;
     --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
-    --bg-image:repeating-linear-gradient(90deg, #E3B87F 0 38px, #C99A5E 38px 39px, #DCAE73 39px 77px, #C99A5E 77px 78px);
+    /* 床の板目に、コートの白線(ペイント+フリースローサークル/センターサークル+センターライン/3Pアーク/サイドライン)を描く */
+    --bg-image:
+      radial-gradient(circle at 50% 132px, transparent 0 29px, rgba(255,255,255,.7) 29px 32px, transparent 32px),
+      radial-gradient(circle at 50% 34%, transparent 0 104px, rgba(255,255,255,.7) 104px 107px, transparent 107px),
+      linear-gradient(180deg, transparent calc(34% - 1.5px), rgba(255,255,255,.7) calc(34% - 1.5px), rgba(255,255,255,.7) calc(34% + 1.5px), transparent calc(34% + 1.5px)),
+      radial-gradient(circle at 50% 114%, transparent 0 235px, rgba(255,255,255,.6) 235px 238px, transparent 238px),
+      linear-gradient(rgba(180,35,24,.18), rgba(180,35,24,.18)),
+      linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.75)),
+      linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.75)),
+      linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.75)),
+      linear-gradient(90deg, transparent 0 14px, rgba(255,255,255,.5) 14px 17px, transparent 17px calc(100% - 17px), rgba(255,255,255,.5) calc(100% - 17px) calc(100% - 14px), transparent calc(100% - 14px)),
+      repeating-linear-gradient(90deg, #E3B87F 0 38px, #C99A5E 38px 39px, #DCAE73 39px 77px, #C99A5E 77px 78px);
+    --bg-size:auto, auto, auto, auto, 170px 132px, 176px 3px, 3px 132px, 3px 132px, auto, auto;
+    --bg-position:0 0, 0 0, 0 0, 0 0, 50% 0, 50% 132px, calc(50% - 88px) 0, calc(50% + 85px) 0, 0 0, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
     --radius:12px; --radius-sm:8px; --card-border:1px solid #E2D3BD; --card-shadow:0 2px 0 rgba(90,60,30,.18);
     --spot-bg:#FFFFFF; --spot-border:3px solid #1E3A5F; --spot-fg:#1E3A5F; --spot-shadow:0 2px 4px rgba(42,27,15,.35);
     --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
@@ -334,6 +355,87 @@ function setSkinAttr(id, tone){
     --nav-bg:#0A1D13; --nav-border:1px solid #2C5B40; --nav-fg:#C4DCC8; --nav-active:#FFD166;
     --toast-bg:#FFD166; --toast-fg:#2A1503; --chart-grid:#26503A;
     --gold:#FFD166; --tier-green:#4BE08A; --tier-purple:#D0A8FF; --goal-low:#6E9377;
+  }
+  /* マンガ: 白地にハーフトーンの点描、太い黒の輪郭とベタ影。コマのように角ばって組む */
+  html[data-skin="manga"]{
+    --bg:#FFFDF5; --card:#FFFFFF; --card2:#F4F1E6; --line:#111111;
+    --fg:#111111; --muted:#4A4A44; --accent:#C2185B; --accent2:#1D4ED8;
+    --good:#146636; --bad:#C2185B; --court:#C2185B;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:radial-gradient(circle, rgba(0,0,0,.13) 1.2px, transparent 1.3px);
+    --bg-size:10px 10px;
+    --radius:4px; --radius-sm:3px; --card-border:3px solid #111111; --card-shadow:4px 4px 0 #111111;
+    --spot-bg:#FFFFFF; --spot-border:3px solid #111111; --spot-fg:#111111; --spot-shadow:3px 3px 0 #111111;
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFFDF5; --court-paint:#EFE9D8; --court-line:#111111; --court-3p:#C2185B; --court-board:#111111; --court-rim:#C2185B;
+    --nav-bg:#FFFFFF; --nav-border:3px solid #111111; --nav-fg:#4A4A44; --nav-active:#C2185B;
+    --toast-bg:#111111; --toast-fg:#FFFFFF; --chart-grid:#E3DECF;
+    --gold:#9A5B00; --tier-green:#146636; --tier-purple:#6D28D9; --goal-low:#A8A294;
+  }
+  /* 和紙: 生成りの紙に墨と朱。明朝体と、はんこのような朱の丸で組む */
+  html[data-skin="washi"]{
+    --bg:#F5EEDD; --card:#FFFDF6; --card2:#F1E7D0; --line:#D8C9A8;
+    --fg:#2E2A24; --muted:#5F5546; --accent:#A93B2A; --accent2:#2F4B7C;
+    --good:#2E6B34; --bad:#A93B2A; --court:#A93B2A;
+    --on-accent:#FFF8EC; --on-accent-chip:#FFF8EC;
+    --font:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --font-head:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --bg-image:repeating-linear-gradient(0deg, rgba(138,123,92,.05) 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, rgba(138,123,92,.04) 0 1px, transparent 1px 7px), radial-gradient(ellipse at 50% 0%, rgba(255,252,240,.7), transparent 60%);
+    --radius:6px; --radius-sm:4px; --card-border:1px solid #D8C9A8; --card-shadow:0 2px 6px rgba(95,85,70,.15);
+    --spot-bg:#A93B2A; --spot-border:2px solid #FFFDF6; --spot-fg:#FFF8EC; --spot-shadow:0 1px 4px rgba(46,42,36,.35);
+    --label-shadow:0 0 3px #F5EEDD, 0 0 2px #F5EEDD;
+    --court-floor:#FBF6E9; --court-paint:#EFE3C8; --court-line:#8A7B5C; --court-3p:#A93B2A; --court-board:#2E2A24; --court-rim:#A93B2A;
+    --nav-bg:#FFFDF6; --nav-border:3px double #A08C66; --nav-fg:#5F5546; --nav-active:#A93B2A;
+    --toast-bg:#2E2A24; --toast-fg:#F5EEDD; --chart-grid:#E4D9BE;
+    --gold:#8A5A00; --tier-green:#2E6B34; --tier-purple:#5B4A8A; --goal-low:#B4A888;
+  }
+  /* すりガラス: パステルのにじみの上に、半透明の白いガラスカードを重ねる(ぼかしは下の専用ルール) */
+  html[data-skin="frosted"]{
+    --bg:#E8F0FA; --card:rgba(255,255,255,.55); --card2:rgba(255,255,255,.45); --line:rgba(255,255,255,.7);
+    --fg:#1B2A44; --muted:#3F5069; --accent:#6D28D9; --accent2:#0B6E8C;
+    --good:#146636; --bad:#C2185B; --court:#E8590C;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --bg-image:radial-gradient(circle at 15% 10%, rgba(255,183,213,.75), transparent 55%), radial-gradient(circle at 85% 15%, rgba(147,197,253,.8), transparent 55%), radial-gradient(circle at 80% 85%, rgba(167,243,208,.75), transparent 55%), radial-gradient(circle at 10% 90%, rgba(221,214,254,.8), transparent 55%), linear-gradient(160deg, #FDF4FF, #E0F2FE 55%, #ECFDF5);
+    --radius:20px; --radius-sm:14px; --card-border:1px solid rgba(255,255,255,.75); --card-shadow:0 8px 24px rgba(59,89,152,.18);
+    --spot-bg:rgba(255,255,255,.65); --spot-border:2px solid #FFFFFF; --spot-fg:#4C1D95; --spot-shadow:0 4px 12px rgba(59,89,152,.25);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:rgba(255,255,255,.35); --court-paint:rgba(255,255,255,.5); --court-line:#7C93B8; --court-3p:#6D28D9; --court-board:#1B2A44; --court-rim:#E8590C;
+    --nav-bg:rgba(255,255,255,.6); --nav-border:1px solid rgba(255,255,255,.75); --nav-fg:#3F5069; --nav-active:#6D28D9;
+    --toast-bg:#1B2A44; --toast-fg:#FFFFFF; --chart-grid:rgba(124,147,184,.35);
+    --gold:#9A5B00; --tier-green:#146636; --tier-purple:#6D28D9; --goal-low:#93A5C0;
+  }
+  /* 方眼ノート: 青い方眼と赤い余白線のノートに、手書き風の字。スポットは赤ペンで丸をした形 */
+  html[data-skin="notebook"]{
+    --bg:#FDFEFF; --card:#FFFFFF; --card2:#F0F6FF; --line:#B9D2F2;
+    --fg:#1E2A44; --muted:#4A5A78; --accent:#1D4ED8; --accent2:#C2185B;
+    --good:#146636; --bad:#C2185B; --court:#E8590C;
+    --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF;
+    --font:"Yomogi","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:linear-gradient(90deg, transparent 0 34px, rgba(220,38,38,.35) 34px 36px, transparent 36px), linear-gradient(rgba(59,130,246,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,.18) 1px, transparent 1px);
+    --bg-size:100% 100%, 24px 24px, 24px 24px;
+    --radius:6px; --radius-sm:4px; --card-border:2px solid #B9D2F2; --card-shadow:0 2px 0 rgba(29,78,216,.12);
+    --spot-bg:#FFFFFF; --spot-border:3px solid #D61C4E; --spot-fg:#B3122B; --spot-shadow:0 1px 3px rgba(30,42,68,.18);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFFFFF; --court-paint:#EAF2FF; --court-line:#7FA8E0; --court-3p:#1D4ED8; --court-board:#1E2A44; --court-rim:#D61C4E;
+    --nav-bg:#FFFFFF; --nav-border:2px solid #B9D2F2; --nav-fg:#4A5A78; --nav-active:#1D4ED8;
+    --toast-bg:#1E2A44; --toast-fg:#FFFFFF; --chart-grid:#DCE9FA;
+    --gold:#9A5B00; --tier-green:#146636; --tier-purple:#6D28D9; --goal-low:#A9BCD9;
+  }
+  /* ステンドグラス: 暗い地に宝石色のにじみ。カードは黒い鉛の枠で区切る */
+  html[data-skin="stained"]{
+    --bg:#101018; --card:#1B1B28; --card2:#26263A; --line:#0B0B10;
+    --fg:#F5EFE0; --muted:#C9BFA8; --accent:#FFB020; --accent2:#4DE3C2;
+    --good:#5CF2B8; --bad:#FF7A9E; --court:#FFB020;
+    --on-accent:#241A02; --on-accent-chip:#241A02;
+    --bg-image:conic-gradient(from 20deg at 20% 15%, rgba(255,91,110,.20), rgba(255,176,32,.16), rgba(77,227,194,.16), rgba(91,140,255,.20), rgba(255,91,110,.20)), conic-gradient(from 200deg at 85% 80%, rgba(91,140,255,.18), rgba(195,160,255,.16), rgba(255,176,32,.14), rgba(77,227,194,.16), rgba(91,140,255,.18));
+    --radius:8px; --radius-sm:6px; --card-border:3px solid #0B0B10; --card-shadow:0 0 0 1px #3A3A52, 0 6px 16px rgba(0,0,0,.5);
+    --spot-bg:#FFB020; --spot-border:3px solid #0B0B10; --spot-fg:#241A02; --spot-shadow:0 0 12px rgba(255,176,32,.45);
+    --label-shadow:1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000;
+    --court-floor:#14141F; --court-paint:#26263A; --court-line:#F5EFE0; --court-3p:#4DE3C2; --court-board:#F5EFE0; --court-rim:#FF5B6E;
+    --nav-bg:#14141F; --nav-border:3px solid #0B0B10; --nav-fg:#C9BFA8; --nav-active:#FFB020;
+    --toast-bg:#FFB020; --toast-fg:#241A02; --chart-grid:#2E2E44;
+    --gold:#FFC53D; --tier-green:#5CF2B8; --tier-purple:#C3A0FF; --goal-low:#6E6E8A;
   }
   /* ===== 色違い: ジャンルの設定のうち、変わる値だけを上書きする ===== */
   html[data-skin="classic"][data-tone="blue"]{ /* ブルー */
@@ -619,10 +721,22 @@ function setSkinAttr(id, tone){
   html[data-skin="jersey"] h1,
   html[data-skin="jersey"] .card > b,
   html[data-skin="jersey"] .card > .row > b{font-family:var(--font-head); font-weight:400; letter-spacing:.02em;}
+  /* マンガ: 見出しは太い字、ボタンもコマのように黒枠+ベタ影にする */
+  html[data-skin="manga"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.02em;}
+  html[data-skin="manga"] .btn{border:2px solid #111111; box-shadow:3px 3px 0 #111111;}
+  /* 和紙: 見出しは字間を広げて、掛け軸の題字のように */
+  html[data-skin="washi"] h1{letter-spacing:.12em; font-weight:700;}
+  /* すりガラス: カードとタブバーとシートの後ろをぼかして、にじんだ色が透けるようにする */
+  html[data-skin="frosted"] .card, html[data-skin="frosted"] nav, html[data-skin="frosted"] .sheet{
+    -webkit-backdrop-filter:blur(12px) saturate(1.4); backdrop-filter:blur(12px) saturate(1.4);}
+  /* ステンドグラス: カードの表面に斜めの艶を入れて、色ガラスの光り方に寄せる */
+  html[data-skin="stained"] .card{background-image:linear-gradient(160deg, rgba(255,255,255,.06), transparent 45%);}
 
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%; overflow:hidden;}
-  body{background:var(--bg); background-image:var(--bg-image); color:var(--fg); font-family:var(--font);
+  body{background:var(--bg); background-image:var(--bg-image); background-size:var(--bg-size);
+    background-position:var(--bg-position); background-repeat:var(--bg-repeat);
+    color:var(--fg); font-family:var(--font);
     display:flex; flex-direction:column;}
   header{flex:0 0 auto; padding:14px 16px 8px; display:flex; align-items:center; gap:10px;}
   header .who{font-size:13px; color:var(--muted);}
@@ -4116,7 +4230,37 @@ var SKINS = [
     'left:16px;top:32px;width:22px;height:22px;border-radius:50%;background:#C8102E;border:2px solid #FFD166',
     'left:56px;top:38px;width:22px;height:22px;border-radius:50%;background:#C8102E;border:2px solid #FFD166',
     'right:14px;top:30px;width:22px;height:22px;border-radius:50%;background:#C8102E;border:2px solid #FFD166' ] },
-    tones: [{ id: 'tree', name: 'ツリー', sw: ['#0C241A', '#FF8585', '#123324'] }, { id: 'snow', name: '雪', sw: ['#F4F9FC', '#0E6BA8', '#FFFFFF'] }, { id: 'gold', name: 'ゴールド', sw: ['#0B1026', '#FFC53D', '#131A38'] }, { id: 'santa', name: 'サンタ', sw: ['#260A10', '#FF9E9E', '#38121B'] }, { id: 'illumi', name: 'イルミネーション', sw: ['#0A0A2E', '#6FE7FF', '#14143D'] }, { id: 'aurora', name: 'オーロラ', sw: ['#041A1A', '#4CF2B0', '#0A2A28'] }, { id: 'knit', name: 'ニット', sw: ['#FBF3E4', '#B3122B', '#FFFFFF'] }, { id: 'snowman', name: 'ゆきだるま', sw: ['#EEF7FF', '#0B5FA5', '#FFFFFF'] }] }
+    tones: [{ id: 'tree', name: 'ツリー', sw: ['#0C241A', '#FF8585', '#123324'] }, { id: 'snow', name: '雪', sw: ['#F4F9FC', '#0E6BA8', '#FFFFFF'] }, { id: 'gold', name: 'ゴールド', sw: ['#0B1026', '#FFC53D', '#131A38'] }, { id: 'santa', name: 'サンタ', sw: ['#260A10', '#FF9E9E', '#38121B'] }, { id: 'illumi', name: 'イルミネーション', sw: ['#0A0A2E', '#6FE7FF', '#14143D'] }, { id: 'aurora', name: 'オーロラ', sw: ['#041A1A', '#4CF2B0', '#0A2A28'] }, { id: 'knit', name: 'ニット', sw: ['#FBF3E4', '#B3122B', '#FFFFFF'] }, { id: 'snowman', name: 'ゆきだるま', sw: ['#EEF7FF', '#0B5FA5', '#FFFFFF'] }] },
+  { id: 'manga', name: 'マンガ', prev: { bg: 'radial-gradient(circle, rgba(0,0,0,.16) 1.2px, transparent 1.3px) 0 0/10px 10px, #FFFDF5', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#FFFFFF;border:3px solid #111111;box-shadow:3px 3px 0 #111111',
+    'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #111111;box-shadow:2px 2px 0 #111111',
+    'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #111111;box-shadow:2px 2px 0 #111111',
+    'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #111111;box-shadow:2px 2px 0 #111111' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#FFFDF5', '#C2185B', '#FFFFFF'] }] },
+  { id: 'washi', name: '和紙', prev: { bg: 'repeating-linear-gradient(0deg, rgba(138,123,92,.08) 0 1px, transparent 1px 5px), #F5EEDD', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:3px;background:#FFFDF6;border:1px solid #D8C9A8',
+    'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#A93B2A;border:2px solid #FFFDF6',
+    'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#A93B2A;border:2px solid #FFFDF6',
+    'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#A93B2A;border:2px solid #FFFDF6' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#F5EEDD', '#A93B2A', '#FFFDF6'] }] },
+  { id: 'frosted', name: 'すりガラス', prev: { bg: 'radial-gradient(circle at 15% 10%, rgba(255,183,213,.9), transparent 60%), radial-gradient(circle at 85% 20%, rgba(147,197,253,.95), transparent 60%), radial-gradient(circle at 80% 90%, rgba(167,243,208,.9), transparent 60%), linear-gradient(160deg,#FDF4FF,#E0F2FE)', parts: [
+    'left:6px;right:6px;top:6px;height:20px;border-radius:10px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9)',
+    'left:16px;top:36px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.65);border:2px solid #FFFFFF',
+    'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.65);border:2px solid #FFFFFF',
+    'right:14px;top:34px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.65);border:2px solid #FFFFFF' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#E8F0FA', '#6D28D9', '#FFFFFF'] }] },
+  { id: 'notebook', name: '方眼ノート', prev: { bg: 'linear-gradient(90deg, transparent 0 26px, rgba(220,38,38,.4) 26px 28px, transparent 28px), linear-gradient(rgba(59,130,246,.28) 1px, transparent 1px) 0 0/16px 16px, linear-gradient(90deg, rgba(59,130,246,.28) 1px, transparent 1px) 0 0/16px 16px, #FDFEFF', parts: [
+    'left:34px;right:6px;top:6px;height:16px;border-radius:3px;background:#FFFFFF;border:2px solid #B9D2F2',
+    'left:40px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #D61C4E',
+    'left:76px;top:40px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #D61C4E',
+    'right:12px;top:30px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #D61C4E' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#FDFEFF', '#1D4ED8', '#FFFFFF'] }] },
+  { id: 'stained', name: 'ステンドグラス', prev: { bg: 'conic-gradient(from 20deg at 25% 20%, rgba(255,91,110,.55), rgba(255,176,32,.5), rgba(77,227,194,.5), rgba(91,140,255,.55), rgba(255,91,110,.55)), #101018', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#1B1B28;border:3px solid #0B0B10',
+    'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFB020;border:3px solid #0B0B10;box-shadow:0 0 8px rgba(255,176,32,.6)',
+    'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#FFB020;border:3px solid #0B0B10;box-shadow:0 0 8px rgba(255,176,32,.6)',
+    'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#FFB020;border:3px solid #0B0B10;box-shadow:0 0 8px rgba(255,176,32,.6)' ] },
+    tones: [{ id: 'standard', name: '標準', sw: ['#101018', '#FFB020', '#1B1B28'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
 function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
@@ -4150,7 +4294,12 @@ var SKIN_MINI_PROFILES = {
   sunset:     { rx: 4, dot: 'fill', bgPrev: true },
   galaxy:     { rx: 3, dot: 'ring', glow: true },
   candy:      { rx: 6, dot: 'fill', headerStroke: true },
-  christmas:  { rx: 6, dot: 'fill' }
+  christmas:  { rx: 6, dot: 'fill' },
+  manga:      { rx: 1, dot: 'inkring', line: '#111111', bgPrev: true },
+  washi:      { rx: 3, dot: 'fill', line: '#8A7B5C', bgPrev: true },
+  frosted:    { rx: 6, dot: 'fill', bgPrev: true },
+  notebook:   { rx: 3, dot: 'redring', line: '#B9D2F2', bgPrev: true },
+  stained:    { rx: 2, dot: 'leadfill', line: '#0B0B10', bgPrev: true }
 };
 function skinMiniBg(sk, t){
   var p = SKIN_MINI_PROFILES[sk.id] || {};
@@ -4189,7 +4338,10 @@ function skinMiniSvg(sk, t){
     ringbg: 'fill="'+bg+'" stroke="'+ac+'" stroke-width="2"',
     ink:    'fill="'+ac+'"',
     paper:  'fill="'+sf+'" stroke="'+ac+'" stroke-width="2"',
-    jersey: 'fill="'+ac+'" stroke="'+sf+'" stroke-width="2"'
+    jersey: 'fill="'+ac+'" stroke="'+sf+'" stroke-width="2"',
+    inkring: 'fill="#FFFFFF" stroke="#111111" stroke-width="2.5"',
+    redring: 'fill="#FFFFFF" stroke="#D61C4E" stroke-width="2.5"',
+    leadfill: 'fill="'+ac+'" stroke="#0B0B10" stroke-width="2.5"'
   }[p.dot] || ('fill="'+ac+'" stroke="#FFFFFF" stroke-width="1.5"');
   [[30, 29], [50, 43], [88, 30]].forEach(function(pt){
     if(p.glow) s += '<circle cx="'+pt[0]+'" cy="'+pt[1]+'" r="7.5" fill="'+(p.dot === 'ring2' ? sf : ac)+'" opacity=".3"/>';
