@@ -13,6 +13,8 @@ var TONE_STORAGE_KEY = 'tone_v1';   // ジャンルの中の色違い
 // 全員に出すときは SKIN_TESTER_IDS を null にする。IDはサーバー側の運営IDと同じ(すでに公開リポジトリにある値)。
 // 起動時の控え描画はこのスクリプトより前の位置では走らないよう、必ずここ(<head>)に置く
 var SKIN_TESTER_IDS = ['Ub47dc7fc4f136b8bd1551dbb2df86d68'];
+// きせかえを選んでいない人のデフォルトは「体育館の床」。選んだ人の保存済みの選択は上書きしない
+var DEFAULT_SKIN_ID = 'hardwood';
 // ジャンルごとの色違いの一覧。先頭が標準(標準は html に印を付けない)。見本と名前は下のメインスクリプトの SKINS にある
 var SKIN_TONE_IDS = {
   classic: ['orange', 'blue', 'green', 'pink', 'purple', 'red', 'yellow', 'teal'],
@@ -57,8 +59,8 @@ var SKIN_TONE_IDS = {
   matsuri: ['night', 'dusk', 'aizome']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
-var currentSkinId = 'classic';
-var currentToneId = 'orange';
+var currentSkinId = DEFAULT_SKIN_ID;
+var currentToneId = SKIN_TONE_IDS[DEFAULT_SKIN_ID][0];
 var skinFontLoaded = {};
 var SKIN_FONTS = {
   pixel: 'family=DotGothic16', arcade: 'family=DotGothic16', famirpg: 'family=DotGothic16',
@@ -83,7 +85,7 @@ var SKIN_FONTS = {
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
 function toneIsKnown(id, t){ return skinIsKnown(id) && SKIN_TONE_IDS[id].indexOf(t) !== -1; }
 function setSkinAttr(id, tone){
-  if(!skinIsKnown(id)) id = 'classic';
+  if(!skinIsKnown(id)) id = DEFAULT_SKIN_ID;
   if(!toneIsKnown(id, tone)) tone = SKIN_TONE_IDS[id][0];
   currentSkinId = id; currentToneId = tone;
   var root = document.documentElement;
@@ -99,9 +101,9 @@ function setSkinAttr(id, tone){
   }
 }
 (function(){
-  var s = 'classic', t = '';
-  try{ s = localStorage.getItem(SKIN_STORAGE_KEY) || 'classic'; t = localStorage.getItem(TONE_STORAGE_KEY) || ''; }catch(e){}
-  if(!skinIsKnown(s)){ s = 'classic'; t = ''; } // 知らないジャンルが保存されていたら、色違いの値も使わない
+  var s = DEFAULT_SKIN_ID, t = '';
+  try{ s = localStorage.getItem(SKIN_STORAGE_KEY) || DEFAULT_SKIN_ID; t = localStorage.getItem(TONE_STORAGE_KEY) || ''; }catch(e){}
+  if(!skinIsKnown(s)){ s = DEFAULT_SKIN_ID; t = ''; } // 知らないジャンルが保存されていたら、色違いの値も使わない
   setSkinAttr(s, t);
 })();
 </script>
@@ -5250,9 +5252,9 @@ function syncSkinAccess(){
   var ok = skinAllowed();
   var card = document.getElementById('skinCard');
   if(card) card.classList.toggle('hidden', !ok);
-  // 対象外の人の端末に着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)「いつもの」に戻す
-  if(!ok && (currentSkinId !== 'classic' || currentToneId !== SKIN_TONE_IDS.classic[0])){
-    setSkinAttr('classic', '');
+  // 対象外の人の端末に着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)デフォルト(体育館の床)に戻す
+  if(!ok && (currentSkinId !== DEFAULT_SKIN_ID || currentToneId !== SKIN_TONE_IDS[DEFAULT_SKIN_ID][0])){
+    setSkinAttr(DEFAULT_SKIN_ID, '');
     try{ localStorage.removeItem(SKIN_STORAGE_KEY); localStorage.removeItem(TONE_STORAGE_KEY); }catch(e){}
   }
 }
