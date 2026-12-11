@@ -700,15 +700,40 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(toneAttr(d), 'blue');
   });
 
-  await test('着せ替え(試験期間): 対象のID以外には、カードが隠れ、端末に残っていた着せ替えもデフォルト(体育館の床)に戻る。対象のIDだけカードが出る', async () => {
-    const c = await boot({ localStorage: { skin_v1: 'pixel', tone_v1: 'pink' } }); // 対象外のID(Uself)で、着せ替えが残っている端末
-    assert.ok(c.el('skinCard').classList.contains('hidden'), '対象外の人にカードが出ている');
-    assert.strictEqual(skinAttr(c), 'hardwood', '対象外の人がデフォルト(体育館の床)になっていない');
-    assert.strictEqual(toneAttr(c), null, '対象外の人に色違いが残っている');
+  await test('着せ替え(一般ユーザー): カードは出るが選択肢は「体育館の床」と「いつもの」の2択だけ。2択以外の保存はデフォルトに戻り、色違いは標準色に寄る', async () => {
+    const c = await boot({ localStorage: { skin_v1: 'pixel', tone_v1: 'pink' } }); // 一般ユーザー(Uself)で、2択以外の着せ替えが残っている端末
+    assert.ok(!c.el('skinCard').classList.contains('hidden'), '一般ユーザーにカードが出ていない');
+    assert.strictEqual(skinAttr(c), 'hardwood', '2択以外の保存がデフォルト(体育館の床)に戻っていない');
+    assert.strictEqual(toneAttr(c), null, '一般ユーザーに色違いが残っている');
     assert.strictEqual(c.store.get('skin_v1'), undefined);
     assert.strictEqual(c.store.get('tone_v1'), undefined);
-    c.run("SKIN_TESTER_IDS.push('Uself'); syncSkinAccess()");
-    assert.ok(!c.el('skinCard').classList.contains('hidden'), '対象のIDなのにカードが出ない');
+    // ピッカーは2択だけ(体育館の床→いつもの の順)
+    await tapEl(c.el('skinOpenBtn'));
+    assert.deepStrictEqual(sheetBtns(c).map((b) => b.dataset.skin), ['hardwood', 'classic'], '一般ユーザーの選択肢が2択でない');
+    assert.strictEqual(genreBtn(c, 'hardwood')._attrs['aria-pressed'], 'true');
+    // 「いつもの」をタップすると色選択を挟まず黒×オレンジに切り替わり、シートが閉じる
+    await tapEl(genreBtn(c, 'classic'));
+    assert.strictEqual(c.ctx.currentSkinId, 'classic');
+    assert.strictEqual(c.ctx.currentToneId, 'orange');
+    assert.strictEqual(skinAttr(c), null, '「いつもの」の標準色は印なしのはず');
+    assert.strictEqual(c.store.get('skin_v1'), 'classic');
+    assert.strictEqual(c.store.get('tone_v1'), 'orange');
+    assert.ok(!isOpen(c), '2択を選んだらシートが閉じる');
+    assert.strictEqual(c.el('skinNowName').textContent, 'いつもの');
+    // 体育館の床に戻せる
+    await tapEl(c.el('skinOpenBtn'));
+    await tapEl(genreBtn(c, 'hardwood'));
+    assert.strictEqual(skinAttr(c), 'hardwood');
+    assert.strictEqual(c.store.get('skin_v1'), 'hardwood');
+    // 「いつもの」の色違いが保存されていたら黒×オレンジの標準色に寄る
+    const d = await boot({ localStorage: { skin_v1: 'classic', tone_v1: 'blue' } });
+    assert.strictEqual(d.ctx.currentSkinId, 'classic');
+    assert.strictEqual(d.ctx.currentToneId, 'orange', '一般ユーザーの「いつもの」が黒×オレンジに寄っていない');
+    assert.strictEqual(d.store.get('tone_v1'), 'orange');
+    // 運営IDになると全ジャンルが出る
+    c.run("SKIN_TESTER_IDS.push('Uself')");
+    await tapEl(c.el('skinOpenBtn'));
+    assert.strictEqual(sheetBtns(c).length, c.run('SKINS.length'), '運営に全ジャンルが出ていない');
   });
 
   await test('着せ替え: 「変える」でシートが開き、ジャンル→色の順に選べる。選ぶとその場で変わり端末に保存され、通信は発生しない', async () => {

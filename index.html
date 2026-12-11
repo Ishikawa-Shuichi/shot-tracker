@@ -9,12 +9,15 @@
 <script>
 var SKIN_STORAGE_KEY = 'skin_v1';   // ジャンル
 var TONE_STORAGE_KEY = 'tone_v1';   // ジャンルの中の色違い
-// 公開前の試験期間: 「きせかえ」は下のIDの人にだけ出す(他の人には、カードも見た目の切り替えも出ない)。
-// 全員に出すときは SKIN_TESTER_IDS を null にする。IDはサーバー側の運営IDと同じ(すでに公開リポジトリにある値)。
+// 「きせかえ」は全員に出すが、一般ユーザーの選択肢は下の PUBLIC_SKIN_IDS の2択だけ。
+// 他の全ジャンルは下のIDの人(運営)だけに表示する。SKIN_TESTER_IDS を null にすると全ジャンルが全員に出る。
+// IDはサーバー側の運営IDと同じ(すでに公開リポジトリにある値)。
 // 起動時の控え描画はこのスクリプトより前の位置では走らないよう、必ずここ(<head>)に置く
 var SKIN_TESTER_IDS = ['Ub47dc7fc4f136b8bd1551dbb2df86d68'];
 // きせかえを選んでいない人のデフォルトは「体育館の床」。選んだ人の保存済みの選択は上書きしない
 var DEFAULT_SKIN_ID = 'hardwood';
+// 一般ユーザーが選べるのはこの2択だけ(デフォルトの「体育館の床」と、従来の黒×オレンジ「いつもの」)
+var PUBLIC_SKIN_IDS = ['hardwood', 'classic'];
 // ジャンルごとの色違いの一覧。先頭が標準(標準は html に印を付けない)。見本と名前は下のメインスクリプトの SKINS にある
 var SKIN_TONE_IDS = {
   classic: ['orange', 'blue', 'green', 'pink', 'purple', 'red', 'yellow', 'teal'],
@@ -5245,17 +5248,26 @@ var SKINS = [
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
 function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
-function skinAllowed(){
+function skinIsTester(){
   return SKIN_TESTER_IDS === null || !!(state.user && SKIN_TESTER_IDS.indexOf(state.user.userId) !== -1);
 }
+// ピッカーに出すジャンル。運営は全ジャンル、一般ユーザーは PUBLIC_SKIN_IDS の2択だけ
+function visibleSkins(){
+  if(skinIsTester()) return SKINS;
+  return PUBLIC_SKIN_IDS.map(function(id){ return skinById(id); });
+}
 function syncSkinAccess(){
-  var ok = skinAllowed();
   var card = document.getElementById('skinCard');
-  if(card) card.classList.toggle('hidden', !ok);
-  // 対象外の人の端末に着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)デフォルト(体育館の床)に戻す
-  if(!ok && (currentSkinId !== DEFAULT_SKIN_ID || currentToneId !== SKIN_TONE_IDS[DEFAULT_SKIN_ID][0])){
+  if(card) card.classList.remove('hidden'); // きせかえカードは全員に出す(一般ユーザーは2択)
+  if(!state.user || skinIsTester()) return; // 本人確認前と運営は、保存済みの選択に触らない
+  // 一般ユーザーの端末に2択以外の着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)デフォルト(体育館の床)に戻す。
+  // 「いつもの」の色違いが残っていたら、黒×オレンジの標準色に寄せる
+  if(PUBLIC_SKIN_IDS.indexOf(currentSkinId) === -1){
     setSkinAttr(DEFAULT_SKIN_ID, '');
     try{ localStorage.removeItem(SKIN_STORAGE_KEY); localStorage.removeItem(TONE_STORAGE_KEY); }catch(e){}
+  } else if(currentToneId !== SKIN_TONE_IDS[currentSkinId][0]){
+    setSkinAttr(currentSkinId, '');
+    try{ localStorage.setItem(TONE_STORAGE_KEY, currentToneId); }catch(e){}
   }
 }
 // 色違いの見本: 3色を並べただけでは実際の色使いが伝わらないため、そのトーンの色で描いた
@@ -5431,7 +5443,7 @@ function skinMiniSvg(sk, t){
 function skinMiniHtml(sk, t){
   return '<span class="skin-prev skin-mini tone-mini" aria-hidden="true" style="background:'+skinMiniBg(sk, t)+'">'+skinMiniSvg(sk, t)+'</span>';
 }
-function skinLabel(sk, t){ return sk.tones.length > 1 ? sk.name + '／' + t.name : sk.name; }
+function skinLabel(sk, t){ return sk.tones.length > 1 && skinIsTester() ? sk.name + '／' + t.name : sk.name; }
 // 設定のカード: いまの見た目の見本と名前
 function renderSkinNow(){
   var sk = skinById(currentSkinId), t = toneById(sk, currentToneId);
@@ -5450,18 +5462,20 @@ function renderSkinSheet(){
     title.textContent = 'きせかえのジャンル';
     back.classList.add('hidden');
     grid.className = 'skin-grid';
-    SKINS.forEach(function(sk){
+    visibleSkins().forEach(function(sk){
       var on = sk.id === currentSkinId;
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'skin-opt'; b.dataset.skin = sk.id;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      var sub = on ? '✓ 使用中' : (sk.tones.length > 1 ? '色 ' + sk.tones.length + '種' : 'タップで変える');
+      // 色違いを選べるのは運営だけ。一般ユーザーは2択をタップでそのまま切り替える
+      var canPickTone = sk.tones.length > 1 && skinIsTester();
+      var sub = on ? '✓ 使用中' : (canPickTone ? '色 ' + sk.tones.length + '種' : 'タップで変える');
       b.innerHTML = '<span class="skin-prev" aria-hidden="true" style="background:'+sk.prev.bg+'">'
         + sk.prev.parts.map(function(p){ return '<i style="'+p+'"></i>'; }).join('') + '</span>'
         + '<span class="skin-name">'+esc(sk.name)+'</span>'
-        + '<span class="skin-state">'+sub+(on && sk.tones.length > 1 ? '(' + esc(toneById(sk, currentToneId).name) + ')' : '')+'</span>';
+        + '<span class="skin-state">'+sub+(on && canPickTone ? '(' + esc(toneById(sk, currentToneId).name) + ')' : '')+'</span>';
       onTap(b, function(){
-        if(sk.tones.length > 1){ skinSheetFamily = sk; renderSkinSheet(); return; }
+        if(canPickTone){ skinSheetFamily = sk; renderSkinSheet(); return; }
         applySkin(sk.id, sk.tones[0].id);
         toast('🎨 きせかえを「'+sk.name+'」にしました');
         closeSkinSheet();
