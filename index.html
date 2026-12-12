@@ -59,7 +59,8 @@ var SKIN_TONE_IDS = {
   hunter: ['green', 'black', 'crimson'],
   iseven: ['home', 'away', 'night'],
   guild: ['tavern', 'mage', 'forest'],
-  matsuri: ['night', 'dusk', 'aizome']
+  matsuri: ['night', 'dusk', 'aizome'],
+  proteam: ['lal', 'atl', 'bos', 'bkn', 'cha', 'chi', 'cle', 'det', 'ind', 'mia', 'mil', 'nyk', 'orl', 'phi', 'tor', 'was', 'dal', 'den', 'gsw', 'hou', 'lac', 'mem', 'min', 'nop', 'okc', 'phx', 'por', 'sac', 'sas', 'uta']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
 var currentSkinId = DEFAULT_SKIN_ID;
@@ -83,7 +84,8 @@ var SKIN_FONTS = {
   iseven: 'family=Dela+Gothic+One',
   guild: 'family=Potta+One',
   official: 'family=Inter:wght@400;600;700;800',
-  matsuri: 'family=RocknRoll+One'
+  matsuri: 'family=RocknRoll+One',
+  proteam: 'family=Dela+Gothic+One'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
 function toneIsKnown(id, t){ return skinIsKnown(id) && SKIN_TONE_IDS[id].indexOf(t) !== -1; }
@@ -211,6 +213,24 @@ function setSkinAttr(id, tone){
     --court-floor:#FFFFFF; --court-paint:#E8ECF5; --court-line:#9AA6C2; --court-3p:#0E1F47; --court-board:#0E1F47; --court-rim:#D97706;
     --nav-bg:#0E1F47; --nav-border:4px solid #F5B700; --nav-fg:#C9D3EA; --nav-active:#F5B700;
     --toast-bg:#0E1F47; --chart-grid:#E3E8F1;
+    --gold:#946000; --tier-green:#15803D; --tier-purple:#6D28D9; --goal-low:#9AA6C2;
+  }
+  /* プロチームカラー: 海外プロチームのユニフォーム配色を都市名+色で表した30色。
+     チーム名・ロゴは商標のため使わず、色の組み合わせだけをモチーフにする */
+  html[data-skin="proteam"]{
+    --bg:#F2F4F8; --card:#FFFFFF; --card2:#EEF1F7; --line:#D5DBE7;
+    --fg:#141A26; --muted:#4A5878; --accent:#552583; --accent2:#552583;
+    --good:#15803D; --bad:#C8102E; --court:#D97706;
+    --on-accent:#FDB927; --on-accent-chip:#FDB927;
+    --font-head:"Dela Gothic One","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --bg-image:radial-gradient(circle, rgba(20,26,38,.08) 1.3px, transparent 1.8px);
+    --bg-size:26px 26px; --bg-position:0 0; --bg-repeat:repeat;
+    --radius:10px; --radius-sm:8px; --card-border:1px solid #D5DBE7;
+    --spot-bg:#552583; --spot-border:3px solid #FDB927; --spot-fg:#FDB927; --spot-shadow:0 2px 5px rgba(20,26,38,.35);
+    --label-shadow:0 0 3px #FFFFFF, 0 0 2px #FFFFFF;
+    --court-floor:#FFFFFF; --court-paint:#E8ECF5; --court-line:#9AA6C2; --court-3p:#552583; --court-board:#552583; --court-rim:#D97706;
+    --nav-bg:#552583; --nav-border:4px solid #FDB927; --nav-fg:#F0F2F8; --nav-active:#FDB927;
+    --toast-bg:#552583; --toast-fg:#FDB927; --chart-grid:#E3E8F1;
     --gold:#946000; --tier-green:#15803D; --tier-purple:#6D28D9; --goal-low:#9AA6C2;
   }
   /* ネオンアーケード: 黒地に光る水色とピンク(昔のゲームセンターの筐体) */
@@ -1158,6 +1178,122 @@ function setSkinAttr(id, tone){
     --accent:#1E4FD8; --accent2:#C2410C; --on-accent:#FFD23F; --on-accent-chip:#FFD23F; --spot-bg:#1E4FD8; --spot-border:3px solid #FFD23F; --spot-fg:#FFD23F;
     --court-3p:#1E4FD8; --court-board:#1E4FD8; --nav-bg:#1E4FD8; --nav-border:4px solid #FFD23F; --nav-fg:#F0F2F8; --nav-active:#FFD23F; --toast-bg:#1E4FD8;
   }
+  html[data-skin="proteam"][data-tone="atl"]{ /* アトランタ 赤黄 */
+    --accent:#D52126; --accent2:#26282A; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#D52126; --spot-border:3px solid #FDB927; --spot-fg:#FFFFFF;
+    --court-3p:#D52126; --court-board:#D52126; --nav-bg:#D52126; --nav-border:4px solid #FDB927; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#D52126; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="bos"]{ /* ボストン 緑白 */
+    --accent:#007A33; --accent2:#8D7039; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#007A33; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF;
+    --court-3p:#007A33; --court-board:#007A33; --nav-bg:#007A33; --nav-border:4px solid #FFFFFF; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#007A33; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="bkn"]{ /* ブルックリン 黒白 */
+    --accent:#000000; --accent2:#70757C; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#000000; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF;
+    --court-3p:#000000; --court-board:#000000; --nav-bg:#000000; --nav-border:4px solid #FFFFFF; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#000000; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="cha"]{ /* シャーロット ティール */
+    --accent:#00788C; --accent2:#757579; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#00788C; --spot-border:3px solid #1D1160; --spot-fg:#FFFFFF;
+    --court-3p:#00788C; --court-board:#00788C; --nav-bg:#00788C; --nav-border:4px solid #1D1160; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#00788C; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="chi"]{ /* シカゴ 赤黒 */
+    --accent:#CE1148; --accent2:#CE1148; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#CE1148; --spot-border:3px solid #000000; --spot-fg:#FFFFFF;
+    --court-3p:#CE1148; --court-board:#CE1148; --nav-bg:#CE1148; --nav-border:4px solid #000000; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#CE1148; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="cle"]{ /* クリーブランド ワイン金 */
+    --accent:#6F263D; --accent2:#041E42; --on-accent:#FFB81C; --on-accent-chip:#FFB81C; --spot-bg:#6F263D; --spot-border:3px solid #FFB81C; --spot-fg:#FFB81C;
+    --court-3p:#6F263D; --court-board:#6F263D; --nav-bg:#6F263D; --nav-border:4px solid #FFB81C; --nav-fg:#F0F2F8; --nav-active:#FFB81C; --toast-bg:#6F263D; --toast-fg:#FFB81C;
+  }
+  html[data-skin="proteam"][data-tone="det"]{ /* デトロイト 青赤 */
+    --accent:#1D42BA; --accent2:#72767A; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#1D42BA; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF;
+    --court-3p:#1D42BA; --court-board:#1D42BA; --nav-bg:#1D42BA; --nav-border:4px solid #FFFFFF; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#1D42BA; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="ind"]{ /* インディアナ 紺黄 */
+    --accent:#002D62; --accent2:#002D62; --on-accent:#FDBB30; --on-accent-chip:#FDBB30; --spot-bg:#002D62; --spot-border:3px solid #FDBB30; --spot-fg:#FDBB30;
+    --court-3p:#002D62; --court-board:#002D62; --nav-bg:#002D62; --nav-border:4px solid #FDBB30; --nav-fg:#F0F2F8; --nav-active:#FDBB30; --toast-bg:#002D62; --toast-fg:#FDBB30;
+  }
+  html[data-skin="proteam"][data-tone="mia"]{ /* マイアミ 赤橙 */
+    --accent:#98002E; --accent2:#000000; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#98002E; --spot-border:3px solid #F9A01B; --spot-fg:#FFFFFF;
+    --court-3p:#98002E; --court-board:#98002E; --nav-bg:#98002E; --nav-border:4px solid #F9A01B; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#98002E; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="mil"]{ /* ミルウォーキー 緑クリーム */
+    --accent:#00471B; --accent2:#0077C0; --on-accent:#EEE1C6; --on-accent-chip:#EEE1C6; --spot-bg:#00471B; --spot-border:3px solid #EEE1C6; --spot-fg:#EEE1C6;
+    --court-3p:#00471B; --court-board:#00471B; --nav-bg:#00471B; --nav-border:4px solid #EEE1C6; --nav-fg:#F0F2F8; --nav-active:#EEE1C6; --toast-bg:#00471B; --toast-fg:#EEE1C6;
+  }
+  html[data-skin="proteam"][data-tone="nyk"]{ /* ニューヨーク 青橙 */
+    --accent:#006BB6; --accent2:#72767A; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#006BB6; --spot-border:3px solid #F58426; --spot-fg:#FFFFFF;
+    --court-3p:#006BB6; --court-board:#006BB6; --nav-bg:#006BB6; --nav-border:4px solid #F58426; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#006BB6; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="orl"]{ /* オーランド 青銀 */
+    --accent:#0071B6; --accent2:#000000; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#0071B6; --spot-border:3px solid #C4CED4; --spot-fg:#FFFFFF;
+    --court-3p:#0071B6; --court-board:#0071B6; --nav-bg:#0071B6; --nav-border:4px solid #C4CED4; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#0071B6; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="phi"]{ /* フィラデルフィア 青赤 */
+    --accent:#006BB6; --accent2:#002B5C; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#006BB6; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF;
+    --court-3p:#006BB6; --court-board:#006BB6; --nav-bg:#006BB6; --nav-border:4px solid #FFFFFF; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#006BB6; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="tor"]{ /* トロント 赤金 */
+    --accent:#CE1148; --accent2:#000000; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#CE1148; --spot-border:3px solid #B4975A; --spot-fg:#FFFFFF;
+    --court-3p:#CE1148; --court-board:#CE1148; --nav-bg:#CE1148; --nav-border:4px solid #B4975A; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#CE1148; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="was"]{ /* ワシントン 紺赤 */
+    --accent:#002B5C; --accent2:#617785; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#002B5C; --spot-border:3px solid #E31837; --spot-fg:#FFFFFF;
+    --court-3p:#002B5C; --court-board:#002B5C; --nav-bg:#002B5C; --nav-border:4px solid #E31837; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#002B5C; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="dal"]{ /* ダラス 青銀 */
+    --accent:#00538C; --accent2:#002B5E; --on-accent:#B8C4CA; --on-accent-chip:#B8C4CA; --spot-bg:#00538C; --spot-border:3px solid #B8C4CA; --spot-fg:#B8C4CA;
+    --court-3p:#00538C; --court-board:#00538C; --nav-bg:#00538C; --nav-border:4px solid #B8C4CA; --nav-fg:#F0F2F8; --nav-active:#B8C4CA; --toast-bg:#00538C; --toast-fg:#B8C4CA;
+  }
+  html[data-skin="proteam"][data-tone="den"]{ /* デンバー 紺金 */
+    --accent:#0E2240; --accent2:#8B2131; --on-accent:#FEC524; --on-accent-chip:#FEC524; --spot-bg:#0E2240; --spot-border:3px solid #FEC524; --spot-fg:#FEC524;
+    --court-3p:#0E2240; --court-board:#0E2240; --nav-bg:#0E2240; --nav-border:4px solid #FEC524; --nav-fg:#F0F2F8; --nav-active:#FEC524; --toast-bg:#0E2240; --toast-fg:#FEC524;
+  }
+  html[data-skin="proteam"][data-tone="gsw"]{ /* ゴールデン 青黄 */
+    --accent:#1D428A; --accent2:#26282A; --on-accent:#FFC72C; --on-accent-chip:#FFC72C; --spot-bg:#1D428A; --spot-border:3px solid #FFC72C; --spot-fg:#FFC72C;
+    --court-3p:#1D428A; --court-board:#1D428A; --nav-bg:#1D428A; --nav-border:4px solid #FFC72C; --nav-fg:#F0F2F8; --nav-active:#FFC72C; --toast-bg:#1D428A; --toast-fg:#FFC72C;
+  }
+  html[data-skin="proteam"][data-tone="hou"]{ /* ヒューストン 赤銀 */
+    --accent:#CE1148; --accent2:#000000; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#CE1148; --spot-border:3px solid #C4CED4; --spot-fg:#FFFFFF;
+    --court-3p:#CE1148; --court-board:#CE1148; --nav-bg:#CE1148; --nav-border:4px solid #C4CED4; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#CE1148; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="lac"]{ /* ロサンゼルス 赤青 */
+    --accent:#C8102E; --accent2:#72767A; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#C8102E; --spot-border:3px solid #1D428A; --spot-fg:#FFFFFF;
+    --court-3p:#C8102E; --court-board:#C8102E; --nav-bg:#C8102E; --nav-border:4px solid #1D428A; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#C8102E; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="mem"]{ /* メンフィス 紺水色 */
+    --accent:#12173F; --accent2:#9A6E07; --on-accent:#BED4E9; --on-accent-chip:#BED4E9; --spot-bg:#12173F; --spot-border:3px solid #BED4E9; --spot-fg:#BED4E9;
+    --court-3p:#12173F; --court-board:#12173F; --nav-bg:#12173F; --nav-border:4px solid #BED4E9; --nav-fg:#F0F2F8; --nav-active:#BED4E9; --toast-bg:#12173F; --toast-fg:#BED4E9;
+  }
+  html[data-skin="proteam"][data-tone="min"]{ /* ミネソタ 紺緑 */
+    --accent:#0C2340; --accent2:#236192; --on-accent:#78BE20; --on-accent-chip:#78BE20; --spot-bg:#0C2340; --spot-border:3px solid #78BE20; --spot-fg:#78BE20;
+    --court-3p:#0C2340; --court-board:#0C2340; --nav-bg:#0C2340; --nav-border:4px solid #78BE20; --nav-fg:#F0F2F8; --nav-active:#78BE20; --toast-bg:#0C2340; --toast-fg:#78BE20;
+  }
+  html[data-skin="proteam"][data-tone="nop"]{ /* ニューオーリンズ 紺金 */
+    --accent:#0C2340; --accent2:#C8102E; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#0C2340; --spot-border:3px solid #85714D; --spot-fg:#FFFFFF;
+    --court-3p:#0C2340; --court-board:#0C2340; --nav-bg:#0C2340; --nav-border:4px solid #85714D; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#0C2340; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="okc"]{ /* オクラホマ 水色橙 */
+    --accent:#0070B2; --accent2:#002D62; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#0070B2; --spot-border:3px solid #FFFFFF; --spot-fg:#FFFFFF;
+    --court-3p:#0070B2; --court-board:#0070B2; --nav-bg:#0070B2; --nav-border:4px solid #FFFFFF; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#0070B2; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="phx"]{ /* フェニックス 紫橙 */
+    --accent:#1D1160; --accent2:#63727A; --on-accent:#E56020; --on-accent-chip:#E56020; --spot-bg:#1D1160; --spot-border:3px solid #E56020; --spot-fg:#E56020;
+    --court-3p:#1D1160; --court-board:#1D1160; --nav-bg:#1D1160; --nav-border:4px solid #E56020; --nav-fg:#F0F2F8; --nav-active:#E56020; --toast-bg:#1D1160; --toast-fg:#E56020;
+  }
+  html[data-skin="proteam"][data-tone="por"]{ /* ポートランド 赤黒 */
+    --accent:#D52126; --accent2:#DF3135; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#D52126; --spot-border:3px solid #000000; --spot-fg:#FFFFFF;
+    --court-3p:#D52126; --court-board:#D52126; --nav-bg:#D52126; --nav-border:4px solid #000000; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#D52126; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="sac"]{ /* サクラメント 紫銀 */
+    --accent:#5A2D81; --accent2:#000000; --on-accent:#FFFFFF; --on-accent-chip:#FFFFFF; --spot-bg:#5A2D81; --spot-border:3px solid #63727A; --spot-fg:#FFFFFF;
+    --court-3p:#5A2D81; --court-board:#5A2D81; --nav-bg:#5A2D81; --nav-border:4px solid #63727A; --nav-fg:#F0F2F8; --nav-active:#FFFFFF; --toast-bg:#5A2D81; --toast-fg:#FFFFFF;
+  }
+  html[data-skin="proteam"][data-tone="sas"]{ /* サンアントニオ 黒銀 */
+    --accent:#000000; --accent2:#000000; --on-accent:#C4CED4; --on-accent-chip:#C4CED4; --spot-bg:#000000; --spot-border:3px solid #C4CED4; --spot-fg:#C4CED4;
+    --court-3p:#000000; --court-board:#000000; --nav-bg:#000000; --nav-border:4px solid #C4CED4; --nav-fg:#F0F2F8; --nav-active:#C4CED4; --toast-bg:#000000; --toast-fg:#C4CED4;
+  }
+  html[data-skin="proteam"][data-tone="uta"]{ /* ユタ 紺黄 */
+    --accent:#002B5C; --accent2:#00471B; --on-accent:#F9A01B; --on-accent-chip:#F9A01B; --spot-bg:#002B5C; --spot-border:3px solid #F9A01B; --spot-fg:#F9A01B;
+    --court-3p:#002B5C; --court-board:#002B5C; --nav-bg:#002B5C; --nav-border:4px solid #F9A01B; --nav-fg:#F0F2F8; --nav-active:#F9A01B; --toast-bg:#002B5C; --toast-fg:#F9A01B;
+  }
   html[data-skin="famirpg"][data-tone="mint"]{ /* まほうのミント */
     --accent:#4CE0B3; --accent2:#FFD13B; --spot-bg:#4CE0B3; --spot-shadow:0 3px 0 #166B52; --spot-shade:#166B52; --nav-active:#4CE0B3; --court-rim:#4CE0B3; --gold:#4CE0B3; --court:#4CE0B3;
   }
@@ -1223,6 +1359,13 @@ function setSkinAttr(id, tone){
   html[data-skin="jersey"] header{background:var(--accent); color:#FFFFFF; margin-bottom:12px;
     box-shadow:0 4px 0 var(--on-accent), 0 7px 0 var(--bg), 0 9px 0 var(--on-accent);}
   html[data-skin="jersey"] header .who{color:var(--nav-fg);}
+  /* プロチームカラー: ヘッダーを主色の帯+差し色の2本線にする(ユニフォームと同じ形、文字色は差し色で追従) */
+  html[data-skin="proteam"] header{background:var(--accent); color:var(--on-accent); margin-bottom:12px;
+    box-shadow:0 4px 0 var(--nav-active), 0 7px 0 var(--bg), 0 9px 0 var(--nav-active);}
+  html[data-skin="proteam"] header .who{color:var(--nav-fg);}
+  html[data-skin="proteam"] h1,
+  html[data-skin="proteam"] .card > b,
+  html[data-skin="proteam"] .card > .row > b{font-family:var(--font-head); font-weight:400; letter-spacing:.02em;}
   html[data-skin="jersey"] h1,
   html[data-skin="jersey"] .card > b,
   html[data-skin="jersey"] .card > .row > b{font-family:var(--font-head); font-weight:400; letter-spacing:.02em;}
@@ -5244,7 +5387,14 @@ var SKINS = [
     'left:-2px;top:14px;width:26px;height:45px;opacity:.95;background:url("assets/matsuri-lantern.svg?v=20261211a") center/contain no-repeat',
     'left:26px;top:22px;width:24px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));background:url("assets/matsuri-yoyo.svg?v=20261211a") center/contain no-repeat',
     'left:64px;top:28px;width:24px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));background:url("assets/matsuri-yoyo.svg?v=20261211a") center/contain no-repeat' ] },
-    tones: [{ id: 'night', name: '夜の縁日', sw: ['#0E1736', '#FF8A4C', '#16224C'] }, { id: 'dusk', name: '夕暮れ', sw: ['#2A1236', '#FF9A5C', '#3A1B4A'] }, { id: 'aizome', name: '藍染', sw: ['#0B2A3A', '#FFB347', '#103A4E'] }] }
+    tones: [{ id: 'night', name: '夜の縁日', sw: ['#0E1736', '#FF8A4C', '#16224C'] }, { id: 'dusk', name: '夕暮れ', sw: ['#2A1236', '#FF9A5C', '#3A1B4A'] }, { id: 'aizome', name: '藍染', sw: ['#0B2A3A', '#FFB347', '#103A4E'] }] },
+  { id: 'proteam', name: 'プロチームカラー', prev: { bg: '#F2F4F8', parts: [
+    'left:0;right:0;top:0;height:24px;background:#552583',
+    'left:0;right:0;top:24px;height:3px;background:#FDB927',
+    'left:18px;top:38px;width:22px;height:22px;border-radius:50%;background:#552583;border:3px solid #FDB927',
+    'left:58px;top:40px;width:22px;height:22px;border-radius:50%;background:#552583;border:3px solid #FDB927',
+    'right:14px;top:36px;width:22px;height:22px;border-radius:50%;background:#552583;border:3px solid #FDB927' ] },
+    tones: [{ id: 'lal', name: 'ロサンゼルス 紫金', sw: ['#F2F4F8', '#552583', '#FDB927'] }, { id: 'atl', name: 'アトランタ 赤黄', sw: ['#F2F4F8', '#D52126', '#FDB927'] }, { id: 'bos', name: 'ボストン 緑白', sw: ['#F2F4F8', '#007A33', '#FFFFFF'] }, { id: 'bkn', name: 'ブルックリン 黒白', sw: ['#F2F4F8', '#000000', '#FFFFFF'] }, { id: 'cha', name: 'シャーロット ティール', sw: ['#F2F4F8', '#00788C', '#1D1160'] }, { id: 'chi', name: 'シカゴ 赤黒', sw: ['#F2F4F8', '#CE1148', '#000000'] }, { id: 'cle', name: 'クリーブランド ワイン金', sw: ['#F2F4F8', '#6F263D', '#FFB81C'] }, { id: 'det', name: 'デトロイト 青赤', sw: ['#F2F4F8', '#1D42BA', '#FFFFFF'] }, { id: 'ind', name: 'インディアナ 紺黄', sw: ['#F2F4F8', '#002D62', '#FDBB30'] }, { id: 'mia', name: 'マイアミ 赤橙', sw: ['#F2F4F8', '#98002E', '#F9A01B'] }, { id: 'mil', name: 'ミルウォーキー 緑クリーム', sw: ['#F2F4F8', '#00471B', '#EEE1C6'] }, { id: 'nyk', name: 'ニューヨーク 青橙', sw: ['#F2F4F8', '#006BB6', '#F58426'] }, { id: 'orl', name: 'オーランド 青銀', sw: ['#F2F4F8', '#0071B6', '#C4CED4'] }, { id: 'phi', name: 'フィラデルフィア 青赤', sw: ['#F2F4F8', '#006BB6', '#FFFFFF'] }, { id: 'tor', name: 'トロント 赤金', sw: ['#F2F4F8', '#CE1148', '#B4975A'] }, { id: 'was', name: 'ワシントン 紺赤', sw: ['#F2F4F8', '#002B5C', '#E31837'] }, { id: 'dal', name: 'ダラス 青銀', sw: ['#F2F4F8', '#00538C', '#B8C4CA'] }, { id: 'den', name: 'デンバー 紺金', sw: ['#F2F4F8', '#0E2240', '#FEC524'] }, { id: 'gsw', name: 'ゴールデン 青黄', sw: ['#F2F4F8', '#1D428A', '#FFC72C'] }, { id: 'hou', name: 'ヒューストン 赤銀', sw: ['#F2F4F8', '#CE1148', '#C4CED4'] }, { id: 'lac', name: 'ロサンゼルス 赤青', sw: ['#F2F4F8', '#C8102E', '#1D428A'] }, { id: 'mem', name: 'メンフィス 紺水色', sw: ['#F2F4F8', '#12173F', '#BED4E9'] }, { id: 'min', name: 'ミネソタ 紺緑', sw: ['#F2F4F8', '#0C2340', '#78BE20'] }, { id: 'nop', name: 'ニューオーリンズ 紺金', sw: ['#F2F4F8', '#0C2340', '#85714D'] }, { id: 'okc', name: 'オクラホマ 水色橙', sw: ['#F2F4F8', '#0070B2', '#FFFFFF'] }, { id: 'phx', name: 'フェニックス 紫橙', sw: ['#F2F4F8', '#1D1160', '#E56020'] }, { id: 'por', name: 'ポートランド 赤黒', sw: ['#F2F4F8', '#D52126', '#000000'] }, { id: 'sac', name: 'サクラメント 紫銀', sw: ['#F2F4F8', '#5A2D81', '#63727A'] }, { id: 'sas', name: 'サンアントニオ 黒銀', sw: ['#F2F4F8', '#000000', '#C4CED4'] }, { id: 'uta', name: 'ユタ 紺黄', sw: ['#F2F4F8', '#002B5C', '#F9A01B'] }] }
 ];
 function skinById(id){ for(var i=0;i<SKINS.length;i++){ if(SKINS[i].id===id) return SKINS[i]; } return SKINS[0]; }
 function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].id===tid) return sk.tones[i]; } return sk.tones[0]; }
@@ -5311,7 +5461,8 @@ var SKIN_MINI_PROFILES = {
   hunter:     { rx: 3, dot: 'hunterorb', line: '#E8C56A', glow: true, bgPrev: true },
   iseven:     { rx: 3, dot: 'isevenemblem', line: '#FFD21F', bgPrev: true },
   guild:      { rx: 3, dot: 'guildcoin', line: '#F5E6C4', bgPrev: true },
-  matsuri:    { rx: 3, dot: 'yoyo', line: '#FFF1D6', bgPrev: true }
+  matsuri:    { rx: 3, dot: 'yoyo', line: '#FFF1D6', bgPrev: true },
+  proteam:    { rx: 0, dot: 'jersey', band: true }
 };
 function skinMiniBg(sk, t){
   var p = SKIN_MINI_PROFILES[sk.id] || {};
