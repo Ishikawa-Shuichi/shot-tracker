@@ -2165,14 +2165,10 @@ function setSkinAttr(id, tone){
     content:'♨'; position:absolute; left:50%; top:-34%; transform:translateX(-50%); font-size:15px; line-height:1; color:#B42318; pointer-events:none;}
   html[data-skin="steampunk"] .spot .dot{clip-path:polygon(50% 0%,58% 9%,70% 4%,74% 15%,87% 14%,87% 26%,98% 30%,93% 41%,100% 50%,93% 59%,98% 70%,87% 74%,87% 86%,74% 85%,70% 96%,58% 91%,50% 100%,42% 91%,30% 96%,26% 85%,13% 86%,13% 74%,2% 70%,7% 59%,0% 50%,7% 41%,2% 30%,13% 26%,13% 14%,26% 15%,30% 4%,42% 9%);}
   html[data-skin="neko"] .card{outline:2px dashed rgba(190,130,80,.55); outline-offset:-8px;}
-  html[data-skin="neko"] .spot .dot{position:relative; z-index:0;}
+  html[data-skin="neko"] .spot .dot{position:relative; z-index:0; color:#FFF6E6; text-shadow:0 1px 3px rgba(74,44,20,.8);}
   html[data-skin="neko"] .spot .dot::before{
-    content:''; position:absolute; inset:3%; z-index:-1; pointer-events:none;
-    background:radial-gradient(ellipse 30% 24% at 50% 68%, rgba(232,130,160,.75) 0 96%, transparent 100%),
-      radial-gradient(ellipse 13% 17% at 20% 42%, rgba(232,130,160,.75) 0 96%, transparent 100%),
-      radial-gradient(ellipse 13% 17% at 40% 30%, rgba(232,130,160,.75) 0 96%, transparent 100%),
-      radial-gradient(ellipse 13% 17% at 61% 30%, rgba(232,130,160,.75) 0 96%, transparent 100%),
-      radial-gradient(ellipse 13% 17% at 81% 42%, rgba(232,130,160,.75) 0 96%, transparent 100%);}
+    content:''; position:absolute; inset:4%; z-index:-1; pointer-events:none;
+    background:url("assets/neko-paw.svg?v=20261218h") center/contain no-repeat;}
   /* ===== オフィシャル: 部品の作り替え(シャープな形・はっきりした階層・押しやすさ) ===== */
   html[data-skin="official"] body{font-feature-settings:"tnum" 1; -webkit-font-smoothing:antialiased;}
   html[data-skin="official"] header{background:var(--card); border-bottom:1px solid var(--line); padding:12px 16px 10px;}
