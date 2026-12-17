@@ -72,7 +72,7 @@ var SKIN_TONE_IDS = {
   dino: ['standard'],
   onsen: ['standard'],
   steampunk: ['standard'],
-  neko: ['standard'],
+  neko: ['chatora', 'kuro', 'mike', 'shiro'],
   proteam: ['lal', 'atl', 'bos', 'bkn', 'cha', 'chi', 'cle', 'det', 'ind', 'mia', 'mil', 'nyk', 'orl', 'phi', 'tor', 'was', 'dal', 'den', 'gsw', 'hou', 'lac', 'mem', 'min', 'nop', 'okc', 'phx', 'por', 'sac', 'sas', 'uta']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
@@ -1210,24 +1210,60 @@ function setSkinAttr(id, tone){
     --toast-bg:#F2B632; --toast-fg:#2A1A06; --chart-grid:#4A3826;
     --gold:#FFD166; --tier-green:#7EE08A; --tier-purple:#D0A8FF; --goal-low:#D8C4A0;
   }
-  html[data-skin="neko"]{ /* 猫 */
-    --bg:#FFF4E8; --card:#FFFCF6; --card2:#F6E3D3; --line:#E3C4AC;
+  html[data-skin="neko"]{ /* 猫: イラストなし、肉球模様とクッション枠 */
+    --bg:#FFF1DE; --card:#FFFBF4; --card2:#F8E3CC; --line:#E0BFA0;
     --fg:#3A2A22; --muted:#63503F; --accent:#9E3E1C; --accent2:#2E6B4F;
     --good:#2E6B34; --bad:#B42318; --court:#9E3E1C;
     --on-accent:#FFF6E6; --on-accent-chip:#FFF6E6;
     --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
     --font-head:"M PLUS Rounded 1c",sans-serif;
-    --bg-image:linear-gradient(rgba(255,244,232,.30), rgba(255,244,232,.30)), url("assets/neko-cat.svg?v=20261218b"), url("assets/neko-tail.svg?v=20261218b"), radial-gradient(circle at 14px 16px, rgba(158,62,28,.20) 0 5px, transparent 6px), radial-gradient(circle at 6px 8px, rgba(158,62,28,.16) 0 3px, transparent 4px), radial-gradient(circle at 22px 8px, rgba(158,62,28,.16) 0 3px, transparent 4px), radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.8), transparent 55%);
-    --bg-size:auto, 175px auto, 110px auto, 64px 64px, 64px 64px, 64px 64px, auto;
-    --bg-position:0 0, right -34px bottom 92px, left -22px top 96px, 0 0, 0 0, 0 0, 0 0;
-    --bg-repeat:no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat;
-    --radius:8px; --radius-sm:6px; --card-border:1px solid #E3C4AC; --card-shadow:0 3px 10px rgba(0,0,0,.16);
-    --spot-bg:#FFD9C4; --spot-border:2px solid #8A5A44; --spot-fg:#7A3E1C; --spot-shadow:0 2px 6px rgba(0,0,0,.30);
-    --label-shadow:0 0 3px #FFF4E8, 0 0 2px #FFF4E8;
-    --court-floor:#FFF8EE; --court-paint:#F6E3D3; --court-line:#8A6A58; --court-3p:#9E3E1C; --court-board:#3A2A22; --court-rim:#9E3E1C;
-    --nav-bg:#4A3226; --nav-border:1px solid #E3C4AC; --nav-fg:#F6E3D3; --nav-active:#FFC98A;
+    --bg-image:radial-gradient(ellipse 13px 10px at 32px 38px, rgba(190,110,60,.16) 0 12px, transparent 13px), radial-gradient(ellipse 7px 9px at 14px 24px, rgba(190,110,60,.16) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 26px 16px, rgba(190,110,60,.16) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 39px 16px, rgba(190,110,60,.16) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 51px 24px, rgba(190,110,60,.16) 0 6px, transparent 7px), radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.75), transparent 55%);
+    --bg-size:88px 88px, 88px 88px, 88px 88px, 88px 88px, 88px 88px, auto;
+    --bg-position:0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+    --bg-repeat:repeat, repeat, repeat, repeat, repeat, no-repeat;
+    --radius:18px; --radius-sm:12px; --card-border:2px solid #D8A878; --card-shadow:0 4px 12px rgba(122,74,44,.20);
+    --spot-bg:#FFEDD8; --spot-border:2px solid #C98A5A; --spot-fg:#7A3E1C; --spot-shadow:0 2px 7px rgba(122,74,44,.35);
+    --label-shadow:0 0 3px #FFF1DE, 0 0 2px #FFF1DE;
+    --court-floor:#FFF8EE; --court-paint:#F8E3CC; --court-line:#8A6A58; --court-3p:#9E3E1C; --court-board:#3A2A22; --court-rim:#9E3E1C;
+    --nav-bg:#4A3226; --nav-border:2px dashed #E0BFA0; --nav-fg:#F8E3CC; --nav-active:#FFC98A;
     --toast-bg:#4A3226; --toast-fg:#FFF4E8; --chart-grid:#EDD8C4;
     --gold:#8A5A00; --tier-green:#2E6B34; --tier-purple:#5B4A8A; --goal-low:#63503F;
+  }
+  html[data-skin="neko"][data-tone="kuro"]{ /* 黒猫 */
+    --bg:#1C1A20; --card:#29262E; --card2:#35313C; --line:#554E60;
+    --fg:#F6F0E8; --muted:#D8D0C8; --accent:#FFC98A; --accent2:#FF9EBB;
+    --good:#5CF2B8; --bad:#FF9EBB; --court:#FFC98A;
+    --on-accent:#3A2A12; --on-accent-chip:#3A2A12;
+    --bg-image:radial-gradient(ellipse 13px 10px at 32px 38px, rgba(255,220,190,.13) 0 12px, transparent 13px), radial-gradient(ellipse 7px 9px at 14px 24px, rgba(255,220,190,.13) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 26px 16px, rgba(255,220,190,.13) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 39px 16px, rgba(255,220,190,.13) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 51px 24px, rgba(255,220,190,.13) 0 6px, transparent 7px), radial-gradient(ellipse at 50% 0%, rgba(255,201,138,.14), transparent 55%);
+    --card-border:2px solid #554E60; --card-shadow:0 4px 14px rgba(0,0,0,.5);
+    --spot-bg:#3A3542; --spot-border:2px solid #8A8098; --spot-fg:#FFE8CC;
+    --label-shadow:0 0 4px #1C1A20, 0 0 3px #1C1A20;
+    --court-floor:#211E26; --court-paint:#35313C; --court-line:#E8DFD2; --court-3p:#FFC98A; --court-board:#FFFFFF; --court-rim:#FF8FA3;
+    --nav-bg:#121016; --nav-border:2px dashed #554E60; --nav-fg:#D8D0C8; --nav-active:#FFC98A;
+    --toast-bg:#FFC98A; --toast-fg:#3A2A12; --chart-grid:#403A4A;
+    --gold:#FFC98A; --tier-green:#5CF2B8; --tier-purple:#D0A8FF; --goal-low:#D8D0C8;
+  }
+  html[data-skin="neko"][data-tone="mike"]{ /* 三毛 */
+    --bg:#F8EFE2; --card:#FFFCF6; --card2:#F0E2CE; --line:#D8BE98;
+    --accent:#8A4A22; --court:#8A4A22;
+    --bg-image:radial-gradient(ellipse 13px 10px at 32px 38px, rgba(122,74,44,.15) 0 12px, transparent 13px), radial-gradient(ellipse 7px 9px at 14px 24px, rgba(122,74,44,.15) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 26px 16px, rgba(122,74,44,.15) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 39px 16px, rgba(122,74,44,.15) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 51px 24px, rgba(122,74,44,.15) 0 6px, transparent 7px), radial-gradient(ellipse 180px 120px at 88% 12%, rgba(58,42,34,.16), transparent 70%), radial-gradient(ellipse 200px 140px at 6% 88%, rgba(210,130,60,.20), transparent 70%);
+    --bg-size:88px 88px, 88px 88px, 88px 88px, 88px 88px, 88px 88px, auto, auto;
+    --bg-position:0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+    --bg-repeat:repeat, repeat, repeat, repeat, repeat, no-repeat, no-repeat;
+    --card-border:2px solid #C9A878;
+    --nav-bg:#3A2A22; --toast-bg:#3A2A22;
+  }
+  html[data-skin="neko"][data-tone="shiro"]{ /* 白猫 */
+    --bg:#F6F8FA; --card:#FFFFFF; --card2:#EAF0F4; --line:#C8D6E0;
+    --fg:#2A343C; --muted:#54626E; --accent:#A83A5E; --accent2:#2A6B8A;
+    --court:#A83A5E; --on-accent:#FFF0F4; --on-accent-chip:#FFF0F4;
+    --bg-image:radial-gradient(ellipse 13px 10px at 32px 38px, rgba(220,140,170,.18) 0 12px, transparent 13px), radial-gradient(ellipse 7px 9px at 14px 24px, rgba(220,140,170,.18) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 26px 16px, rgba(220,140,170,.18) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 39px 16px, rgba(220,140,170,.18) 0 6px, transparent 7px), radial-gradient(ellipse 7px 9px at 51px 24px, rgba(220,140,170,.18) 0 6px, transparent 7px), radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.9), transparent 55%);
+    --card-border:2px solid #C8D6E0; --card-shadow:0 4px 12px rgba(42,52,60,.14);
+    --spot-bg:#FFF0F4; --spot-border:2px solid #D8A0B8; --spot-fg:#8A3050;
+    --label-shadow:0 0 3px #F6F8FA, 0 0 2px #F6F8FA;
+    --court-floor:#FFFFFF; --court-paint:#EAF0F4; --court-line:#6A7E8C; --court-3p:#A83A5E; --court-board:#2A343C; --court-rim:#A83A5E;
+    --nav-bg:#2A343C; --nav-border:2px dashed #C8D6E0; --nav-fg:#EAF0F4; --nav-active:#FFB3CC;
+    --toast-bg:#2A343C; --toast-fg:#FFF0F4; --chart-grid:#DCE6EC; --goal-low:#54626E;
   }
   html[data-skin="sushi"][data-tone="ki"]{ /* 黄皿 */
     --accent:#7A5200; --court:#7A5200; --spot-border:4px solid #C99700; --spot-fg:#7A5200; --court-3p:#7A5200;
@@ -2128,10 +2164,15 @@ function setSkinAttr(id, tone){
   html[data-skin="onsen"] .spot .dot::before{
     content:'♨'; position:absolute; left:50%; top:-34%; transform:translateX(-50%); font-size:15px; line-height:1; color:#B42318; pointer-events:none;}
   html[data-skin="steampunk"] .spot .dot{clip-path:polygon(50% 0%,58% 9%,70% 4%,74% 15%,87% 14%,87% 26%,98% 30%,93% 41%,100% 50%,93% 59%,98% 70%,87% 74%,87% 86%,74% 85%,70% 96%,58% 91%,50% 100%,42% 91%,30% 96%,26% 85%,13% 86%,13% 74%,2% 70%,7% 59%,0% 50%,7% 41%,2% 30%,13% 26%,13% 14%,26% 15%,30% 4%,42% 9%);}
+  html[data-skin="neko"] .card{outline:2px dashed rgba(190,130,80,.55); outline-offset:-8px;}
   html[data-skin="neko"] .spot .dot{position:relative; z-index:0;}
   html[data-skin="neko"] .spot .dot::before{
-    content:''; position:absolute; inset:2%; z-index:-1; pointer-events:none; opacity:.55;
-    background:url("assets/neko-paw.svg?v=20261218b") center/contain no-repeat;}
+    content:''; position:absolute; inset:3%; z-index:-1; pointer-events:none;
+    background:radial-gradient(ellipse 30% 24% at 50% 68%, rgba(232,130,160,.75) 0 96%, transparent 100%),
+      radial-gradient(ellipse 13% 17% at 20% 42%, rgba(232,130,160,.75) 0 96%, transparent 100%),
+      radial-gradient(ellipse 13% 17% at 40% 30%, rgba(232,130,160,.75) 0 96%, transparent 100%),
+      radial-gradient(ellipse 13% 17% at 61% 30%, rgba(232,130,160,.75) 0 96%, transparent 100%),
+      radial-gradient(ellipse 13% 17% at 81% 42%, rgba(232,130,160,.75) 0 96%, transparent 100%);}
   /* ===== オフィシャル: 部品の作り替え(シャープな形・はっきりした階層・押しやすさ) ===== */
   html[data-skin="official"] body{font-feature-settings:"tnum" 1; -webkit-font-smoothing:antialiased;}
   html[data-skin="official"] header{background:var(--card); border-bottom:1px solid var(--line); padding:12px 16px 10px;}
@@ -5945,12 +5986,11 @@ var SKINS = [
     'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#C9973F;border:2px solid #F6E8D0' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#241A12', '#F2B632', '#33241A'] }] },
   { id: 'neko', name: '猫', prev: { bg: 'radial-gradient(circle at 18px 20px, rgba(158,62,28,.45) 0 6px, transparent 7px) 0 0/52px 52px, #FFF4E8', parts: [
-    'right:-8px;top:22px;width:52px;height:52px;background:url(assets/neko-cat.svg?v=20261218b) center/contain no-repeat',
     'left:6px;right:6px;top:6px;height:16px;border-radius:5px;background:#FFFCF6;border:1px solid #E3C4AC',
     'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFD9C4;border:2px solid #8A5A44',
     'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#FFD9C4;border:2px solid #8A5A44',
     'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#FFD9C4;border:2px solid #8A5A44' ] },
-    tones: [{ id: 'standard', name: '標準', sw: ['#FFF4E8', '#9E3E1C', '#FFFCF6'] }] },
+    tones: [{ id: 'chatora', name: '茶トラ', sw: ['#FFF1DE', '#9E3E1C', '#FFFBF4'] }, { id: 'kuro', name: '黒猫', sw: ['#1C1A20', '#FFC98A', '#29262E'] }, { id: 'mike', name: '三毛', sw: ['#F8EFE2', '#8A4A22', '#FFFCF6'] }, { id: 'shiro', name: '白猫', sw: ['#F6F8FA', '#A83A5E', '#FFFFFF'] }] },
   { id: 'proteam', name: 'プロチームカラー', prev: { bg: '#EBCB9A', parts: [
     'left:0;right:0;top:0;height:24px;background:#552583',
     'left:0;right:0;top:24px;height:3px;background:#FDB927',
@@ -6105,8 +6145,7 @@ function skinMiniSvg(sk, t){
     record: '<image href="assets/record-vinyl.svg?v=20261218b" x="88" y="28" width="38" height="37" opacity=".9"/>',
     dino: '<image href="assets/dino-ammonite.svg?v=20261218b" x="88" y="32" width="38" height="38" opacity=".9"/>',
     onsen: '<image href="assets/onsen-oke.svg?v=20261218b" x="90" y="30" width="34" height="41" opacity=".9"/>',
-    steampunk: '<image href="assets/steampunk-gear.svg?v=20261218b" x="88" y="28" width="38" height="38" opacity=".9"/>',
-    neko: '<image href="assets/neko-cat.svg?v=20261218b" x="92" y="28" width="30" height="42" opacity=".9"/>'
+    steampunk: '<image href="assets/steampunk-gear.svg?v=20261218b" x="88" y="28" width="38" height="38" opacity=".9"/>'
   };
   if(miniArt[sk.id]) s += '<g opacity=".92">' + miniArt[sk.id] + '</g>';
   // コート  // コート(枠とセンターラインとサークル)。体育館の床は背景絵自体が実寸比率のコートなので重ねない
