@@ -2085,17 +2085,27 @@ function setSkinAttr(id, tone){
   /* 浮世絵/喫茶店/寿司/レコード/恐竜/温泉/歯車/肉球: スポットの絵柄 */
   html[data-skin="xmascard"] .card{position:relative; outline:1px solid rgba(255,209,102,.55); outline-offset:-9px;
     background-image:linear-gradient(90deg, rgba(200,16,46,.85), rgba(200,16,46,.85)) top left/100% 7px no-repeat, linear-gradient(90deg, rgba(255,209,102,.9), rgba(255,209,102,.9)) top left/100% 2px no-repeat;}
-  html[data-skin="xmascard"] .spot .dot{position:relative; z-index:0;
-    background:radial-gradient(circle at 32% 28%, #FFB3B3 0 10%, #E33A4E 38%, #A30E28 78%, #7A0A1E 100%);
-    border:1px solid rgba(255,209,102,.8); color:#FFFFFF; text-shadow:0 1px 3px rgba(0,0,0,.65);
-    box-shadow:0 3px 8px rgba(0,0,0,.45), inset -3px -4px 7px rgba(0,0,0,.35);}
+  html[data-skin="xmascard"] .spot .dot{
+    position:relative; background:transparent; border:0; box-shadow:none;
+    color:#FFF8EC; text-shadow:0 1px 3px rgba(0,0,0,.8), 0 0 7px rgba(0,0,0,.5);
+  }
   html[data-skin="xmascard"] .spot .dot::before{
-    content:''; position:absolute; left:50%; top:-13%; width:34%; height:16%; margin-left:-17%; z-index:-1;
-    background:linear-gradient(180deg,#FFE29A,#C9973F); border-radius:2px; pointer-events:none;}
-  html[data-skin="xmascard"] .court-wrap .spot:nth-of-type(3n+2) .dot{
-    background:radial-gradient(circle at 32% 28%, #FFF0B8 0 10%, #F2C14E 38%, #C99700 78%, #8A6A00 100%); color:#4A3200; text-shadow:0 1px 2px rgba(255,246,220,.8);}
-  html[data-skin="xmascard"] .court-wrap .spot:nth-of-type(3n) .dot{
-    background:radial-gradient(circle at 32% 28%, #BFE9FF 0 10%, #4A9ED8 38%, #1D5A9E 78%, #123E6E 100%);}
+    content:''; position:absolute; left:50%; top:50%; width:101.13%; height:130.96%;
+    margin-left:-50.51%; margin-top:-78.48%; z-index:-2; pointer-events:none;
+    background:url("assets/xmas-bauble-red.svg?v=20261210b") center/100% 100% no-repeat;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));
+  }
+  html[data-skin="xmascard"] .court-wrap .spot:nth-of-type(3n+2) .dot::before{
+    background-image:url("assets/xmas-bauble-gold.svg?v=20261210b");
+  }
+  html[data-skin="xmascard"] .court-wrap .spot:nth-of-type(3n) .dot::before{
+    background-image:url("assets/xmas-bauble-blue.svg?v=20261210b");
+  }
+  html[data-skin="xmascard"] .spot .dot::after{
+    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(0,0,0,.34), rgba(0,0,0,0) 72%);
+  }
   html[data-skin="aquarium"] .card{background-image:linear-gradient(115deg, rgba(255,255,255,.38) 0 18%, rgba(255,255,255,0) 34%);}
   html[data-skin="ukiyoe"] h1, html[data-skin="jinja"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.14em;}
   html[data-skin="kissaten"] .spot .dot, html[data-skin="sushi"] .spot .dot, html[data-skin="record"] .spot .dot, html[data-skin="dino"] .spot .dot, html[data-skin="onsen"] .spot .dot, html[data-skin="neko"] .spot .dot, html[data-skin="shinkai"] .spot .dot, html[data-skin="jinja"] .spot .dot{position:relative;}
