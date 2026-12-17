@@ -60,6 +60,7 @@ var SKIN_TONE_IDS = {
   iseven: ['home', 'away', 'night'],
   guild: ['tavern', 'mage', 'forest'],
   matsuri: ['night', 'dusk', 'aizome'],
+  sumie: ['sumi', 'ao', 'cha'],
   proteam: ['lal', 'atl', 'bos', 'bkn', 'cha', 'chi', 'cle', 'det', 'ind', 'mia', 'mil', 'nyk', 'orl', 'phi', 'tor', 'was', 'dal', 'den', 'gsw', 'hou', 'lac', 'mem', 'min', 'nop', 'okc', 'phx', 'por', 'sac', 'sas', 'uta']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
@@ -85,6 +86,7 @@ var SKIN_FONTS = {
   guild: 'family=Potta+One',
   official: 'family=Inter:wght@400;600;700;800',
   matsuri: 'family=RocknRoll+One',
+  sumie: 'family=Shippori+Mincho:wght@500;700&family=Yuji+Syuku',
   proteam: 'family=Dela+Gothic+One'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
@@ -903,6 +905,50 @@ function setSkinAttr(id, tone){
     --nav-bg:#071E2B; --nav-border:1px solid rgba(255,179,71,.4); --nav-fg:#BEE3F0; --nav-active:#FFB347;
     --toast-bg:#FFB347; --toast-fg:#2A1A04; --chart-grid:#2F6F8C; --gold:#FFB347; --goal-low:#7FAFC2;
   }
+  html[data-skin="sumie"]{ /* 水墨画: 生成りの画仙紙に墨と朱。山水・鶴・竹が背景の奥から覗き、スポットは円相 */
+    --bg:#F7F2E6; --card:rgba(255,253,246,.90); --card2:#EFE7D6; --line:#D8CDB4;
+    --fg:#20201E; --muted:#57534A; --accent:#A93B2A; --accent2:#37566E;
+    --good:#2E6B34; --bad:#A93B2A; --court:#A93B2A;
+    --on-accent:#FFF8EC; --on-accent-chip:#FFF8EC;
+    --font:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --font-head:"Yuji Syuku","Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    /* 背景の一番下に画像生成アート(山水・竹・鶴)を置き、カードや文字の隙間から覗かせる */
+    --bg-image:linear-gradient(rgba(247,242,230,.22), rgba(247,242,230,.22)), url("assets/sumie-mountain.svg?v=20261218a"), url("assets/sumie-bamboo.svg?v=20261218a"), url("assets/sumie-crane.svg?v=20261218a"), radial-gradient(ellipse at 50% 0%, rgba(255,252,240,.75), transparent 60%);
+    --bg-size:auto, 330px auto, 185px auto, 175px auto, auto;
+    --bg-position:0 0, right -92px top 88px, left -62px bottom 92px, left -52px top 292px, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    --radius:4px; --radius-sm:3px; --card-border:1px solid #D8CDB4; --card-shadow:0 2px 8px rgba(87,83,74,.16);
+    --spot-bg:#FFFDF6; --spot-border:2px solid #20201E; --spot-fg:#A93B2A; --spot-shadow:0 1px 4px rgba(32,32,30,.30);
+    --label-shadow:0 0 3px #F7F2E6, 0 0 2px #F7F2E6;
+    --court-floor:#FBF7EC; --court-paint:#EDE3CE; --court-line:#4A463C; --court-3p:#A93B2A; --court-board:#20201E; --court-rim:#A93B2A;
+    --nav-bg:#20201E; --nav-border:3px double #8A7B5C; --nav-fg:#E8E0CC; --nav-active:#FFB59A;
+    --toast-bg:#20201E; --toast-fg:#F7F2E6; --chart-grid:#E4DCC6;
+    --gold:#8A5A00; --tier-green:#2E6B34; --tier-purple:#5B4A8A; --goal-low:#A99F88;
+  }
+  html[data-skin="sumie"][data-tone="ao"]{ /* 青墨: 青みのある紙に藍の墨 */
+    --bg:#E9EFF1; --card:rgba(250,252,252,.90); --card2:#DCE7EA; --line:#B7C9CF;
+    --fg:#16262E; --muted:#42565F; --accent:#245A7A; --accent2:#A93B2A; --court:#245A7A;
+    --on-accent:#F2F8FA; --on-accent-chip:#F2F8FA;
+    --bg-image:linear-gradient(rgba(233,239,241,.24), rgba(233,239,241,.24)), url("assets/sumie-mountain.svg?v=20261218a"), url("assets/sumie-bamboo.svg?v=20261218a"), url("assets/sumie-crane.svg?v=20261218a"), radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.75), transparent 60%);
+    --card-border:1px solid #B7C9CF; --card-shadow:0 2px 8px rgba(22,38,46,.16);
+    --spot-bg:#FAFCFC; --spot-border:2px solid #16262E; --spot-fg:#245A7A;
+    --label-shadow:0 0 3px #E9EFF1, 0 0 2px #E9EFF1;
+    --court-floor:#F4F8F9; --court-paint:#DCE9EE; --court-line:#3C5563; --court-3p:#245A7A; --court-board:#16262E; --court-rim:#A93B2A;
+    --nav-bg:#16324A; --nav-border:3px double #7FA3B8; --nav-fg:#DCEAF2; --nav-active:#FFB59A;
+    --toast-bg:#16324A; --toast-fg:#EFF6F9; --chart-grid:#CFDEE4; --goal-low:#8FA8B2;
+  }
+  html[data-skin="sumie"][data-tone="cha"]{ /* 茶墨: 茶色く焼けた紙に焦げ茶の墨 */
+    --bg:#F1E6D2; --card:rgba(255,250,238,.90); --card2:#E7D8BC; --line:#CDB894;
+    --fg:#2E2418; --muted:#5F5040; --accent:#9C3A24; --accent2:#5F6B3A; --court:#9C3A24;
+    --on-accent:#FFF6E6; --on-accent-chip:#FFF6E6;
+    --bg-image:linear-gradient(rgba(241,230,210,.24), rgba(241,230,210,.24)), url("assets/sumie-mountain.svg?v=20261218a"), url("assets/sumie-bamboo.svg?v=20261218a"), url("assets/sumie-crane.svg?v=20261218a"), radial-gradient(ellipse at 50% 0%, rgba(255,250,238,.75), transparent 60%);
+    --card-border:1px solid #CDB894; --card-shadow:0 2px 8px rgba(95,80,64,.18);
+    --spot-bg:#FFFAEE; --spot-border:2px solid #2E2418; --spot-fg:#9C3A24;
+    --label-shadow:0 0 3px #F1E6D2, 0 0 2px #F1E6D2;
+    --court-floor:#FAF2E0; --court-paint:#EADFC4; --court-line:#5C4C38; --court-3p:#9C3A24; --court-board:#2E2418; --court-rim:#9C3A24;
+    --nav-bg:#3A2A18; --nav-border:3px double #A98F5F; --nav-fg:#F0E4CC; --nav-active:#FFB59A;
+    --toast-bg:#3A2A18; --toast-fg:#F7EEDC; --chart-grid:#DFD0AE; --goal-low:#B3A17E;
+  }
   html[data-skin="official"]{ /* オフィシャル: 公式アプリのような、シャープで読みやすい作り。明るいグレーの地に白いカード、差し色は1色 */
     --bg:#F2F3F5; --card:#FFFFFF; --card2:#F2F3F5; --line:#E1E4E8;
     --fg:#111418; --muted:#545D69; --accent:#0A58F0; --accent2:#C2410C;
@@ -1685,6 +1731,19 @@ function setSkinAttr(id, tone){
     background:radial-gradient(circle, rgba(80,0,10,.35), rgba(0,0,0,0) 72%);}
   html[data-skin="matsuri"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.03em; text-shadow:0 0 10px rgba(255,138,76,.35);}
   html[data-skin="matsuri"] .btn{border:2px solid rgba(42,16,4,.55); box-shadow:0 4px 12px rgba(0,0,0,.4);}
+  /* 水墨画: スポットは一筆の円相。数字は朱で、円相の真ん中に置く */
+  html[data-skin="sumie"] .spot .dot{position:relative; background:transparent; border:0; box-shadow:none;
+    color:var(--spot-fg); text-shadow:0 0 4px rgba(255,253,246,.95), 0 0 8px rgba(255,253,246,.9);}
+  html[data-skin="sumie"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:140%; height:140%;
+    margin-left:-70.0%; margin-top:-70.0%; z-index:-2; pointer-events:none;
+    background:url("assets/sumie-enso.svg?v=20261218a") center/100% 100% no-repeat;}
+  html[data-skin="sumie"] .spot .dot::after{
+    content:''; position:absolute; left:14%; top:14%; width:72%; height:72%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,253,246,.55), rgba(255,253,246,0) 72%);}
+  html[data-skin="sumie"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.14em;}
+  html[data-skin="sumie"] .btn{border:1px solid rgba(32,32,30,.55); box-shadow:0 2px 6px rgba(32,32,30,.25);}
   /* ===== オフィシャル: 部品の作り替え(シャープな形・はっきりした階層・押しやすさ) ===== */
   html[data-skin="official"] body{font-feature-settings:"tnum" 1; -webkit-font-smoothing:antialiased;}
   html[data-skin="official"] header{background:var(--card); border-bottom:1px solid var(--line); padding:12px 16px 10px;}
@@ -5416,6 +5475,13 @@ var SKINS = [
     'left:26px;top:22px;width:24px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));background:url("assets/matsuri-yoyo.svg?v=20261211a") center/contain no-repeat',
     'left:64px;top:28px;width:24px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));background:url("assets/matsuri-yoyo.svg?v=20261211a") center/contain no-repeat' ] },
     tones: [{ id: 'night', name: '夜の縁日', sw: ['#0E1736', '#FF8A4C', '#16224C'] }, { id: 'dusk', name: '夕暮れ', sw: ['#2A1236', '#FF9A5C', '#3A1B4A'] }, { id: 'aizome', name: '藍染', sw: ['#0B2A3A', '#FFB347', '#103A4E'] }] },
+  { id: 'sumie', name: '水墨画', prev: { bg: 'radial-gradient(ellipse at 50% 0%, rgba(255,252,240,.9), transparent 65%), #F7F2E6', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:3px;background:#FFFDF6;border:1px solid #D8CDB4',
+    'right:-16px;bottom:-8px;width:98px;height:69px;opacity:.95;background:url("assets/sumie-mountain.svg?v=20261218a") center/contain no-repeat',
+    'left:-4px;top:20px;width:34px;height:40px;opacity:.95;background:url("assets/sumie-crane.svg?v=20261218a") center/contain no-repeat',
+    'left:22px;top:32px;width:26px;height:26px;background:url("assets/sumie-enso.svg?v=20261218a") center/contain no-repeat',
+    'left:60px;top:38px;width:26px;height:26px;background:url("assets/sumie-enso.svg?v=20261218a") center/contain no-repeat' ] },
+    tones: [{ id: 'sumi', name: '墨', sw: ['#F7F2E6', '#A93B2A', '#FFFDF6'] }, { id: 'ao', name: '青墨', sw: ['#E9EFF1', '#245A7A', '#FAFCFC'] }, { id: 'cha', name: '茶墨', sw: ['#F1E6D2', '#9C3A24', '#FFFAEE'] }] },
   { id: 'proteam', name: 'プロチームカラー', prev: { bg: '#EBCB9A', parts: [
     'left:0;right:0;top:0;height:24px;background:#552583',
     'left:0;right:0;top:24px;height:3px;background:#FDB927',
@@ -5491,6 +5557,7 @@ var SKIN_MINI_PROFILES = {
   iseven:     { rx: 3, dot: 'isevenemblem', line: '#FFD21F', bgPrev: true },
   guild:      { rx: 3, dot: 'guildcoin', line: '#F5E6C4', bgPrev: true },
   matsuri:    { rx: 3, dot: 'yoyo', line: '#FFF1D6', bgPrev: true },
+  sumie:      { rx: 2, dot: 'enso', line: '#4A463C', bgPrev: true },
   proteam:    { rx: 0, dot: 'teamspot', band: true, courtTeam: true }
 };
 // プロチームカラーのペイント色(実在ホームコートの調査に基づく。ミニチュア用。
@@ -5548,7 +5615,8 @@ function skinMiniSvg(sk, t){
     sunset: '<image href="assets/sunset-pole.svg?v=20261210d" x="98" y="22" width="26" height="42" opacity=".9"/>'+'<image href="assets/sunset-clouds.svg?v=20261210d" x="-6" y="42" width="44" height="17" opacity=".9"/>',
     iseven: '<image href="assets/iseven-hoop.svg?v=20261210g" x="94" y="24" width="30" height="37" opacity=".9"/>'+'<image href="assets/iseven-logo.svg?v=20261210g" x="-2" y="22" width="28" height="28" opacity=".95"/>',
     guild: '<image href="assets/guild-chest.svg?v=20261211a" x="88" y="30" width="36" height="37" opacity=".9"/>'+'<image href="assets/guild-compass.svg?v=20261211a" x="-2" y="22" width="24" height="29" opacity=".9"/>',
-    matsuri: '<image href="assets/matsuri-goldfish.svg?v=20261211a" x="88" y="36" width="36" height="31" opacity=".9"/>'+'<image href="assets/matsuri-lantern.svg?v=20261211a" x="-2" y="20" width="20" height="35" opacity=".9"/>'
+    matsuri: '<image href="assets/matsuri-goldfish.svg?v=20261211a" x="88" y="36" width="36" height="31" opacity=".9"/>'+'<image href="assets/matsuri-lantern.svg?v=20261211a" x="-2" y="20" width="20" height="35" opacity=".9"/>',
+    sumie: '<image href="assets/sumie-mountain.svg?v=20261218a" x="82" y="30" width="44" height="31" opacity=".9"/>'+'<image href="assets/sumie-crane.svg?v=20261218a" x="-2" y="22" width="24" height="29" opacity=".9"/>'
   };
   if(miniArt[sk.id]) s += '<g opacity=".92">' + miniArt[sk.id] + '</g>';
   // コート  // コート(枠とセンターラインとサークル)。体育館の床は背景絵自体が実寸比率のコートなので重ねない
@@ -5599,7 +5667,7 @@ function skinMiniSvg(sk, t){
         oct: [[-2,-5.5],[2,-5.5],[5.5,-2],[5.5,2],[2,5.5],[-2,5.5],[-5.5,2],[-5.5,-2]],
         star: [[0.0,-6.5],[1.0,-3.9],[3.3,-5.6],[2.8,-2.8],[5.6,-3.2],[3.9,-1.0],[6.5,0.0],[3.9,1.0],[5.6,3.2],[2.8,2.8],[3.3,5.6],[1.0,3.9],[0.0,6.5],[-1.0,3.9],[-3.2,5.6],[-2.8,2.8],[-5.6,3.2],[-3.9,1.0],[-6.5,0.0],[-3.9,-1.0],[-5.6,-3.3],[-2.8,-2.8],[-3.3,-5.6],[-1.0,-3.9]] }[p.shape];
       s += '<polygon points="'+rel.map(function(q){ return (pt[0]+q[0])+','+(pt[1]+q[1]); }).join(' ')+'" '+dotAttr+'/>';
-    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo'){
+    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo' || p.dot === 'enso'){
       // 画像生成アートのスポット(チップ/オーナメント/雪玉/熾火/クッキー/結晶/桜の花/渦巻きキャンディ/惑星/ボール/夕日)をスポット位置に置く
       var dotImg = {
         chip: ['assets/casino-chip-red.svg?v=20261210c', 'assets/casino-chip-blue.svg?v=20261210c'],
@@ -5612,7 +5680,7 @@ function skinMiniSvg(sk, t){
         origamiflower: ['assets/origami-flower.svg?v=20261210e'], iceorb: ['assets/ice-orb.svg?v=20261210e'],
         stainedmedal: ['assets/stained-medallion.svg?v=20261210e'], hunterorb: ['assets/hunter-orb.svg?v=20261210e'],
         isevenemblem: ['assets/iseven-emblem.svg?v=20261210g'],
-        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a']
+        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a'], enso: ['assets/sumie-enso.svg?v=20261218a']
       }[p.dot];
       var di = dotImg[idx % dotImg.length];
       if(p.dot === 'ornament') s += '<image href="'+di+'" x="'+(pt[0]-5.06)+'" y="'+(pt[1]-7.85)+'" width="10.11" height="13.1"/>';
@@ -5627,6 +5695,7 @@ function skinMiniSvg(sk, t){
       else if(p.dot === 'hunterorb') s += '<image href="'+di+'" x="'+(pt[0]-6.3)+'" y="'+(pt[1]-5.4)+'" width="12.6" height="10.9"/>';
       else if(p.dot === 'isevenemblem') s += '<image href="'+di+'" x="'+(pt[0]-6.6)+'" y="'+(pt[1]-6.6)+'" width="13.2" height="13.2"/>';
       else if(p.dot === 'guildcoin') s += '<image href="'+di+'" x="'+(pt[0]-6.4)+'" y="'+(pt[1]-6.4)+'" width="12.8" height="12.8"/>';
+      else if(p.dot === 'enso') s += '<image href="'+di+'" x="'+(pt[0]-7.2)+'" y="'+(pt[1]-7.2)+'" width="14.4" height="14.4"/>';
       else if(p.dot === 'yoyo') s += '<image href="'+di+'" x="'+(pt[0]-5.44)+'" y="'+(pt[1]-11.65)+'" width="12.2" height="17.1"/>';
       else s += '<image href="'+di+'" x="'+(pt[0]-5.3)+'" y="'+(pt[1]-5.3)+'" width="10.6" height="10.6"/>';
     } else {
