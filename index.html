@@ -39,6 +39,7 @@ var SKIN_TONE_IDS = {
   christmas: ['tree', 'snow', 'gold', 'santa', 'illumi', 'aurora', 'knit', 'snowman'],
   xmascard: ['tree', 'santa', 'snow', 'night'],
   advent: ['standard'],
+  xmashybrid: ['standard'],
   manga: ['standard'],
   washi: ['standard'],
   frosted: ['standard'],
@@ -83,7 +84,7 @@ var skinFontLoaded = {};
 var SKIN_FONTS = {
   pixel: 'family=DotGothic16', arcade: 'family=DotGothic16', famirpg: 'family=DotGothic16',
   arcade84: 'family=DotGothic16&family=Press+Start+2P', gbgreen: 'family=DotGothic16', scoreboard: 'family=DotGothic16', galaxy: 'family=DotGothic16',
-  chalk: 'family=Yomogi', round: 'family=M+PLUS+Rounded+1c:wght@400;700;800', sakura: 'family=M+PLUS+Rounded+1c:wght@400;700;800', candy: 'family=M+PLUS+Rounded+1c:wght@400;700;800', christmas: 'family=M+PLUS+Rounded+1c:wght@400;700;800', xmascard: 'family=M+PLUS+Rounded+1c:wght@400;700;800', advent: 'family=Shippori+Mincho:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900',
+  chalk: 'family=Yomogi', round: 'family=M+PLUS+Rounded+1c:wght@400;700;800', sakura: 'family=M+PLUS+Rounded+1c:wght@400;700;800', candy: 'family=M+PLUS+Rounded+1c:wght@400;700;800', christmas: 'family=M+PLUS+Rounded+1c:wght@400;700;800', xmascard: 'family=M+PLUS+Rounded+1c:wght@400;700;800', xmashybrid: 'family=M+PLUS+Rounded+1c:wght@400;700;800', advent: 'family=Shippori+Mincho:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900',
   jersey: 'family=Dela+Gothic+One', manga: 'family=Dela+Gothic+One',
   washi: 'family=Shippori+Mincho:wght@500;700', notebook: 'family=Yomogi',
   watercolor: 'family=Kaisei+Decol:wght@400;700', origami: 'family=Zen+Maru+Gothic:wght@500;700;900',
@@ -1589,6 +1590,22 @@ function setSkinAttr(id, tone){
   /* アドベントカレンダー: 生成りの厚紙にミシン目の扉。イラストなし、紙と箔とミシン目だけで組む。
      公式感の手本: マンガ(太枠+ベタ影+差し色2つ) / 方眼ノート(実在の紙を全面再現) /
      水墨画(生成り+墨+朱1色) / クリスマスカード(金の二重枠・上辺のリボン帯) */
+  html[data-skin="xmashybrid"]{ /* クリスマスハイブリッド: カードの金の二重枠＋ツリーのオーナメント玉スポット、背景は無地の深緑 */
+    --bg:#0C2B1C; --card:#123324; --card2:#1A4230; --line:#7A5C14;
+    --fg:#FFF6E0; --muted:#D8E4C8; --accent:#FFD166; --accent2:#FF8585;
+    --good:#5CF2B8; --bad:#FF9EBB; --court:#FFD166;
+    --on-accent:#3A2A02; --on-accent-chip:#3A2A02;
+    --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
+    --font-head:"M PLUS Rounded 1c",sans-serif;
+    --bg-image:none;
+    --radius:4px; --radius-sm:3px; --card-border:3px solid #C9973F; --card-shadow:0 0 0 1px #0C2B1C, 0 0 0 3px rgba(201,151,63,.45), 0 5px 14px rgba(0,0,0,.45);
+    --spot-bg:#D7263D; --spot-border:2px solid #F2C14E; --spot-fg:#FFF8EC; --spot-shadow:0 5px 12px rgba(0,0,0,.55);
+    --label-shadow:0 0 4px #0C2B1C, 0 0 3px #0C2B1C;
+    --court-floor:#0F3020; --court-paint:#1A4230; --court-line:#F2E4B8; --court-3p:#FFD166; --court-board:#FFFFFF; --court-rim:#FF5B6E;
+    --nav-bg:#081F13; --nav-border:3px double #C9973F; --nav-fg:#D8E4C8; --nav-active:#FFD166;
+    --toast-bg:#FFD166; --toast-fg:#3A2A02; --chart-grid:#2A5238;
+    --gold:#FFD166; --tier-green:#5CF2B8; --tier-purple:#D0A8FF; --goal-low:#D8E4C8;
+  }
   html[data-skin="advent"]{
     --bg:#F5EAD3; --card:#FFFDF6; --card2:#F3E7CE; --line:#D9C69A;
     --fg:#2E2A20; --muted:#6B5F45; --accent:#B3122B; --accent2:#1E5631;
@@ -2208,6 +2225,31 @@ function setSkinAttr(id, tone){
   }
   html[data-skin="advent"] h1{font-family:var(--font-head); font-weight:700; letter-spacing:.1em;}
   html[data-skin="advent"] .btn{border:2px solid #1E4630; box-shadow:3px 3px 0 rgba(30,86,49,.35);}
+  /* クリスマスハイブリッド: 枠はクリスマスカード（金の内枠＋上辺の赤リボン帯）、スポットはクリスマスツリーのオーナメント玉 */
+  html[data-skin="xmashybrid"] .card{position:relative; outline:1px solid rgba(255,209,102,.55); outline-offset:-9px;
+    background-image:linear-gradient(90deg, rgba(200,16,46,.85), rgba(200,16,46,.85)) top left/100% 7px no-repeat, linear-gradient(90deg, rgba(255,209,102,.9), rgba(255,209,102,.9)) top left/100% 2px no-repeat;}
+  html[data-skin="xmashybrid"] .spot .dot{
+    position:relative; background:transparent; border:0; box-shadow:none;
+    color:#FFF8EC; text-shadow:0 1px 3px rgba(0,0,0,.8), 0 0 7px rgba(0,0,0,.5);
+  }
+  html[data-skin="xmashybrid"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:101.13%; height:130.96%;
+    margin-left:-50.51%; margin-top:-78.48%; z-index:-2; pointer-events:none;
+    background:url("assets/xmas-bauble-red.svg?v=20261210b") center/100% 100% no-repeat;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.55));
+  }
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(3n+2) .dot::before{
+    background-image:url("assets/xmas-bauble-gold.svg?v=20261210b");
+  }
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(3n) .dot::before{
+    background-image:url("assets/xmas-bauble-blue.svg?v=20261210b");
+  }
+  html[data-skin="xmashybrid"] .spot .dot::after{
+    content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
+    border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(40,16,0,.34), rgba(40,16,0,0) 72%);
+  }
+  html[data-skin="xmashybrid"] h1{letter-spacing:.05em;}
   /* スポット=扉の丸窓: 白地に赤い輪、外側に金のミシン目。数字は無地の白に濃緑で隠れない */
   html[data-skin="advent"] .spot .dot{position:relative;}
   html[data-skin="advent"] .spot .dot::after{
@@ -5803,6 +5845,12 @@ var SKINS = [
     'left:56px;top:42px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #B3122B;box-shadow:2px 2px 0 rgba(30,86,49,.35)',
     'right:14px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #B3122B;box-shadow:2px 2px 0 rgba(30,86,49,.35)' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#F5EAD3', '#B3122B', '#FFFDF6'] }] },
+  { id: 'xmashybrid', name: 'もみの木カード', prev: { bg: '#0C2B1C', parts: [
+    'left:5px;right:5px;top:5px;height:18px;background:#123324;border:3px solid #C9973F;outline:1px solid rgba(255,209,102,.55);outline-offset:-6px;box-shadow:inset 0 5px 0 #C8102E',
+    'left:14px;top:34px;width:23px;height:30px;background:url("assets/xmas-bauble-red.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))',
+    'left:54px;top:40px;width:23px;height:30px;background:url("assets/xmas-bauble-gold.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))',
+    'right:16px;top:32px;width:23px;height:30px;background:url("assets/xmas-bauble-blue.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))' ] },
+    tones: [{ id: 'standard', name: 'もみの木', sw: ['#0C2B1C', '#FFD166', '#123324'] }] },
   { id: 'manga', name: 'マンガ', prev: { bg: 'radial-gradient(circle, rgba(0,0,0,.16) 1.2px, transparent 1.3px) 0 0/10px 10px, #FFFDF5', parts: [
     'left:6px;right:6px;top:6px;height:16px;background:#FFFFFF;border:3px solid #111111;box-shadow:3px 3px 0 #111111',
     'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #111111;box-shadow:2px 2px 0 #111111',
@@ -6092,6 +6140,7 @@ var SKIN_MINI_PROFILES = {
   christmas:  { rx: 6, dot: 'fill' },
   xmascard:   { rx: 2, dot: 'fill', line: '#F2E4B8', bgPrev: true },
   advent:     { rx: 2, dot: 'fill', line: '#1E5631', bgPrev: true },
+  xmashybrid: { rx: 2, dot: 'ornament', line: '#F2E4B8', bgPrev: true },
   manga:      { rx: 1, dot: 'inkring', line: '#111111', bgPrev: true },
   washi:      { rx: 3, dot: 'fill', line: '#8A7B5C', bgPrev: true },
   frosted:    { rx: 6, dot: 'fill', bgPrev: true },
