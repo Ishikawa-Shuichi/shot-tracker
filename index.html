@@ -1590,14 +1590,22 @@ function setSkinAttr(id, tone){
   /* アドベントカレンダー: 生成りの厚紙にミシン目の扉。イラストなし、紙と箔とミシン目だけで組む。
      公式感の手本: マンガ(太枠+ベタ影+差し色2つ) / 方眼ノート(実在の紙を全面再現) /
      水墨画(生成り+墨+朱1色) / クリスマスカード(金の二重枠・上辺のリボン帯) */
-  html[data-skin="xmashybrid"]{ /* クリスマスハイブリッド: カードの金の二重枠＋ツリーのオーナメント玉スポット、背景は無地の深緑 */
+  html[data-skin="xmashybrid"]{ /* クリスマスハイブリッド: カードの金の二重枠＋ツリーのオーナメント玉スポット、背景は深緑に電飾の光だけ薄く */
     --bg:#0C2B1C; --card:#123324; --card2:#1A4230; --line:#7A5C14;
     --fg:#FFF6E0; --muted:#D8E4C8; --accent:#FFD166; --accent2:#FF8585;
     --good:#5CF2B8; --bad:#FF9EBB; --court:#FFD166;
     --on-accent:#3A2A02; --on-accent-chip:#3A2A02;
     --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
     --font-head:"M PLUS Rounded 1c",sans-serif;
-    --bg-image:none;
+    /* 背景は電飾の光だけ: 金・赤・青の小さな灯りと暈しを、まばらに薄く。雪や柄は足さない */
+    --bg-image:
+      radial-gradient(circle, rgba(255,224,150,.9) 0 1.6px, rgba(255,209,102,.20) 3.2px, transparent 8px),
+      radial-gradient(circle, rgba(255,150,150,.75) 0 1.5px, rgba(255,107,107,.16) 3px, transparent 7.5px),
+      radial-gradient(circle, rgba(170,220,255,.7) 0 1.5px, rgba(110,180,255,.14) 3px, transparent 7.5px),
+      radial-gradient(ellipse at 50% -12%, rgba(255,209,102,.10), transparent 55%);
+    --bg-size:148px 148px, 172px 172px, 196px 196px, auto;
+    --bg-position:18px 26px, 96px 84px, 54px 140px, 0 0;
+    --bg-repeat:repeat, repeat, repeat, no-repeat;
     --radius:4px; --radius-sm:3px; --card-border:3px solid #C9973F; --card-shadow:0 0 0 1px #0C2B1C, 0 0 0 3px rgba(201,151,63,.45), 0 5px 14px rgba(0,0,0,.45);
     --spot-bg:#D7263D; --spot-border:2px solid #F2C14E; --spot-fg:#FFF8EC; --spot-shadow:0 5px 12px rgba(0,0,0,.55);
     --label-shadow:0 0 4px #0C2B1C, 0 0 3px #0C2B1C;
@@ -5845,7 +5853,7 @@ var SKINS = [
     'left:56px;top:42px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #B3122B;box-shadow:2px 2px 0 rgba(30,86,49,.35)',
     'right:14px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #B3122B;box-shadow:2px 2px 0 rgba(30,86,49,.35)' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#F5EAD3', '#B3122B', '#FFFDF6'] }] },
-  { id: 'xmashybrid', name: 'もみの木カード', prev: { bg: '#0C2B1C', parts: [
+  { id: 'xmashybrid', name: 'もみの木カード', prev: { bg: 'radial-gradient(circle at 18% 22%, rgba(255,224,150,.95) 0 1.6px, rgba(255,209,102,.25) 3.5px, transparent 8px), radial-gradient(circle at 82% 16%, rgba(255,150,150,.85) 0 1.5px, rgba(255,107,107,.2) 3.5px, transparent 8px), radial-gradient(circle at 68% 78%, rgba(170,220,255,.8) 0 1.5px, rgba(110,180,255,.18) 3.5px, transparent 8px), radial-gradient(circle at 30% 86%, rgba(255,224,150,.8) 0 1.4px, rgba(255,209,102,.18) 3px, transparent 7px), #0C2B1C', parts: [
     'left:5px;right:5px;top:5px;height:18px;background:#123324;border:3px solid #C9973F;outline:1px solid rgba(255,209,102,.55);outline-offset:-6px;box-shadow:inset 0 5px 0 #C8102E',
     'left:14px;top:34px;width:23px;height:30px;background:url("assets/xmas-bauble-red.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))',
     'left:54px;top:40px;width:23px;height:30px;background:url("assets/xmas-bauble-gold.svg?v=20261210b") center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))',
