@@ -18,6 +18,9 @@ var SKIN_TESTER_IDS = ['Ub47dc7fc4f136b8bd1551dbb2df86d68'];
 var DEFAULT_SKIN_ID = 'xmashybrid';
 // クリスマス期間はクリスマス系を全員使えるようにし、一般ユーザーが選べるのはこの6択だけ
 var PUBLIC_SKIN_IDS = ['xmashybrid', 'christmas', 'xmascard', 'advent', 'hardwood', 'classic'];
+// シュートフェスの段階報酬。達成するまでは名前を伏せて「？」で見せ、達成したらその端末で使えるようになる
+var FEST_REWARD_SKIN_IDS = ['round', 'manga', 'notebook'];
+var UNLOCKED_SKIN_STORAGE_KEY = 'skin_unlocked_v1';
 // ジャンルごとの色違いの一覧。先頭が標準(標準は html に印を付けない)。見本と名前は下のメインスクリプトの SKINS にある
 var SKIN_TONE_IDS = {
   classic: ['orange', 'blue', 'green', 'pink', 'purple', 'red', 'yellow', 'teal'],
@@ -2507,6 +2510,14 @@ function setSkinAttr(id, tone){
   .fest-triangle-pop{animation:festTrianglePop .7s cubic-bezier(.2,1.5,.4,1) both;}
   /* フェスメーターが3段階目を突き破る瞬間の演出(ガチマッチのランクアップを参考)。
      ヒビが一瞬走り、メーター全体が軽く揺れ、右端から虹色の光が突き破って広がる。 */
+  .fest-rewards{margin-top:12px; padding:10px; border-radius:12px; background:rgba(0,0,0,.18); border:1px dashed var(--accent);}
+  .fest-reward-row{display:flex; gap:8px; margin-top:8px;}
+  .fest-reward{flex:1; min-height:74px; border-radius:12px; padding:8px 4px; text-align:center; background:linear-gradient(160deg,#22262e,#11141a); color:#f5c518; border:1px solid rgba(245,197,24,.45); box-shadow:inset 0 0 18px rgba(245,197,24,.12);}
+  .fest-reward .q{font-size:30px; line-height:1; font-weight:900; text-shadow:0 0 12px rgba(245,197,24,.65);}
+  .fest-reward .t{font-size:11px; margin-top:6px; color:#fff; font-weight:700;}
+  .fest-reward .s{font-size:10px; margin-top:2px; color:rgba(255,255,255,.72);}
+  .fest-reward.unlocked{background:linear-gradient(160deg,#fff3bf,#f5c518); color:#3a2a00; border-color:#fff;}
+  .fest-reward.unlocked .s{color:rgba(58,42,0,.75);}
   .fest-crack{position:absolute; height:2px; background:#fff; opacity:0; box-shadow:0 0 4px #fff;}
   @keyframes festCrackFlash{0%{opacity:0} 12%{opacity:1} 30%{opacity:.9} 55%{opacity:0} 100%{opacity:0}}
   .fest-burst-active .fest-crack{animation:festCrackFlash .5s ease-out both;}
@@ -2683,6 +2694,11 @@ function setSkinAttr(id, tone){
       <div class="row" style="margin-top:10px" id="festTotalsRow">
         <span class="muted grow" style="font-size:12px" id="festTotalText"></span>
         <span class="muted" style="font-size:12px" id="festMineText"></span>
+      </div>
+      <div class="fest-rewards hidden" id="festRewards">
+        <div class="row"><b class="grow" style="font-size:13px">🎁 段階達成で新しいきせかえ解放</b><span class="pill">SECRET</span></div>
+        <div class="muted" style="font-size:11px; margin-top:4px">何が開くかは達成してからのお楽しみ。開いたきせかえはずっと使えます。</div>
+        <div class="fest-reward-row" id="festRewardRow"></div>
       </div>
       <div class="hidden" id="festDoubleBanner" style="margin-top:10px; padding:8px; border-radius:10px; background:var(--card2); text-align:center; font-weight:700; color:var(--accent)">🔥 本日は2倍デー！今打った本数が2倍でチーム目標に加算されます</div>
       <div class="hidden" id="festExtraCard" style="margin-top:10px; padding:10px; border-radius:10px; background:var(--card2)">
@@ -4449,7 +4465,7 @@ function renderFestCard(fest){
     document.getElementById('festSub').textContent = fmtMdJa(nx.monday) + '〜' + fmtMdJa(nx.sunday);
     nextBody.textContent = 'みんなの合計で 🥉' + nx.tiers[0] + ' 🥈' + nx.tiers[1] + ' 🥇' + nx.tiers[2] + '本 を目指す1週間。';
     nextBody.classList.remove('hidden');
-    meter.classList.add('hidden'); totals.classList.add('hidden');
+    meter.classList.add('hidden'); totals.classList.add('hidden'); document.getElementById('festRewards').classList.add('hidden');
     document.getElementById('festDoubleBanner').classList.add('hidden');
     document.getElementById('festExtraCard').classList.add('hidden');
     return;
@@ -4469,6 +4485,7 @@ function renderFestCard(fest){
   document.getElementById('festBurst').classList.toggle('hidden', fest.tierReached < fest.tiers.length);
   document.getElementById('festTotalText').textContent = '合計 ' + fest.displayTotal + '本';
   document.getElementById('festMineText').textContent = 'あなたの貢献: ' + fest.myContribution + '本';
+  renderFestRewards(fest);
   var subText = fest.isSunday ? '本日は最終日です' : (fest.range.monday + '〜' + fest.range.sunday);
   if(fest.isOver && fest.next) subText = '終了(' + fest.range.monday + '〜' + fest.range.sunday + ')・次回は ' + fmtMdJa(fest.next.monday) + '〜' + fmtMdJa(fest.next.sunday);
   document.getElementById('festSub').textContent = subText;
@@ -6175,9 +6192,34 @@ function skinIsTester(){
   return SKIN_TESTER_IDS === null || !!(state.user && SKIN_TESTER_IDS.indexOf(state.user.userId) !== -1);
 }
 // ピッカーに出すジャンル。運営は全ジャンル、一般ユーザーは PUBLIC_SKIN_IDS の6択だけ
+function unlockedSkinIds(){
+  try{ var a = JSON.parse(localStorage.getItem(UNLOCKED_SKIN_STORAGE_KEY) || '[]'); return Array.isArray(a) ? a.filter(function(id){ return FEST_REWARD_SKIN_IDS.indexOf(id) !== -1; }) : []; }catch(e){ return []; }
+}
+function allowedSkinIds(){ return PUBLIC_SKIN_IDS.concat(unlockedSkinIds()); }
+function renderFestRewards(fest){
+  var box = document.getElementById('festRewards');
+  var row = document.getElementById('festRewardRow');
+  if(!box || !row) return;
+  var isRewardFest = fest && fest.enabled && fest.tiers && fest.tiers[0] === 1000 && fest.tiers[1] === 2000 && fest.tiers[2] === 3000;
+  box.classList.toggle('hidden', !isRewardFest);
+  if(!isRewardFest) return;
+  var unlocked = unlockedSkinIds();
+  var newly = [];
+  for(var i=0;i<Math.min(fest.tierReached || 0, FEST_REWARD_SKIN_IDS.length);i++){
+    if(unlocked.indexOf(FEST_REWARD_SKIN_IDS[i]) === -1){ unlocked.push(FEST_REWARD_SKIN_IDS[i]); newly.push(FEST_REWARD_SKIN_IDS[i]); }
+  }
+  if(newly.length){
+    try{ localStorage.setItem(UNLOCKED_SKIN_STORAGE_KEY, JSON.stringify(unlocked)); }catch(e){}
+    setTimeout(function(){ toast('🎁 新しいきせかえ「' + newly.map(function(id){ return skinById(id).name; }).join('」「') + '」が解放されました！'); }, 300);
+  }
+  row.innerHTML = FEST_REWARD_SKIN_IDS.map(function(id, idx){
+    var open = unlocked.indexOf(id) !== -1;
+    return '<div class="fest-reward' + (open ? ' unlocked' : '') + '"><div class="q">' + (open ? '🎨' : '？') + '</div><div class="t">' + fest.tiers[idx] + '本</div><div class="s">' + (open ? skinById(id).name + ' 解放済み' : 'シークレットきせかえ') + '</div></div>';
+  }).join('');
+}
 function visibleSkins(){
   if(skinIsTester()) return SKINS;
-  return PUBLIC_SKIN_IDS.map(function(id){ return skinById(id); });
+  return allowedSkinIds().map(function(id){ return skinById(id); });
 }
 function syncSkinAccess(){
   var card = document.getElementById('skinCard');
@@ -6185,10 +6227,10 @@ function syncSkinAccess(){
   if(!state.user || skinIsTester()) return; // 本人確認前と運営は、保存済みの選択に触らない
   // 一般ユーザーの端末に6択以外の着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)デフォルト(クリスマス)に戻す。
   // 「いつもの」の色違いが残っていたら、黒×オレンジの標準色に寄せる
-  if(PUBLIC_SKIN_IDS.indexOf(currentSkinId) === -1){
+  if(allowedSkinIds().indexOf(currentSkinId) === -1){
     setSkinAttr(DEFAULT_SKIN_ID, '');
     try{ localStorage.removeItem(SKIN_STORAGE_KEY); localStorage.removeItem(TONE_STORAGE_KEY); }catch(e){}
-  } else if(currentToneId !== SKIN_TONE_IDS[currentSkinId][0]){
+  } else if(currentSkinId === 'classic' && currentToneId !== SKIN_TONE_IDS[currentSkinId][0]){
     setSkinAttr(currentSkinId, '');
     try{ localStorage.setItem(TONE_STORAGE_KEY, currentToneId); }catch(e){}
   }
