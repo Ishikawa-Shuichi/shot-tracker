@@ -134,7 +134,16 @@ function setSkinAttr(id, tone){
 }
 (function(){
   var s = DEFAULT_SKIN_ID, t = '';
-  try{ s = localStorage.getItem(SKIN_STORAGE_KEY) || DEFAULT_SKIN_ID; t = localStorage.getItem(TONE_STORAGE_KEY) || ''; }catch(e){}
+  try{
+    // クリスマス期間の初回だけ、保存済みの選択があっても全員「クリスマス」に切り替える。
+    // その後に自分で別のきせかえへ変えた場合は、その選択を尊重する。
+    if(!localStorage.getItem('skin_xmas2026_forced_v1')){
+      localStorage.setItem(SKIN_STORAGE_KEY, 'xmashybrid');
+      localStorage.setItem(TONE_STORAGE_KEY, 'standard');
+      localStorage.setItem('skin_xmas2026_forced_v1', '1');
+    }
+    s = localStorage.getItem(SKIN_STORAGE_KEY) || DEFAULT_SKIN_ID; t = localStorage.getItem(TONE_STORAGE_KEY) || '';
+  }catch(e){}
   if(!skinIsKnown(s)){ s = DEFAULT_SKIN_ID; t = ''; } // 知らないジャンルが保存されていたら、色違いの値も使わない
   setSkinAttr(s, t);
 })();
