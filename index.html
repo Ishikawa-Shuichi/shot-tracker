@@ -2321,6 +2321,14 @@ function setSkinAttr(id, tone){
   html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(3n) .dot::before{
     background-image:url("assets/xmas-bauble-blue.svg?v=20261210b");
   }
+  /* オーナメントは赤・金・青だけだと単調なので、色相をずらして緑・紫・ピンク・水色・オレンジも混ぜ、並びもばらす */
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+2) .dot::before{background-image:url("assets/xmas-bauble-blue.svg?v=20261210b"); filter:hue-rotate(-72deg) saturate(1.15) drop-shadow(0 4px 6px rgba(0,0,0,.55));}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+3) .dot::before{background-image:url("assets/xmas-bauble-gold.svg?v=20261210b"); filter:none;}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+4) .dot::before{background-image:url("assets/xmas-bauble-red.svg?v=20261210b"); filter:hue-rotate(255deg) saturate(1.05) drop-shadow(0 4px 6px rgba(0,0,0,.55));}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+5) .dot::before{background-image:url("assets/xmas-bauble-blue.svg?v=20261210b"); filter:none;}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+6) .dot::before{background-image:url("assets/xmas-bauble-red.svg?v=20261210b"); filter:hue-rotate(315deg) saturate(1.1) brightness(1.08) drop-shadow(0 4px 6px rgba(0,0,0,.55));}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+7) .dot::before{background-image:url("assets/xmas-bauble-blue.svg?v=20261210b"); filter:hue-rotate(-32deg) saturate(1.1) brightness(1.08) drop-shadow(0 4px 6px rgba(0,0,0,.55));}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n) .dot::before{background-image:url("assets/xmas-bauble-red.svg?v=20261210b"); filter:hue-rotate(24deg) saturate(1.15) drop-shadow(0 4px 6px rgba(0,0,0,.55));}
   html[data-skin="xmashybrid"] .spot .dot::after{
     content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
     border-radius:50%; pointer-events:none;
