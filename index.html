@@ -2321,14 +2321,14 @@ function setSkinAttr(id, tone){
   html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(3n) .dot::before{
     background-image:url("assets/xmas-bauble-blue.svg?v=20261210b");
   }
-  /* オーナメントの色違いは赤・金・青の系統の中で濃淡を変える。色相を大きく回すと金具まで変色して安っぽくなるため */
-  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+2) .dot::before{background-image:url("assets/xmas-bauble-blue.svg?v=20261210b"); filter:saturate(.72) brightness(1.14) drop-shadow(0 4px 6px rgba(0,0,0,.55));}
-  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+3) .dot::before{background-image:url("assets/xmas-bauble-gold.svg?v=20261210b"); filter:none;}
-  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+4) .dot::before{background-image:url("assets/xmas-bauble-red.svg?v=20261210b"); filter:saturate(.82) brightness(.78) drop-shadow(0 4px 6px rgba(0,0,0,.55));}
-  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+5) .dot::before{background-image:url("assets/xmas-bauble-blue.svg?v=20261210b"); filter:none;}
-  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+6) .dot::before{background-image:url("assets/xmas-bauble-gold.svg?v=20261210b"); filter:saturate(.62) brightness(1.16) drop-shadow(0 4px 6px rgba(0,0,0,.55));}
-  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+7) .dot::before{background-image:url("assets/xmas-bauble-red.svg?v=20261210b"); filter:saturate(1.04) brightness(1.1) drop-shadow(0 4px 6px rgba(0,0,0,.55));}
-  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n) .dot::before{background-image:url("assets/xmas-bauble-blue.svg?v=20261210b"); filter:saturate(.9) brightness(.74) drop-shadow(0 4px 6px rgba(0,0,0,.55));}
+  /* クリスマスツリーの飾り付けらしく、赤・緑・金・銀・深紅を中心に、青は少しだけ混ぜる */
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+2) .dot::before{background-image:url("assets/xmas-bauble-green.svg?v=20261221");}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+3) .dot::before{background-image:url("assets/xmas-bauble-gold.svg?v=20261210b");}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+4) .dot::before{background-image:url("assets/xmas-bauble-silver.svg?v=20261221");}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+5) .dot::before{background-image:url("assets/xmas-bauble-burgundy.svg?v=20261221");}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+6) .dot::before{background-image:url("assets/xmas-bauble-green.svg?v=20261221");}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n+7) .dot::before{background-image:url("assets/xmas-bauble-red.svg?v=20261210b");}
+  html[data-skin="xmashybrid"] .court-wrap .spot:nth-of-type(8n) .dot::before{background-image:url("assets/xmas-bauble-blue.svg?v=20261210b");}
   html[data-skin="xmashybrid"] .spot .dot::after{
     content:''; position:absolute; left:16%; top:16%; width:68%; height:68%; z-index:-1;
     border-radius:50%; pointer-events:none;
