@@ -847,6 +847,25 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.deepStrictEqual(bad, [], '読みにくい組み合わせ:\n     ' + bad.join('\n     '));
   });
 
+  await test('フェス報酬は選択方式: 自動解放せず、選んだ候補だけ解放され残りは次の段階に残る', async () => {
+    // fest() は tierReached 2。旧方式で解放済みの round も使えるまま
+    const c = await boot({ localStorage: { skin_unlocked_v1: JSON.stringify(['round']) } });
+    assert.deepStrictEqual(JSON.parse(c.run('JSON.stringify(unlockedSkinIds())')), ['round'], '旧方式の解放が消えた');
+    assert.ok(!c.el('festRewardChoice').classList.contains('hidden'), '選択UIが出ていない');
+    const html = c.el('festRewardChoice').innerHTML;
+    assert.ok(html.includes('マンガ') && html.includes('ドット') && html.includes('水墨画'), '候補3種が出ていない: ' + html);
+    assert.ok(html.includes('あと2つ選べます'), '複数段階の残り数が表示されていない');
+    c.run("chooseFestReward('pixel')");
+    assert.deepStrictEqual(JSON.parse(c.store.get('skin_unlocked_v1')), ['round', 'pixel'], '選んだ候補が保存されていない');
+    const html2 = c.el('festRewardChoice').innerHTML;
+    assert.ok(!html2.includes('ドット') && html2.includes('マンガ') && html2.includes('水墨画'), '選択後に候補が更新されていない');
+    c.run("chooseFestReward('manga')");
+    assert.ok(c.el('festRewardChoice').classList.contains('hidden'), '枠を使い切っても選択UIが残っている');
+    c.run("chooseFestReward('sumie')"); // 枠がないので解放されない
+    assert.deepStrictEqual(JSON.parse(c.store.get('skin_unlocked_v1')), ['round', 'pixel', 'manga']);
+    assert.ok(c.el('festRewardRow').innerHTML.includes('ドット 解放済み'), '解放済みカードが表示されていない');
+  });
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();
