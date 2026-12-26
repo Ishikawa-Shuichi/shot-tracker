@@ -79,9 +79,11 @@ var SKIN_TONE_IDS = {
   sushi: ['ao', 'ki', 'aka'],
   record: ['standard'],
   dino: ['standard'],
-  onsen: ['standard'],
+  onsen: ['hinoki', 'nyuhaku', 'roten'],
   steampunk: ['standard'],
   neko: ['chatora', 'kuro', 'mike', 'shiro'],
+  kappan: ['sumi', 'ai', 'shu'],
+  piano: ['ivory', 'mahogany', 'brass'],
   proteam: ['lal', 'atl', 'bos', 'bkn', 'cha', 'chi', 'cle', 'det', 'ind', 'mia', 'mil', 'nyk', 'orl', 'phi', 'tor', 'was', 'dal', 'den', 'gsw', 'hou', 'lac', 'mem', 'min', 'nop', 'okc', 'phx', 'por', 'sac', 'sas', 'uta']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
@@ -116,9 +118,11 @@ var SKIN_FONTS = {
   sushi: 'family=Zen+Maru+Gothic:wght@500;700;900',
   record: 'family=Zen+Kaku+Gothic+New:wght@500;700;900',
   dino: 'family=Shippori+Mincho:wght@500;700',
-  onsen: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
+  onsen: 'family=Shippori+Mincho:wght@500;700;800',
   steampunk: 'family=Cinzel:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700;900',
   neko: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
+  kappan: 'family=Shippori+Mincho:wght@500;700;800',
+  piano: 'family=Zen+Old+Mincho:wght@700;900',
   proteam: 'family=Dela+Gothic+One'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
@@ -1190,24 +1194,42 @@ function setSkinAttr(id, tone){
     --toast-bg:#3E4426; --toast-fg:#F2F0DC; --chart-grid:#DDD2B0;
     --gold:#8A5A00; --tier-green:#2E6B34; --tier-purple:#5B4A8A; --goal-low:#57543F;
   }
-  html[data-skin="onsen"]{ /* 温泉 */
-    --bg:#E6F2F0; --card:#FFFFFF; --card2:#DCEEEA; --line:#A9CCC6;
-    --fg:#173A3A; --muted:#3D5C5C; --accent:#B42318; --accent2:#0B6E8C;
-    --good:#17663A; --bad:#B42318; --court:#B42318;
-    --on-accent:#FFF6E6; --on-accent-chip:#FFF6E6;
-    --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
-    --font-head:"M PLUS Rounded 1c",sans-serif;
-    --bg-image:linear-gradient(rgba(230,242,240,.30), rgba(230,242,240,.30)), url("assets/onsen-oke.svg?v=20261218b"), linear-gradient(rgba(11,110,140,.16) 2px, transparent 2px), linear-gradient(90deg, rgba(11,110,140,.16) 2px, transparent 2px), radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.85), transparent 55%);
-    --bg-size:auto, 190px auto, 42px 42px, 42px 42px, auto;
-    --bg-position:0 0, right -42px bottom 92px, 0 0, 0 0, 0 0;
-    --bg-repeat:no-repeat, no-repeat, repeat, repeat, repeat;
-    --radius:8px; --radius-sm:6px; --card-border:1px solid #A9CCC6; --card-shadow:0 3px 10px rgba(0,0,0,.16);
-    --spot-bg:#FFFFFF; --spot-border:3px solid #B42318; --spot-fg:#B42318; --spot-shadow:0 2px 6px rgba(0,0,0,.30);
-    --label-shadow:0 0 3px #E6F2F0, 0 0 2px #E6F2F0;
-    --court-floor:#F2FAF8; --court-paint:#D6ECE8; --court-line:#4A7A7A; --court-3p:#B42318; --court-board:#173A3A; --court-rim:#B42318;
-    --nav-bg:#0F4C4C; --nav-border:1px solid #A9CCC6; --nav-fg:#D6ECE8; --nav-active:#FFD9A8;
-    --toast-bg:#0F4C4C; --toast-fg:#EAF6F4; --chart-grid:#C4DEDA;
-    --gold:#8A5A00; --tier-green:#17663A; --tier-purple:#5B4A8A; --goal-low:#3D5C5C;
+  html[data-skin="onsen"]{ /* 温泉(作り直し): 檜の内湯。クリーム地に湯の青緑、朱は湯気1本分だけ控えめに */
+    --bg:#F3EEE7; --card:#FDF9F5; --card2:#EFE3D2; --line:#D8C6A8;
+    --fg:#313131; --muted:#6E6252; --accent:#0E6B6B; --accent2:#C2452D;
+    --good:#2E6B34; --bad:#B03A24; --court:#0E6B6B;
+    --on-accent:#FFFDF6; --on-accent-chip:#FFFDF6;
+    --font:"Yu Gothic Medium","YuGothic","Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;
+    --font-head:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --bg-image:url("assets/onsen-steam.svg?v=20261224c"), radial-gradient(ellipse at 50% 0%, rgba(255,253,246,.85), transparent 58%);
+    --bg-size:430px auto, auto;
+    --bg-position:center bottom 36px, 0 0;
+    --bg-repeat:no-repeat, no-repeat;
+    --radius:14px; --radius-sm:10px; --card-border:1px solid #D8C6A8; --card-shadow:0 6px 18px rgba(122,90,51,.14);
+    --spot-bg:transparent; --spot-border:0; --spot-fg:#173F3F; --spot-shadow:none; --spot-text-shadow:0 0 3px #FFFDF6, 0 0 2px #FFFDF6;
+    --label-shadow:0 0 3px #F3EEE7, 0 0 2px #F3EEE7;
+    --court-floor:#FDF9F5; --court-paint:#E4EFEA; --court-line:#7A6A52; --court-3p:#0E6B6B; --court-board:#313131; --court-rim:#C2452D;
+    --nav-bg:#274B4B; --nav-border:1px solid #D8C6A8; --nav-fg:#EFE3D2; --nav-active:#FFD9A8;
+    --toast-bg:#274B4B; --toast-fg:#FDF9F5; --chart-grid:#E7DAC2;
+    --gold:#8A5A00; --tier-green:#2E6B34; --tier-purple:#5B4A8A; --goal-low:#8A7B62;
+  }
+  html[data-skin="onsen"][data-tone="nyuhaku"]{ /* 乳白色: 硫黄泉の白濁した湯。青みのある白と湯の青 */
+    --bg:#EDF3F1; --card:#FBFDFB; --card2:#DCEAE6; --line:#B9D2CC;
+    --fg:#26383A; --muted:#4A5E5E; --accent:#0B6E8C; --accent2:#C2452D; --court:#0B6E8C;
+    --card-shadow:0 6px 18px rgba(11,110,140,.14);
+    --label-shadow:0 0 3px #EDF3F1, 0 0 2px #EDF3F1;
+    --court-floor:#FBFDFB; --court-paint:#D6ECE8; --court-line:#5E7A7A; --court-3p:#0B6E8C; --court-board:#26383A;
+    --nav-bg:#1E4A56; --nav-border:1px solid #B9D2CC; --nav-fg:#DCEAE6; --nav-active:#FFD9A8;
+    --toast-bg:#1E4A56; --chart-grid:#CFE0DC; --goal-low:#7E9694;
+  }
+  html[data-skin="onsen"][data-tone="roten"]{ /* 露天の空: 朝の空と石。明るい空色に石のグレーと檜 */
+    --bg:#EAF2F4; --card:#FCFEFD; --card2:#DDE9EC; --line:#B4CBD2;
+    --fg:#2B3A40; --muted:#4A5E64; --accent:#1F6480; --accent2:#C2452D; --court:#1F6480;
+    --card-shadow:0 6px 18px rgba(70,110,130,.16);
+    --label-shadow:0 0 3px #EAF2F4, 0 0 2px #EAF2F4;
+    --court-floor:#FCFEFD; --court-paint:#DCEBF0; --court-line:#66787E; --court-3p:#1F6480; --court-board:#2B3A40;
+    --nav-bg:#33555F; --nav-border:1px solid #B4CBD2; --nav-fg:#DDE9EC; --nav-active:#FFE1B0;
+    --toast-bg:#33555F; --chart-grid:#D2E2E8; --goal-low:#82979E;
   }
   html[data-skin="steampunk"]{ /* スチームパンク */
     --bg:#241A12; --card:#33241A; --card2:#42301F; --line:#7A5C33;
@@ -1282,6 +1304,84 @@ function setSkinAttr(id, tone){
     --court-floor:#FFFFFF; --court-paint:#EAF0F4; --court-line:#6A7E8C; --court-3p:#A83A5E; --court-board:#2A343C; --court-rim:#A83A5E;
     --nav-bg:#2A343C; --nav-border:2px dashed #C8D6E0; --nav-fg:#EAF0F4; --nav-active:#FFB3CC;
     --toast-bg:#2A343C; --toast-fg:#FFF0F4; --chart-grid:#DCE6EC; --goal-low:#54626E;
+  }
+  /* 活版印刷: 生成りの紙に墨と朱。活字・罫線・トンボ・版のズレの質感で作り、イラストは使わない。
+     見出し明朝/本文游ゴシック、行間1.6、palt無効、角丸2px、影は朱の版ズレだけ */
+  html[data-skin="kappan"]{
+    --bg:#F4EDDC; --card:#FBF6E9; --card2:#EDE2C8; --line:#C9B98F;
+    --fg:#2B2620; --muted:#6B5F4C; --accent:#A93B2A; --accent2:#27455C;
+    --good:#2E6B34; --bad:#A93B2A; --court:#A93B2A;
+    --on-accent:#FBF3E2; --on-accent-chip:#FBF3E2;
+    --font:"Yu Gothic Medium","YuGothic","Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;
+    --font-head:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --bg-image:url("assets/letterpress-marks.svg?v=20261224b"), radial-gradient(ellipse at 50% 0%, rgba(255,252,240,.8), transparent 58%);
+    --bg-size:400px auto, auto;
+    --bg-position:right -118px top 40px, 0 0;
+    --bg-repeat:no-repeat, no-repeat;
+    --radius:2px; --radius-sm:2px; --card-border:2px solid #2B2620; --card-shadow:3px 3px 0 rgba(169,59,42,.38);
+    --spot-bg:transparent; --spot-border:0; --spot-fg:#2B2620; --spot-shadow:none; --spot-text-shadow:0 0 3px #FBF6E9, 0 0 2px #FBF6E9;
+    --label-shadow:0 0 3px #F4EDDC, 0 0 2px #F4EDDC;
+    --court-floor:#FBF6E9; --court-paint:#EFE3C6; --court-line:#4A4033; --court-3p:#A93B2A; --court-board:#2B2620; --court-rim:#A93B2A;
+    --nav-bg:#2B2620; --nav-border:3px double #C9B98F; --nav-fg:#EDE2C8; --nav-active:#FFB59A;
+    --toast-bg:#2B2620; --toast-fg:#FBF6E9; --chart-grid:#E2D5B4;
+    --gold:#8A5A00; --tier-green:#2E6B34; --tier-purple:#5B4A8A; --goal-low:#9A8A68;
+  }
+  html[data-skin="kappan"][data-tone="ai"]{ /* 藍刷り: 藍のインクで刷った版(深紺#27455c) */
+    --bg:#EDF0EA; --card:#F8F9F2; --card2:#DEE5DA; --line:#A9B8A4;
+    --fg:#22303A; --muted:#55636B; --accent:#27455C; --accent2:#A93B2A; --court:#27455C;
+    --card-shadow:3px 3px 0 rgba(39,69,92,.38);
+    --label-shadow:0 0 3px #EDF0EA, 0 0 2px #EDF0EA;
+    --court-floor:#F8F9F2; --court-paint:#E0E8DC; --court-line:#3C4C57; --court-3p:#27455C; --court-board:#22303A;
+    --nav-bg:#22303A; --nav-border:3px double #A9B8A4; --nav-fg:#DEE5DA; --nav-active:#FFC9A3;
+    --toast-bg:#22303A; --chart-grid:#D5DECF; --goal-low:#84917E;
+  }
+  html[data-skin="kappan"][data-tone="shu"]{ /* 朱刷り: 朱のインクを主版にした版。紙は明るく保つ */
+    --bg:#F7ECE0; --card:#FDF7EC; --card2:#F3DFC8; --line:#D8B28E;
+    --fg:#38241C; --muted:#75584A; --accent:#B03A24; --accent2:#27455C; --court:#B03A24;
+    --card-shadow:3px 3px 0 rgba(43,38,32,.42);
+    --label-shadow:0 0 3px #F7ECE0, 0 0 2px #F7ECE0;
+    --court-floor:#FDF7EC; --court-paint:#F5E2C8; --court-line:#5C4033; --court-3p:#B03A24; --court-board:#38241C; --court-rim:#B03A24;
+    --nav-bg:#4A2418; --nav-border:3px double #D8B28E; --nav-fg:#F3DFC8; --nav-active:#FFD98A;
+    --toast-bg:#38241C; --chart-grid:#ECD8BC; --goal-low:#A98A68;
+  }
+  /* ピアノ: 象牙の白鍵・黒檀の黒鍵・赤フェルト・真鍮。鍵盤と譜面の質感で作り、イラストは使わない。
+     見出し明朝/本文ヒラギノ角ゴ系、行間1.7、palt無効、カード角丸8px、影は鍵盤の落ち影だけ */
+  html[data-skin="piano"]{
+    --bg:#F3EDE0; --card:#FFFCF4; --card2:#EFE3CC; --line:#D3BE96;
+    --fg:#2A2118; --muted:#66563F; --accent:#2A2118; --accent2:#9E2A22;
+    --good:#2E6B34; --bad:#9E2A22; --court:#9E2A22;
+    --on-accent:#FFFCF4; --on-accent-chip:#FFFCF4;
+    --font:"Hiragino Kaku Gothic Pro","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+    --font-head:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --bg-image:url("assets/piano-keys.svg?v=20261225a"), radial-gradient(ellipse at 50% 0%, rgba(255,254,248,.85), transparent 58%);
+    --bg-size:400px auto, auto;
+    --bg-position:right -118px top 40px, 0 0;
+    --bg-repeat:no-repeat, no-repeat;
+    --radius:8px; --radius-sm:6px; --card-border:1.5px solid #3A2C1E; --card-shadow:0 3px 0 rgba(58,44,30,.28);
+    --spot-bg:#FFFCF4; --spot-border:0; --spot-fg:#2A2118; --spot-shadow:none; --spot-text-shadow:0 0 3px #FFFCF4, 0 0 2px #FFFCF4;
+    --label-shadow:0 0 3px #F3EDE0, 0 0 2px #F3EDE0;
+    --court-floor:#FFFCF4; --court-paint:#EFE3CC; --court-line:#4A3A28; --court-3p:#9E2A22; --court-board:#1B1712; --court-rim:#9E2A22;
+    --nav-bg:#1B1712; --nav-border:3px solid #A62B25; --nav-fg:#EDE4D0; --nav-active:#E8C87A;
+    --toast-bg:#1B1712; --toast-fg:#FFFCF4; --chart-grid:#E4D5B4;
+    --gold:#75560F; --tier-green:#2E6B34; --tier-purple:#5B4A8A; --goal-low:#8A7658;
+  }
+  html[data-skin="piano"][data-tone="mahogany"]{ /* マホガニー: 赤茶の木目の響板。地は明るく保つ */
+    --bg:#F0DFCE; --card:#FFF7EC; --card2:#EAD3B8; --line:#C8A37E;
+    --fg:#33241A; --muted:#6B4F3A; --accent:#6E3520; --accent2:#9E2A22; --court:#6E3520;
+    --card-border:1.5px solid #5A2E1C; --card-shadow:0 3px 0 rgba(90,46,28,.32);
+    --label-shadow:0 0 3px #F0DFCE, 0 0 2px #F0DFCE;
+    --court-floor:#FFF7EC; --court-paint:#F0DCC2; --court-line:#5A4030; --court-3p:#6E3520; --court-board:#2E1B12;
+    --nav-bg:#2E1B12; --nav-fg:#F0DFCE; --nav-active:#F2C48D;
+    --toast-bg:#33241A; --chart-grid:#E3CBA8; --goal-low:#97795C;
+  }
+  html[data-skin="piano"][data-tone="brass"]{ /* 真鍮: ペダルと蝶番の金色を主役に。地は明るく保つ */
+    --bg:#F4ECD4; --card:#FFFBEC; --card2:#EFE0B8; --line:#CDB273;
+    --fg:#2E2818; --muted:#5F5433; --accent:#75560F; --accent2:#9E2A22; --court:#75560F;
+    --card-border:1.5px solid #5C4E28; --card-shadow:0 3px 0 rgba(92,78,40,.32);
+    --label-shadow:0 0 3px #F4ECD4, 0 0 2px #F4ECD4;
+    --court-floor:#FFFBEC; --court-paint:#F3E5BC; --court-line:#5C4E28; --court-3p:#75560F; --court-board:#241E10;
+    --nav-bg:#241E10; --nav-fg:#F4ECD4; --nav-active:#F2D98A;
+    --toast-bg:#2E2818; --chart-grid:#E8D8A8; --goal-low:#8F7D4E;
   }
   html[data-skin="sushi"][data-tone="ki"]{ /* 黄皿 */
     --accent:#7A5200; --court:#7A5200; --spot-border:4px solid #C99700; --spot-fg:#7A5200; --court-3p:#7A5200;
@@ -2291,14 +2391,84 @@ function setSkinAttr(id, tone){
     box-shadow:0 0 10px rgba(190,225,255,.55), inset -3px -4px 7px rgba(70,110,150,.45);}
   html[data-skin="jinja"] .spot .dot::before{
     content:''; position:absolute; left:50%; top:-24%; width:3px; height:26%; margin-left:-1.5px; pointer-events:none; background:#B42318;}
+  /* 温泉: カード上辺はのれん帯(藍の布+白の縫い目)、スポットは丸枠なしの檜の風呂桶。
+     タップ反応は従来の.dotの箱のままで、丸い枠は表示しない。数字は箍と箍の間の平らな面に置く。
+     タイポグラフィ: 行間1.55、本文字間.05em、見出し明朝字間.1em、palt無効、禁則strict、数字はtabular */
+  html[data-skin="onsen"] body{line-height:1.55; letter-spacing:.05em; line-break:strict;
+    font-feature-settings:normal; font-variant-numeric:tabular-nums;}
+  html[data-skin="onsen"] .card{position:relative; overflow:hidden;}
+  html[data-skin="onsen"] .card::before{
+    content:''; position:absolute; left:0; right:0; top:0; height:8px; pointer-events:none;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 58px, rgba(253,249,245,.55) 58px 60px),
+      linear-gradient(180deg, #3E6B6B 0 6px, #C2452D 6px 8px);}
+  html[data-skin="onsen"] .spot .dot{position:relative; z-index:0; background:transparent; border:0; box-shadow:none;
+    color:var(--spot-fg); text-shadow:var(--spot-text-shadow); font-variant-numeric:tabular-nums;}
   html[data-skin="onsen"] .spot .dot::before{
-    content:'♨'; position:absolute; left:50%; top:-34%; transform:translateX(-50%); font-size:15px; line-height:1; color:#B42318; pointer-events:none;}
+    content:''; position:absolute; left:50%; top:50%; width:138%; height:138%;
+    margin-left:-69%; margin-top:-69%; z-index:-1; pointer-events:none;
+    background:url("assets/onsen-bucket.svg?v=20261225a") center/contain no-repeat;
+    filter:drop-shadow(0 3px 4px rgba(122,90,51,.35));}
+  html[data-skin="onsen"][data-tone="nyuhaku"] .spot .dot::before{
+    background-image:url("assets/onsen-bucket-nyuhaku.svg?v=20261225a");}
+  html[data-skin="onsen"][data-tone="roten"] .spot .dot::before{
+    background-image:url("assets/onsen-bucket-roten.svg?v=20261225a");}
+  html[data-skin="onsen"] h1{font-family:var(--font-head); font-weight:700; letter-spacing:.1em; line-height:1.45;}
+  html[data-skin="onsen"] .btn{border:1px solid rgba(23,63,63,.45); letter-spacing:.14em; line-height:1.55;
+    box-shadow:0 4px 12px rgba(14,107,107,.28); transition:transform .15s ease, box-shadow .15s ease;}
+  html[data-skin="onsen"] .btn:active{transform:translateY(2px); box-shadow:0 2px 6px rgba(14,107,107,.28);}
   html[data-skin="steampunk"] .spot .dot{clip-path:polygon(50% 0%,58% 9%,70% 4%,74% 15%,87% 14%,87% 26%,98% 30%,93% 41%,100% 50%,93% 59%,98% 70%,87% 74%,87% 86%,74% 85%,70% 96%,58% 91%,50% 100%,42% 91%,30% 96%,26% 85%,13% 86%,13% 74%,2% 70%,7% 59%,0% 50%,7% 41%,2% 30%,13% 26%,13% 14%,26% 15%,30% 4%,42% 9%);}
   html[data-skin="neko"] .card{outline:2px dashed rgba(190,130,80,.55); outline-offset:-8px;}
   html[data-skin="neko"] .spot .dot{position:relative; z-index:0; color:#FFF6E6; text-shadow:0 1px 3px rgba(74,44,20,.8);}
   html[data-skin="neko"] .spot .dot::before{
     content:''; position:absolute; inset:4%; z-index:-1; pointer-events:none;
     background:url("assets/neko-paw.svg?v=20261218h") center/contain no-repeat;}
+  /* 活版印刷: カードは二重罫の版面、影は朱の版ズレ。スポットは活字の台で数字は真ん中の平らな面。
+     タイポグラフィ: 行間1.6、本文字間.04em、見出し明朝字間.12em、palt無効、禁則strict、数字はtabular */
+  html[data-skin="kappan"] body{line-height:1.6; letter-spacing:.04em; line-break:strict;
+    font-feature-settings:normal; font-variant-numeric:tabular-nums;}
+  html[data-skin="kappan"] .card{position:relative; outline:1px solid rgba(43,38,32,.55); outline-offset:-6px;}
+  html[data-skin="kappan"] .wrap .card:first-of-type::after{
+    content:'刷'; position:absolute; bottom:10px; right:12px; width:26px; height:26px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-head); font-size:15px; font-weight:700; color:#A93B2A;
+    border:2px solid rgba(169,59,42,.75); border-radius:2px; transform:rotate(-4deg);
+    background:rgba(251,246,233,.55); pointer-events:none;}
+  html[data-skin="kappan"] .spot .dot{position:relative; z-index:0; background:transparent; border:0; box-shadow:none;
+    color:var(--spot-fg); text-shadow:var(--spot-text-shadow); font-variant-numeric:tabular-nums;}
+  html[data-skin="kappan"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:124%; height:124%;
+    margin-left:-62%; margin-top:-62%; z-index:-1; pointer-events:none;
+    background:url("assets/letterpress-type.svg?v=20261224b") center/contain no-repeat;}
+  html[data-skin="kappan"] h1{font-family:var(--font-head); font-weight:700; letter-spacing:.12em; line-height:1.5;}
+  html[data-skin="kappan"] .btn{border:2px solid #2B2620; letter-spacing:.18em; line-height:1.6;
+    box-shadow:3px 3px 0 rgba(43,38,32,.85); transition:transform .12s ease, box-shadow .12s ease;}
+  html[data-skin="kappan"] .btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(43,38,32,.85);}
+  /* ピアノ: カード上辺は鍵盤帯(白鍵の列+黒鍵の2・3並び+赤フェルト)。スポットは白鍵で
+     数字は真ん中の平らな象牙面。タイポグラフィ: 行間1.7、本文字間.04em、見出し明朝字間.08em・
+     行間1.5、palt無効、禁則strict、数字はtabular */
+  html[data-skin="piano"] body{line-height:1.7; letter-spacing:.04em; line-break:strict;
+    font-feature-settings:normal; font-variant-numeric:tabular-nums;}
+  html[data-skin="piano"] .card{position:relative;}
+  html[data-skin="piano"] .card::before{
+    content:''; position:absolute; left:0; right:0; top:0; height:9px; pointer-events:none;
+    border-radius:7px 7px 0 0; border-bottom:2px solid #A62B25;
+    background:
+      repeating-linear-gradient(90deg,
+        transparent 0 13px, #1B1712 13px 23px, transparent 23px 31px, #1B1712 31px 41px,
+        transparent 41px 67px, #1B1712 67px 77px, transparent 77px 85px, #1B1712 85px 95px,
+        transparent 95px 103px, #1B1712 103px 113px, transparent 113px 126px) 0 0/126px 6px repeat-x,
+      repeating-linear-gradient(90deg, #FFFEF8 0 17px, #D8CBB2 17px 18px);}
+  html[data-skin="piano"] .spot .dot{position:relative; z-index:0; background:transparent; border:0; box-shadow:none;
+    color:var(--spot-fg); text-shadow:var(--spot-text-shadow); font-variant-numeric:tabular-nums;}
+  html[data-skin="piano"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:124%; height:124%;
+    margin-left:-62%; margin-top:-62%; z-index:-1; pointer-events:none;
+    background:url("assets/piano-key.svg?v=20261225a") center/contain no-repeat;}
+  html[data-skin="piano"] h1{font-family:var(--font-head); font-weight:900; letter-spacing:.08em; line-height:1.5;}
+  html[data-skin="piano"] .btn{border:1.5px solid #1B1712; letter-spacing:.08em; line-height:1.7;
+    box-shadow:0 3px 0 rgba(27,23,18,.85); transition:transform .1s ease, box-shadow .1s ease;}
+  html[data-skin="piano"] .btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(27,23,18,.85); opacity:1;}
   /* カード=アドベントの扉: 内側に赤いミシン目の破線、上辺に金箔の帯 */
   html[data-skin="advent"] .card{
     position:relative; outline:1.5px dashed rgba(179,18,43,.55); outline-offset:-8px;
@@ -6179,13 +6349,13 @@ var SKINS = [
     'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#E8DCC0;border:2px solid #8A7B4A',
     'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#E8DCC0;border:2px solid #8A7B4A' ] },
     tones: [{ id: 'standard', name: '標準', sw: ['#EFE6D0', '#556B1F', '#FFFBF0'] }] },
-  { id: 'onsen', name: '温泉', prev: { bg: 'linear-gradient(rgba(11,110,140,.30) 2px, transparent 2px) 0 0/26px 26px, linear-gradient(90deg, rgba(11,110,140,.30) 2px, transparent 2px) 0 0/26px 26px, #E6F2F0', parts: [
-    'right:-8px;top:22px;width:52px;height:52px;background:url(assets/onsen-oke.svg?v=20261218b) center/contain no-repeat',
-    'left:6px;right:6px;top:6px;height:16px;border-radius:5px;background:#FFFFFF;border:1px solid #A9CCC6',
-    'left:16px;top:34px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #B42318',
-    'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #B42318',
-    'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;border:3px solid #B42318' ] },
-    tones: [{ id: 'standard', name: '標準', sw: ['#E6F2F0', '#B42318', '#FFFFFF'] }] },
+  { id: 'onsen', name: '温泉', prev: { bg: 'linear-gradient(180deg, #F3EEE7 62%, #E7D3AC 100%)', parts: [
+    'left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(90deg, transparent 0 34px, rgba(253,249,245,.85) 34px 36px), linear-gradient(180deg, #274B4B 0 7px, #C2452D 7px 9px)',
+    'left:6px;right:6px;top:15px;height:16px;border-radius:6px;background:#FDF9F5;border:1px solid #D8C6A8',
+    'left:13px;top:36px;width:30px;height:30px;background:url("assets/onsen-bucket.svg?v=20261225a") center/contain no-repeat',
+    'left:53px;top:42px;width:30px;height:30px;background:url("assets/onsen-bucket.svg?v=20261225a") center/contain no-repeat',
+    'right:10px;bottom:6px;width:34px;height:30px;opacity:.8;background:url("assets/onsen-steam.svg?v=20261224c") right bottom/cover no-repeat' ] },
+    tones: [{ id: 'hinoki', name: '檜の湯', sw: ['#F3EEE7', '#0E6B6B', '#FDF9F5'] }, { id: 'nyuhaku', name: '乳白色', sw: ['#EDF3F1', '#0B6E8C', '#FBFDFB'] }, { id: 'roten', name: '露天の空', sw: ['#EAF2F4', '#1F6480', '#FCFEFD'] }] },
   { id: 'steampunk', name: 'スチームパンク', prev: { bg: 'repeating-radial-gradient(circle at 88% 18%, rgba(242,182,50,.55) 0 3px, transparent 3px 13px), #241A12', parts: [
     'right:-8px;top:22px;width:52px;height:52px;background:url(assets/steampunk-gear.svg?v=20261218b) center/contain no-repeat',
     'left:6px;right:6px;top:6px;height:16px;border-radius:5px;background:#33241A;border:1px solid #7A5C33',
@@ -6199,6 +6369,18 @@ var SKINS = [
     'left:56px;top:40px;width:20px;height:20px;border-radius:50%;background:#FFD9C4;border:2px solid #8A5A44',
     'right:14px;top:32px;width:20px;height:20px;border-radius:50%;background:#FFD9C4;border:2px solid #8A5A44' ] },
     tones: [{ id: 'chatora', name: '茶トラ', sw: ['#FFF1DE', '#9E3E1C', '#FFFBF4'] }, { id: 'kuro', name: '黒猫', sw: ['#1C1A20', '#FFC98A', '#29262E'] }, { id: 'mike', name: '三毛', sw: ['#F8EFE2', '#8A4A22', '#FFFCF6'] }, { id: 'shiro', name: '白猫', sw: ['#F6F8FA', '#A83A5E', '#FFFFFF'] }] },
+  { id: 'kappan', name: '活版印刷', prev: { bg: 'linear-gradient(180deg, #F4EDDC 70%, #EDE2C8 100%)', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#FBF6E9;border:2px solid #2B2620;box-shadow:3px 3px 0 rgba(169,59,42,.4)',
+    'right:8px;bottom:8px;width:22px;height:22px;border:2px solid rgba(169,59,42,.8);border-radius:2px;transform:rotate(-4deg)',
+    'left:12px;top:30px;width:30px;height:30px;background:url("assets/letterpress-type.svg?v=20261224b") center/contain no-repeat',
+    'left:52px;top:36px;width:30px;height:30px;background:url("assets/letterpress-type.svg?v=20261224b") center/contain no-repeat' ] },
+    tones: [{ id: 'sumi', name: '墨刷り', sw: ['#F4EDDC', '#A93B2A', '#FBF6E9'] }, { id: 'ai', name: '藍刷り', sw: ['#EDF0EA', '#27455C', '#F8F9F2'] }, { id: 'shu', name: '朱刷り', sw: ['#F7ECE0', '#B03A24', '#FDF7EC'] }] },
+  { id: 'piano', name: 'ピアノ', prev: { bg: 'linear-gradient(180deg, #F3EDE0 72%, #EFE3CC 100%)', parts: [
+    'left:6px;right:6px;top:6px;height:16px;border-radius:4px;background:#FFFCF4;border:1.5px solid #3A2C1E;border-top:5px solid #1B1712;box-shadow:0 2px 0 rgba(58,44,30,.3)',
+    'left:6px;right:6px;top:23px;height:3px;background:#A62B25',
+    'left:14px;top:32px;width:30px;height:30px;background:url("assets/piano-key.svg?v=20261225a") center/contain no-repeat',
+    'left:54px;top:38px;width:30px;height:30px;background:url("assets/piano-key.svg?v=20261225a") center/contain no-repeat' ] },
+    tones: [{ id: 'ivory', name: '象牙白鍵盤', sw: ['#F3EDE0', '#2A2118', '#FFFCF4'] }, { id: 'mahogany', name: 'マホガニー', sw: ['#F0DFCE', '#6E3520', '#FFF7EC'] }, { id: 'brass', name: '真鍮', sw: ['#F4ECD4', '#75560F', '#FFFBEC'] }] },
   { id: 'proteam', name: 'プロチームカラー', prev: { bg: '#EBCB9A', parts: [
     'left:0;right:0;top:0;height:24px;background:#552583',
     'left:0;right:0;top:24px;height:3px;background:#FDB927',
@@ -6345,9 +6527,11 @@ var SKIN_MINI_PROFILES = {
   sushi: { rx: 3, dot: 'fill', line: '#6B5138', bgPrev: true },
   record: { rx: 3, dot: 'fill', line: '#E8E0CC', bgPrev: true },
   dino: { rx: 3, dot: 'fill', line: '#6B6248', bgPrev: true },
-  onsen: { rx: 3, dot: 'fill', line: '#4A7A7A', bgPrev: true },
+  onsen: { rx: 5, dot: 'onsenbucket', line: '#7A6A52', bgPrev: true },
   steampunk: { rx: 3, dot: 'fill', line: '#E8D8B8', bgPrev: true },
   neko: { rx: 3, dot: 'fill', line: '#8A6A58', bgPrev: true },
+  kappan: { rx: 1, dot: 'type', line: '#4A4033', bgPrev: true },
+  piano: { rx: 2, dot: 'key', line: '#4A3A28', bgPrev: true },
   proteam:    { rx: 0, dot: 'teamspot', band: true, courtTeam: true }
 };
 // プロチームカラーのペイント色(実在ホームコートの調査に基づく。ミニチュア用。
@@ -6413,8 +6597,10 @@ function skinMiniSvg(sk, t){
     sushi: '<image href="assets/sushi-plate.svg?v=20261218b" x="88" y="34" width="38" height="33" opacity=".9"/>',
     record: '<image href="assets/record-vinyl.svg?v=20261218b" x="88" y="28" width="38" height="37" opacity=".9"/>',
     dino: '<image href="assets/dino-ammonite.svg?v=20261218b" x="88" y="32" width="38" height="38" opacity=".9"/>',
-    onsen: '<image href="assets/onsen-oke.svg?v=20261218b" x="90" y="30" width="34" height="41" opacity=".9"/>',
-    steampunk: '<image href="assets/steampunk-gear.svg?v=20261218b" x="88" y="28" width="38" height="38" opacity=".9"/>'
+    onsen: '<image href="assets/onsen-steam.svg?v=20261224c" x="74" y="6" width="48" height="55" opacity=".9"/>',
+    steampunk: '<image href="assets/steampunk-gear.svg?v=20261218b" x="88" y="28" width="38" height="38" opacity=".9"/>',
+    kappan: '<image href="assets/letterpress-marks.svg?v=20261224b" x="72" y="-6" width="58" height="67" opacity=".9"/>',
+    piano: '<image href="assets/piano-keys.svg?v=20261225a" x="58" y="2" width="64" height="64" opacity=".95"/>'
   };
   if(miniArt[sk.id]) s += '<g opacity=".92">' + miniArt[sk.id] + '</g>';
   // コート  // コート(枠とセンターラインとサークル)。体育館の床は背景絵自体が実寸比率のコートなので重ねない
@@ -6465,7 +6651,7 @@ function skinMiniSvg(sk, t){
         oct: [[-2,-5.5],[2,-5.5],[5.5,-2],[5.5,2],[2,5.5],[-2,5.5],[-5.5,2],[-5.5,-2]],
         star: [[0.0,-6.5],[1.0,-3.9],[3.3,-5.6],[2.8,-2.8],[5.6,-3.2],[3.9,-1.0],[6.5,0.0],[3.9,1.0],[5.6,3.2],[2.8,2.8],[3.3,5.6],[1.0,3.9],[0.0,6.5],[-1.0,3.9],[-3.2,5.6],[-2.8,2.8],[-5.6,3.2],[-3.9,1.0],[-6.5,0.0],[-3.9,-1.0],[-5.6,-3.3],[-2.8,-2.8],[-3.3,-5.6],[-1.0,-3.9]] }[p.shape];
       s += '<polygon points="'+rel.map(function(q){ return (pt[0]+q[0])+','+(pt[1]+q[1]); }).join(' ')+'" '+dotAttr+'/>';
-    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo' || p.dot === 'enso'){
+    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo' || p.dot === 'enso' || p.dot === 'type' || p.dot === 'onsenbucket' || p.dot === 'key'){
       // 画像生成アートのスポット(チップ/オーナメント/雪玉/熾火/クッキー/結晶/桜の花/渦巻きキャンディ/惑星/ボール/夕日)をスポット位置に置く
       var dotImg = {
         chip: ['assets/casino-chip-red.svg?v=20261210c', 'assets/casino-chip-blue.svg?v=20261210c'],
@@ -6478,7 +6664,7 @@ function skinMiniSvg(sk, t){
         origamiflower: ['assets/origami-flower.svg?v=20261210e'], iceorb: ['assets/ice-orb.svg?v=20261210e'],
         stainedmedal: ['assets/stained-medallion.svg?v=20261210e'], hunterorb: ['assets/hunter-orb.svg?v=20261210e'],
         isevenemblem: ['assets/iseven-emblem.svg?v=20261210g'],
-        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a'], enso: ['assets/sumie-enso.svg?v=20261218a']
+        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a'], enso: ['assets/sumie-enso.svg?v=20261218a'], type: ['assets/letterpress-type.svg?v=20261224b'], onsenbucket: ['assets/onsen-bucket.svg?v=20261225a'], key: ['assets/piano-key.svg?v=20261225a']
       }[p.dot];
       var di = dotImg[idx % dotImg.length];
       if(p.dot === 'ornament') s += '<image href="'+di+'" x="'+(pt[0]-5.06)+'" y="'+(pt[1]-7.85)+'" width="10.11" height="13.1"/>';
@@ -6494,6 +6680,9 @@ function skinMiniSvg(sk, t){
       else if(p.dot === 'isevenemblem') s += '<image href="'+di+'" x="'+(pt[0]-6.6)+'" y="'+(pt[1]-6.6)+'" width="13.2" height="13.2"/>';
       else if(p.dot === 'guildcoin') s += '<image href="'+di+'" x="'+(pt[0]-6.4)+'" y="'+(pt[1]-6.4)+'" width="12.8" height="12.8"/>';
       else if(p.dot === 'enso') s += '<image href="'+di+'" x="'+(pt[0]-7.2)+'" y="'+(pt[1]-7.2)+'" width="14.4" height="14.4"/>';
+      else if(p.dot === 'onsenbucket') s += '<image href="'+di+'" x="'+(pt[0]-7.4)+'" y="'+(pt[1]-7.4)+'" width="14.8" height="14.8"/>';
+      else if(p.dot === 'type') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
+      else if(p.dot === 'key') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
       else if(p.dot === 'yoyo') s += '<image href="'+di+'" x="'+(pt[0]-5.44)+'" y="'+(pt[1]-11.65)+'" width="12.2" height="17.1"/>';
       else s += '<image href="'+di+'" x="'+(pt[0]-5.3)+'" y="'+(pt[1]-5.3)+'" width="10.6" height="10.6"/>';
     } else {
