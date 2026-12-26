@@ -84,6 +84,7 @@ var SKIN_TONE_IDS = {
   neko: ['chatora', 'kuro', 'mike', 'shiro'],
   kappan: ['sumi', 'ai', 'shu'],
   piano: ['ivory', 'mahogany', 'brass'],
+  shinnen: ['kohaku', 'seigaiha', 'kinpaku'],
   proteam: ['lal', 'atl', 'bos', 'bkn', 'cha', 'chi', 'cle', 'det', 'ind', 'mia', 'mil', 'nyk', 'orl', 'phi', 'tor', 'was', 'dal', 'den', 'gsw', 'hou', 'lac', 'mem', 'min', 'nop', 'okc', 'phx', 'por', 'sac', 'sas', 'uta']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
@@ -123,6 +124,7 @@ var SKIN_FONTS = {
   neko: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
   kappan: 'family=Shippori+Mincho:wght@500;700;800',
   piano: 'family=Zen+Old+Mincho:wght@700;900',
+  shinnen: 'family=Shippori+Mincho:wght@500;700;800',
   proteam: 'family=Dela+Gothic+One'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
@@ -1344,6 +1346,45 @@ function setSkinAttr(id, tone){
     --nav-bg:#4A2418; --nav-border:3px double #D8B28E; --nav-fg:#F3DFC8; --nav-active:#FFD98A;
     --toast-bg:#38241C; --chart-grid:#ECD8BC; --goal-low:#A98A68;
   }
+  /* 新春2027: 青海波と金箔、水引の紅白。虎屋(純白#fff・文字#111・深紺#27455c・季節パステル・
+     角丸0・影なし・見出し明朝/本文游ゴシック・行間1.6・palt無効・CTAピル23px)と
+     AKOMEYA(米色クリーム#efebdd/#f6f4ef・本文#444・朱赤・角丸0-2px・影なし・行間1.5)を参照。
+     朱は虎屋の和の赤#b53939、金は#c89f3a。イラスト・干支は入れず模様と質感で作る */
+  html[data-skin="shinnen"]{
+    --bg:#F6F4EF; --card:#FFFFFF; --card2:#EFEBDD; --line:#D8CDB2;
+    --fg:#22201C; --muted:#6E675A; --accent:#B53939; --accent2:#27455C;
+    --good:#3A7C4F; --bad:#B53939; --court:#B53939;
+    --on-accent:#FFFDF6; --on-accent-chip:#FFFDF6;
+    --font:"Yu Gothic Medium","YuGothic","Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;
+    --font-head:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --bg-image:url("assets/newyear-seigaiha.svg?v=20261227a"), radial-gradient(ellipse at 50% 0%, rgba(255,253,246,.9), transparent 58%);
+    --bg-size:400px auto, auto;
+    --bg-position:right -90px top 30px, 0 0;
+    --bg-repeat:no-repeat, no-repeat;
+    --radius:2px; --radius-sm:2px; --card-border:1.5px solid #C89F3A; --card-shadow:none;
+    --spot-bg:transparent; --spot-border:0; --spot-fg:#7E2626; --spot-shadow:none; --spot-text-shadow:0 0 3px #FFFDF6, 0 0 2px #FFFDF6;
+    --label-shadow:0 0 3px #F6F4EF, 0 0 2px #F6F4EF;
+    --court-floor:#FFFDF6; --court-paint:#F3E9D2; --court-line:#5C5344; --court-3p:#B53939; --court-board:#27455C; --court-rim:#B53939;
+    --nav-bg:#27455C; --nav-border:3px double #C89F3A; --nav-fg:#EFEBDD; --nav-active:#FFD98A;
+    --toast-bg:#27455C; --toast-fg:#FFFDF6; --chart-grid:#E7DFC9;
+    --gold:#8A6A1F; --tier-green:#3A7C4F; --tier-purple:#5B4A8A; --goal-low:#9A8F76;
+  }
+  html[data-skin="shinnen"][data-tone="seigaiha"]{ /* 青海波: 深紺#27455cを主色に、波の青で締める */
+    --bg:#EDF1F0; --card:#FDFEFB; --card2:#D6E2DB; --line:#A9BDB2;
+    --fg:#1E2A33; --muted:#54636B; --accent:#27455C; --accent2:#B53939; --court:#27455C;
+    --label-shadow:0 0 3px #EDF1F0, 0 0 2px #EDF1F0;
+    --court-floor:#FDFEFB; --court-paint:#DCE8E0; --court-line:#3C4C57; --court-3p:#27455C; --court-board:#1E2A33; --court-rim:#B53939;
+    --nav-bg:#1E2A33; --nav-fg:#D6E2DB; --nav-active:#FFC9A3;
+    --toast-bg:#1E2A33; --chart-grid:#D3DFD6; --goal-low:#7E9184;
+  }
+  html[data-skin="shinnen"][data-tone="kinpaku"]{ /* 金箔: 桜パステル#eee0e9と金。紙は明るく保つ */
+    --bg:#F7EFE3; --card:#FFFDF6; --card2:#EEE0E9; --line:#DCC39A;
+    --fg:#33291C; --muted:#655033; --accent:#6E5210; --accent2:#B53939; --court:#6E5210;
+    --label-shadow:0 0 3px #F7EFE3, 0 0 2px #F7EFE3;
+    --court-floor:#FFFDF6; --court-paint:#F5E7C8; --court-line:#5C4A33; --court-3p:#6E5210; --court-board:#33291C; --court-rim:#B53939;
+    --nav-bg:#4A3A1E; --nav-fg:#F3E4C4; --nav-active:#FFE3A3;
+    --toast-bg:#33291C; --chart-grid:#EBDDBE; --goal-low:#A98F68;
+  }
   /* ピアノ: 象牙の白鍵・黒檀の黒鍵・赤フェルト・真鍮。鍵盤と譜面の質感で作り、イラストは使わない。
      見出し明朝/本文ヒラギノ角ゴ系、行間1.7、palt無効、カード角丸8px、影は鍵盤の落ち影だけ */
   html[data-skin="piano"]{
@@ -2444,6 +2485,30 @@ function setSkinAttr(id, tone){
   html[data-skin="kappan"] .btn{border:2px solid #2B2620; letter-spacing:.18em; line-height:1.6;
     box-shadow:3px 3px 0 rgba(43,38,32,.85); transition:transform .12s ease, box-shadow .12s ease;}
   html[data-skin="kappan"] .btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(43,38,32,.85);}
+  /* 新春2027: カードは金の二重枠+上辺の水引帯(紅・白・金)。スポットは鏡餅(案B採用)で
+     数字は下の餅の正面の無地面。タイポ: 行間1.6、本文字間.04em、見出し明朝字間.1em・行間1.5、
+     palt無効、禁則strict、数字tabular。ボタンは虎屋のピル23px */
+  html[data-skin="shinnen"] body{line-height:1.6; letter-spacing:.04em; line-break:strict;
+    font-feature-settings:normal; font-variant-numeric:tabular-nums;}
+  html[data-skin="shinnen"] .card{position:relative; outline:1px solid rgba(200,159,58,.65); outline-offset:-6px;}
+  html[data-skin="shinnen"] .card::before{
+    content:''; position:absolute; left:0; right:0; top:0; height:6px; pointer-events:none;
+    background:repeating-linear-gradient(90deg,#B53939 0 26px,#FFFDF6 26px 34px,#C89F3A 34px 42px,#FFFDF6 42px 50px);}
+  html[data-skin="shinnen"] .wrap .card:first-of-type::after{
+    content:'迎春'; position:absolute; bottom:10px; right:12px; padding:3px 5px;
+    font-family:var(--font-head); font-size:13px; font-weight:700; letter-spacing:.22em;
+    writing-mode:vertical-rl; color:#FFFDF6; background:#B53939; border-radius:2px;
+    pointer-events:none;}
+  html[data-skin="shinnen"] .spot .dot{position:relative; z-index:0; background:transparent; border:0; box-shadow:none;
+    color:var(--spot-fg); text-shadow:var(--spot-text-shadow); font-variant-numeric:tabular-nums;}
+  html[data-skin="shinnen"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:152%; height:152%;
+    margin-left:-76%; margin-top:-76%; z-index:-1; pointer-events:none;
+    background:url("assets/newyear-spot.svg?v=20261227a") center/contain no-repeat;}
+  html[data-skin="shinnen"] h1{font-family:var(--font-head); font-weight:700; letter-spacing:.1em; line-height:1.5;}
+  html[data-skin="shinnen"] .btn{border:2px solid #B53939; border-radius:23px; letter-spacing:.14em; line-height:1.6;
+    transition:transform .12s ease;}
+  html[data-skin="shinnen"] .btn:active{transform:translateY(1px);}
   /* ピアノ: カード上辺は鍵盤帯(白鍵の列+黒鍵の2・3並び+赤フェルト)。スポットは白鍵で
      数字は真ん中の平らな象牙面。タイポグラフィ: 行間1.7、本文字間.04em、見出し明朝字間.08em・
      行間1.5、palt無効、禁則strict、数字はtabular */
@@ -6381,6 +6446,12 @@ var SKINS = [
     'left:14px;top:32px;width:30px;height:30px;background:url("assets/piano-key.svg?v=20261225a") center/contain no-repeat',
     'left:54px;top:38px;width:30px;height:30px;background:url("assets/piano-key.svg?v=20261225a") center/contain no-repeat' ] },
     tones: [{ id: 'ivory', name: '象牙白鍵盤', sw: ['#F3EDE0', '#2A2118', '#FFFCF4'] }, { id: 'mahogany', name: 'マホガニー', sw: ['#F0DFCE', '#6E3520', '#FFF7EC'] }, { id: 'brass', name: '真鍮', sw: ['#F4ECD4', '#75560F', '#FFFBEC'] }] },
+  { id: 'shinnen', name: '新春2027', prev: { bg: 'linear-gradient(180deg, #F6F4EF 70%, #EFEBDD 100%)', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#FFFFFF;border:1.5px solid #C89F3A;border-top:5px solid #B53939',
+    'right:8px;bottom:8px;width:16px;height:26px;background:#B53939;border-radius:2px',
+    'left:12px;top:30px;width:30px;height:30px;background:url("assets/newyear-spot.svg?v=20261227a") center/contain no-repeat',
+    'left:52px;top:36px;width:30px;height:30px;background:url("assets/newyear-spot.svg?v=20261227a") center/contain no-repeat' ] },
+    tones: [{ id: 'kohaku', name: '紅白', sw: ['#F6F4EF', '#B53939', '#FFFFFF'] }, { id: 'seigaiha', name: '青海波', sw: ['#EDF1F0', '#27455C', '#FDFEFB'] }, { id: 'kinpaku', name: '金箔', sw: ['#F7EFE3', '#6E5210', '#FFFDF6'] }] },
   { id: 'proteam', name: 'プロチームカラー', prev: { bg: '#EBCB9A', parts: [
     'left:0;right:0;top:0;height:24px;background:#552583',
     'left:0;right:0;top:24px;height:3px;background:#FDB927',
@@ -6532,6 +6603,7 @@ var SKIN_MINI_PROFILES = {
   neko: { rx: 3, dot: 'fill', line: '#8A6A58', bgPrev: true },
   kappan: { rx: 1, dot: 'type', line: '#4A4033', bgPrev: true },
   piano: { rx: 2, dot: 'key', line: '#4A3A28', bgPrev: true },
+  shinnen: { rx: 1, dot: 'newyear', line: '#5C5344', bgPrev: true },
   proteam:    { rx: 0, dot: 'teamspot', band: true, courtTeam: true }
 };
 // プロチームカラーのペイント色(実在ホームコートの調査に基づく。ミニチュア用。
@@ -6600,7 +6672,8 @@ function skinMiniSvg(sk, t){
     onsen: '<image href="assets/onsen-steam.svg?v=20261224c" x="74" y="6" width="48" height="55" opacity=".9"/>',
     steampunk: '<image href="assets/steampunk-gear.svg?v=20261218b" x="88" y="28" width="38" height="38" opacity=".9"/>',
     kappan: '<image href="assets/letterpress-marks.svg?v=20261224b" x="72" y="-6" width="58" height="67" opacity=".9"/>',
-    piano: '<image href="assets/piano-keys.svg?v=20261225a" x="58" y="2" width="64" height="64" opacity=".95"/>'
+    piano: '<image href="assets/piano-keys.svg?v=20261225a" x="58" y="2" width="64" height="64" opacity=".95"/>',
+    shinnen: '<image href="assets/newyear-seigaiha.svg?v=20261227a" x="56" y="-4" width="68" height="51" opacity=".95"/>'
   };
   if(miniArt[sk.id]) s += '<g opacity=".92">' + miniArt[sk.id] + '</g>';
   // コート  // コート(枠とセンターラインとサークル)。体育館の床は背景絵自体が実寸比率のコートなので重ねない
@@ -6651,7 +6724,7 @@ function skinMiniSvg(sk, t){
         oct: [[-2,-5.5],[2,-5.5],[5.5,-2],[5.5,2],[2,5.5],[-2,5.5],[-5.5,2],[-5.5,-2]],
         star: [[0.0,-6.5],[1.0,-3.9],[3.3,-5.6],[2.8,-2.8],[5.6,-3.2],[3.9,-1.0],[6.5,0.0],[3.9,1.0],[5.6,3.2],[2.8,2.8],[3.3,5.6],[1.0,3.9],[0.0,6.5],[-1.0,3.9],[-3.2,5.6],[-2.8,2.8],[-5.6,3.2],[-3.9,1.0],[-6.5,0.0],[-3.9,-1.0],[-5.6,-3.3],[-2.8,-2.8],[-3.3,-5.6],[-1.0,-3.9]] }[p.shape];
       s += '<polygon points="'+rel.map(function(q){ return (pt[0]+q[0])+','+(pt[1]+q[1]); }).join(' ')+'" '+dotAttr+'/>';
-    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo' || p.dot === 'enso' || p.dot === 'type' || p.dot === 'onsenbucket' || p.dot === 'key'){
+    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo' || p.dot === 'enso' || p.dot === 'type' || p.dot === 'onsenbucket' || p.dot === 'key' || p.dot === 'newyear'){
       // 画像生成アートのスポット(チップ/オーナメント/雪玉/熾火/クッキー/結晶/桜の花/渦巻きキャンディ/惑星/ボール/夕日)をスポット位置に置く
       var dotImg = {
         chip: ['assets/casino-chip-red.svg?v=20261210c', 'assets/casino-chip-blue.svg?v=20261210c'],
@@ -6664,7 +6737,7 @@ function skinMiniSvg(sk, t){
         origamiflower: ['assets/origami-flower.svg?v=20261210e'], iceorb: ['assets/ice-orb.svg?v=20261210e'],
         stainedmedal: ['assets/stained-medallion.svg?v=20261210e'], hunterorb: ['assets/hunter-orb.svg?v=20261210e'],
         isevenemblem: ['assets/iseven-emblem.svg?v=20261210g'],
-        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a'], enso: ['assets/sumie-enso.svg?v=20261218a'], type: ['assets/letterpress-type.svg?v=20261224b'], onsenbucket: ['assets/onsen-bucket.svg?v=20261225a'], key: ['assets/piano-key.svg?v=20261225a']
+        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a'], enso: ['assets/sumie-enso.svg?v=20261218a'], type: ['assets/letterpress-type.svg?v=20261224b'], onsenbucket: ['assets/onsen-bucket.svg?v=20261225a'], key: ['assets/piano-key.svg?v=20261225a'], newyear: ['assets/newyear-spot.svg?v=20261227a']
       }[p.dot];
       var di = dotImg[idx % dotImg.length];
       if(p.dot === 'ornament') s += '<image href="'+di+'" x="'+(pt[0]-5.06)+'" y="'+(pt[1]-7.85)+'" width="10.11" height="13.1"/>';
@@ -6683,6 +6756,7 @@ function skinMiniSvg(sk, t){
       else if(p.dot === 'onsenbucket') s += '<image href="'+di+'" x="'+(pt[0]-7.4)+'" y="'+(pt[1]-7.4)+'" width="14.8" height="14.8"/>';
       else if(p.dot === 'type') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
       else if(p.dot === 'key') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
+      else if(p.dot === 'newyear') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
       else if(p.dot === 'yoyo') s += '<image href="'+di+'" x="'+(pt[0]-5.44)+'" y="'+(pt[1]-11.65)+'" width="12.2" height="17.1"/>';
       else s += '<image href="'+di+'" x="'+(pt[0]-5.3)+'" y="'+(pt[1]-5.3)+'" width="10.6" height="10.6"/>';
     } else {
