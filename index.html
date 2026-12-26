@@ -95,6 +95,7 @@ var SKIN_TONE_IDS = {
   kappan: ['sumi', 'ai', 'shu'],
   piano: ['ivory', 'mahogany', 'brass'],
   shinnen: ['kohaku', 'seigaiha', 'kinpaku'],
+  snowflake: ['koori'],
   proteam: ['lal', 'atl', 'bos', 'bkn', 'cha', 'chi', 'cle', 'det', 'ind', 'mia', 'mil', 'nyk', 'orl', 'phi', 'tor', 'was', 'dal', 'den', 'gsw', 'hou', 'lac', 'mem', 'min', 'nop', 'okc', 'phx', 'por', 'sac', 'sas', 'uta']
 };
 var SKIN_IDS = Object.keys(SKIN_TONE_IDS);
@@ -135,6 +136,7 @@ var SKIN_FONTS = {
   kappan: 'family=Shippori+Mincho:wght@500;700;800',
   piano: 'family=Zen+Old+Mincho:wght@700;900',
   shinnen: 'family=Shippori+Mincho:wght@500;700;800',
+  snowflake: 'family=Shippori+Mincho:wght@500;700;800',
   proteam: 'family=Dela+Gothic+One'
 };
 function skinIsKnown(id){ return Object.prototype.hasOwnProperty.call(SKIN_TONE_IDS, id); }
@@ -1395,6 +1397,28 @@ function setSkinAttr(id, tone){
     --nav-bg:#4A3A1E; --nav-fg:#F3E4C4; --nav-active:#FFE3A3;
     --toast-bg:#33291C; --chart-grid:#EBDDBE; --goal-low:#A98F68;
   }
+  /* 雪の結晶: 霜と氷の質感。Aesop(クリーム#fffef2・文字#333・補足#666・枠#ced4da・
+     ティール#006680・深紺#27455c・角丸0・影なし・行間1.5・見出しセリフ・palt無効)を参照。
+     生き物・顔のある絵は入れず、樹枝状結晶の模様と六角板のスポットで作る。紙は明るく保つ */
+  html[data-skin="snowflake"]{
+    --bg:#EFF5F7; --card:#FCFEFF; --card2:#E3EEF2; --line:#BFD6DF;
+    --fg:#26333A; --muted:#52666F; --accent:#006680; --accent2:#27455C;
+    --good:#2F7A52; --bad:#B53939; --court:#006680;
+    --on-accent:#FCFEFF; --on-accent-chip:#FCFEFF;
+    --font:"Yu Gothic Medium","YuGothic","Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;
+    --font-head:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+    --bg-image:url("assets/snowflake-bg.svg?v=20261227a"), linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0) 46%);
+    --bg-size:480px auto, auto;
+    --bg-position:right -70px top 16px, 0 0;
+    --bg-repeat:no-repeat, no-repeat;
+    --radius:0px; --radius-sm:0px; --card-border:1px solid #BFD6DF; --card-shadow:none;
+    --spot-bg:transparent; --spot-border:0; --spot-fg:#17475C; --spot-shadow:none; --spot-text-shadow:0 0 3px #FCFEFF, 0 0 2px #FCFEFF;
+    --label-shadow:0 0 3px #EFF5F7, 0 0 2px #EFF5F7;
+    --court-floor:#FCFEFF; --court-paint:#DCEBF1; --court-line:#4A6572; --court-3p:#006680; --court-board:#27455C; --court-rim:#C25E3A;
+    --nav-bg:#33566E; --nav-border:1px solid #9CC3D4; --nav-fg:#E3EEF2; --nav-active:#FFFFFF;
+    --toast-bg:#27455C; --toast-fg:#FCFEFF; --chart-grid:#D8E6EC;
+    --gold:#8A6A1F; --tier-green:#2F7A52; --tier-purple:#5B4A8A; --goal-low:#7E97A1;
+  }
   /* ピアノ: 象牙の白鍵・黒檀の黒鍵・赤フェルト・真鍮。鍵盤と譜面の質感で作り、イラストは使わない。
      見出し明朝/本文ヒラギノ角ゴ系、行間1.7、palt無効、カード角丸8px、影は鍵盤の落ち影だけ */
   html[data-skin="piano"]{
@@ -2519,6 +2543,29 @@ function setSkinAttr(id, tone){
   html[data-skin="shinnen"] .btn{border:2px solid #B53939; border-radius:23px; letter-spacing:.14em; line-height:1.6;
     transition:transform .12s ease;}
   html[data-skin="shinnen"] .btn:active{transform:translateY(1px);}
+  /* 雪の結晶: カードは霜の上辺+細い内枠。スポットは樹枝状結晶そのもので、
+     数字は中心の白い六角板の上。タイポ: 行間1.5、本文字間.04em、見出し明朝字間.08em・行間1.4、
+     palt無効、禁則strict、数字tabular。ボタンはAesopの直角0px */
+  html[data-skin="snowflake"] body{line-height:1.5; letter-spacing:.04em; line-break:strict;
+    font-feature-settings:normal; font-variant-numeric:tabular-nums;}
+  html[data-skin="snowflake"] .card{position:relative; outline:1px solid rgba(156,195,212,.55); outline-offset:-5px;}
+  html[data-skin="snowflake"] .card::before{
+    content:''; position:absolute; left:0; right:0; top:0; height:7px; pointer-events:none;
+    background:linear-gradient(180deg,#FFFFFF 0%,rgba(207,230,239,.85) 55%,rgba(207,230,239,0) 100%);}
+  html[data-skin="snowflake"] .wrap .card:first-of-type::after{
+    content:''; position:absolute; bottom:6px; right:8px; width:52px; height:52px;
+    background:url("assets/snowflake-spot.svg?v=20261227a") center/contain no-repeat;
+    opacity:.55; pointer-events:none;}
+  html[data-skin="snowflake"] .spot .dot{position:relative; z-index:0; background:transparent; border:0; box-shadow:none;
+    color:var(--spot-fg); text-shadow:var(--spot-text-shadow); font-variant-numeric:tabular-nums;}
+  html[data-skin="snowflake"] .spot .dot::before{
+    content:''; position:absolute; left:50%; top:50%; width:156%; height:156%;
+    margin-left:-78%; margin-top:-78%; z-index:-1; pointer-events:none;
+    background:url("assets/snowflake-spot.svg?v=20261227a") center/contain no-repeat;}
+  html[data-skin="snowflake"] h1{font-family:var(--font-head); font-weight:700; letter-spacing:.08em; line-height:1.4;}
+  html[data-skin="snowflake"] .btn{border:1px solid var(--accent); border-radius:0; letter-spacing:.1em; line-height:1.5;
+    transition:transform .12s ease;}
+  html[data-skin="snowflake"] .btn:active{transform:translateY(1px);}
   /* ピアノ: カード上辺は鍵盤帯(白鍵の列+黒鍵の2・3並び+赤フェルト)。スポットは白鍵で
      数字は真ん中の平らな象牙面。タイポグラフィ: 行間1.7、本文字間.04em、見出し明朝字間.08em・
      行間1.5、palt無効、禁則strict、数字はtabular */
@@ -6462,6 +6509,12 @@ var SKINS = [
     'left:12px;top:30px;width:30px;height:30px;background:url("assets/newyear-spot.svg?v=20261227a") center/contain no-repeat',
     'left:52px;top:36px;width:30px;height:30px;background:url("assets/newyear-spot.svg?v=20261227a") center/contain no-repeat' ] },
     tones: [{ id: 'kohaku', name: '紅白', sw: ['#F6F4EF', '#B53939', '#FFFFFF'] }, { id: 'seigaiha', name: '青海波', sw: ['#EDF1F0', '#27455C', '#FDFEFB'] }, { id: 'kinpaku', name: '金箔', sw: ['#F7EFE3', '#6E5210', '#FFFDF6'] }] },
+  { id: 'snowflake', name: '雪の結晶', prev: { bg: 'linear-gradient(180deg, #EFF5F7 70%, #E3EEF2 100%)', parts: [
+    'left:6px;right:6px;top:6px;height:16px;background:#FCFEFF;border:1px solid #BFD6DF;border-top:5px solid #FFFFFF',
+    'right:6px;top:26px;width:34px;height:34px;background:url("assets/snowflake-spot.svg?v=20261227a") center/contain no-repeat;opacity:.8',
+    'left:12px;top:30px;width:32px;height:32px;background:url("assets/snowflake-spot.svg?v=20261227a") center/contain no-repeat',
+    'left:52px;top:36px;width:32px;height:32px;background:url("assets/snowflake-spot.svg?v=20261227a") center/contain no-repeat' ] },
+    tones: [{ id: 'koori', name: '氷青', sw: ['#EFF5F7', '#006680', '#FCFEFF'] }] },
   { id: 'proteam', name: 'プロチームカラー', prev: { bg: '#EBCB9A', parts: [
     'left:0;right:0;top:0;height:24px;background:#552583',
     'left:0;right:0;top:24px;height:3px;background:#FDB927',
@@ -6614,6 +6667,7 @@ var SKIN_MINI_PROFILES = {
   kappan: { rx: 1, dot: 'type', line: '#4A4033', bgPrev: true },
   piano: { rx: 2, dot: 'key', line: '#4A3A28', bgPrev: true },
   shinnen: { rx: 1, dot: 'newyear', line: '#5C5344', bgPrev: true },
+  snowflake: { rx: 0, dot: 'snowcrystal', line: '#4A6572', bgPrev: true },
   proteam:    { rx: 0, dot: 'teamspot', band: true, courtTeam: true }
 };
 // プロチームカラーのペイント色(実在ホームコートの調査に基づく。ミニチュア用。
@@ -6683,7 +6737,8 @@ function skinMiniSvg(sk, t){
     steampunk: '<image href="assets/steampunk-gear.svg?v=20261218b" x="88" y="28" width="38" height="38" opacity=".9"/>',
     kappan: '<image href="assets/letterpress-marks.svg?v=20261224b" x="72" y="-6" width="58" height="67" opacity=".9"/>',
     piano: '<image href="assets/piano-keys.svg?v=20261225a" x="58" y="2" width="64" height="64" opacity=".95"/>',
-    shinnen: '<image href="assets/newyear-seigaiha.svg?v=20261227a" x="56" y="-4" width="68" height="51" opacity=".95"/>'
+    shinnen: '<image href="assets/newyear-seigaiha.svg?v=20261227a" x="56" y="-4" width="68" height="51" opacity=".95"/>',
+    snowflake: '<image href="assets/snowflake-bg.svg?v=20261227a" x="52" y="-6" width="72" height="54" opacity=".95"/>'
   };
   if(miniArt[sk.id]) s += '<g opacity=".92">' + miniArt[sk.id] + '</g>';
   // コート  // コート(枠とセンターラインとサークル)。体育館の床は背景絵自体が実寸比率のコートなので重ねない
@@ -6734,7 +6789,7 @@ function skinMiniSvg(sk, t){
         oct: [[-2,-5.5],[2,-5.5],[5.5,-2],[5.5,2],[2,5.5],[-2,5.5],[-5.5,2],[-5.5,-2]],
         star: [[0.0,-6.5],[1.0,-3.9],[3.3,-5.6],[2.8,-2.8],[5.6,-3.2],[3.9,-1.0],[6.5,0.0],[3.9,1.0],[5.6,3.2],[2.8,2.8],[3.3,5.6],[1.0,3.9],[0.0,6.5],[-1.0,3.9],[-3.2,5.6],[-2.8,2.8],[-5.6,3.2],[-3.9,1.0],[-6.5,0.0],[-3.9,-1.0],[-5.6,-3.3],[-2.8,-2.8],[-3.3,-5.6],[-1.0,-3.9]] }[p.shape];
       s += '<polygon points="'+rel.map(function(q){ return (pt[0]+q[0])+','+(pt[1]+q[1]); }).join(' ')+'" '+dotAttr+'/>';
-    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo' || p.dot === 'enso' || p.dot === 'type' || p.dot === 'onsenbucket' || p.dot === 'key' || p.dot === 'newyear'){
+    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo' || p.dot === 'enso' || p.dot === 'type' || p.dot === 'onsenbucket' || p.dot === 'key' || p.dot === 'newyear' || p.dot === 'snowcrystal'){
       // 画像生成アートのスポット(チップ/オーナメント/雪玉/熾火/クッキー/結晶/桜の花/渦巻きキャンディ/惑星/ボール/夕日)をスポット位置に置く
       var dotImg = {
         chip: ['assets/casino-chip-red.svg?v=20261210c', 'assets/casino-chip-blue.svg?v=20261210c'],
@@ -6747,7 +6802,7 @@ function skinMiniSvg(sk, t){
         origamiflower: ['assets/origami-flower.svg?v=20261210e'], iceorb: ['assets/ice-orb.svg?v=20261210e'],
         stainedmedal: ['assets/stained-medallion.svg?v=20261210e'], hunterorb: ['assets/hunter-orb.svg?v=20261210e'],
         isevenemblem: ['assets/iseven-emblem.svg?v=20261210g'],
-        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a'], enso: ['assets/sumie-enso.svg?v=20261218a'], type: ['assets/letterpress-type.svg?v=20261224b'], onsenbucket: ['assets/onsen-bucket.svg?v=20261225a'], key: ['assets/piano-key.svg?v=20261225a'], newyear: ['assets/newyear-spot.svg?v=20261227a']
+        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a'], enso: ['assets/sumie-enso.svg?v=20261218a'], type: ['assets/letterpress-type.svg?v=20261224b'], onsenbucket: ['assets/onsen-bucket.svg?v=20261225a'], key: ['assets/piano-key.svg?v=20261225a'], newyear: ['assets/newyear-spot.svg?v=20261227a'], snowcrystal: ['assets/snowflake-spot.svg?v=20261227a']
       }[p.dot];
       var di = dotImg[idx % dotImg.length];
       if(p.dot === 'ornament') s += '<image href="'+di+'" x="'+(pt[0]-5.06)+'" y="'+(pt[1]-7.85)+'" width="10.11" height="13.1"/>';
@@ -6767,6 +6822,7 @@ function skinMiniSvg(sk, t){
       else if(p.dot === 'type') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
       else if(p.dot === 'key') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
       else if(p.dot === 'newyear') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
+      else if(p.dot === 'snowcrystal') s += '<image href="'+di+'" x="'+(pt[0]-8)+'" y="'+(pt[1]-8)+'" width="16" height="16"/>';
       else if(p.dot === 'yoyo') s += '<image href="'+di+'" x="'+(pt[0]-5.44)+'" y="'+(pt[1]-11.65)+'" width="12.2" height="17.1"/>';
       else s += '<image href="'+di+'" x="'+(pt[0]-5.3)+'" y="'+(pt[1]-5.3)+'" width="10.6" height="10.6"/>';
     } else {
