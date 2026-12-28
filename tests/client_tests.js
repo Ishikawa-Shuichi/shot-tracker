@@ -888,6 +888,68 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     }
   });
 
+  // ---- 新しい画面の配置(試し中・運営だけ) ----
+  const layoutOf = (c) => c.document.documentElement.getAttribute('data-layout');
+  const today = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
+  const chip = (c, id, n) => c.el(id)._children.find((b) => Number(b.dataset.n) === n);
+
+  await test('新しい配置: 運営以外には出ない(端末に「新しい」が残っていても元に戻る)。入力も今まで通り 5/10 のまま保存できる', async () => {
+    const c = await boot({ localStorage: { layout_v1: 'new' } });
+    assert.ok(!layoutOf(c), '運営以外に新しい配置が出ている');
+    assert.strictEqual(c.store.get('layout_v1'), undefined);
+    assert.ok(c.el('layoutCard').classList.contains('hidden'), '運営以外に切り替えカードが出ている');
+    assert.ok(!c.el('ymSel').classList.contains('hidden'));
+    c.run('openRecord(state.spots[1])');
+    assert.strictEqual(c.el('recSave').textContent, '保存する');
+    c.reset(); await c.fire('recSave'); await flush(40);
+    const sent = c.calls.filter((x) => x.action === 'recordShot');
+    assert.strictEqual(sent.length, 1);
+    assert.deepStrictEqual([sent[0].body.makes, sent[0].body.attempts], [5, 10]);
+  });
+
+  await test('新しい配置: 運営は最初から新しい配置。元に戻すと次の起動でも元のまま', async () => {
+    const c = await boot({ userId: TESTER });
+    assert.strictEqual(layoutOf(c), 'v2');
+    assert.ok(!c.el('layoutCard').classList.contains('hidden'));
+    assert.ok(c.el('todayBar') && c.el('ymSel'));
+    await c.fire('layoutOldBtn');
+    assert.ok(!layoutOf(c));
+    const again = await boot({ userId: TESTER, localStorage: Object.fromEntries(c.store) });
+    assert.ok(!layoutOf(again), '元の配置を選んだのに戻っている');
+  });
+
+  await test('新しい配置: 入った数を押すまで保存されない。押した数がそのまま送られ、きょうの本数にすぐ足される', async () => {
+    const c = await boot({ userId: TESTER });
+    c.handlers.recordShot = () => { throw { network: true }; };
+    assert.strictEqual(c.el('todayText').textContent, 'きょうはまだ0本');
+    c.run('openRecord(state.spots[1])'); c.reset();
+    await c.fire('recSave'); await flush(20);
+    assert.strictEqual(n(c, 'recordShot'), 0, '入った数を選んでいないのに保存された');
+    await tapEl(chip(c, 'quickAttempts', 25));
+    assert.strictEqual(c.el('makesGrid')._children.length, 26, '0〜25のボタンが並んでいない');
+    await tapEl(chip(c, 'makesGrid', 17));
+    assert.strictEqual(c.el('recSave').textContent, '17 / 25 を保存');
+    await tapEl(chip(c, 'quickAttempts', 10)); // 打った数を減らしたら、選び直しになる(勝手に10/10にしない)
+    await c.fire('recSave'); await flush(20);
+    assert.strictEqual(n(c, 'recordShot'), 0, '打った数を減らした後、選び直していないのに保存された');
+    await tapEl(chip(c, 'makesGrid', 0));
+    await c.fire('recSave'); await c.fire('recSave'); await flush(20);
+    const sent = c.calls.filter((x) => x.action === 'recordShot');
+    assert.deepStrictEqual([sent[0].body.makes, sent[0].body.attempts, sent[0].body.date], [0, 10, today]);
+    assert.strictEqual(new Set(sent.map((x) => x.body.clientId)).size, 1, '二度押しで二重に記録された');
+    assert.strictEqual(c.el('todayText').textContent, 'きょう 10本（0本成功）');
+    assert.strictEqual(c.el('againBtn').textContent, 'トップをもう1回');
+  });
+
+  await test('新しい配置: 25本より多い時は −/＋ の入力になり、そのまま保存できる', async () => {
+    const c = await boot({ userId: TESTER });
+    c.run('openRecord(state.spots[1], { attempts: 50 })');
+    assert.ok(c.el('makesGrid').classList.contains('hidden'));
+    assert.strictEqual(c.el('recSave').textContent, '25 / 50 を保存');
+    c.reset(); await c.fire('recSave'); await flush(20);
+    assert.strictEqual(n(c, 'recordShot') > 0, true);
+  });
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();

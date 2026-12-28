@@ -174,6 +174,13 @@ function setSkinAttr(id, tone){
   if(!skinIsKnown(s)){ s = DEFAULT_SKIN_ID; t = ''; } // 知らないジャンルが保存されていたら、色違いの値も使わない
   setSkinAttr(s, t);
 })();
+// 新しい画面の配置(試し中)。運営(SKIN_TESTER_IDS)だけに出し、設定からいつでも元の配置に戻せる。
+// 端末に控えた値で描画前に当て、本人確認ができた時点で syncLayoutAccess が正す(運営以外の端末では必ず元の配置になる)
+var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は新しい配置から始める
+(function(){
+  document.documentElement.setAttribute('data-tab', 'record'); // いま開いているタブ(タブを切り替えるたびに更新)
+  try{ if(localStorage.getItem(LAYOUT_STORAGE_KEY) === 'new') document.documentElement.setAttribute('data-layout', 'v2'); }catch(e){}
+})();
 </script>
 <!-- 接続先へ事前にTLS接続しておき、スマホ回線での初回通信を速くする -->
 <link rel="preconnect" href="https://script.google.com" crossorigin>
@@ -2936,6 +2943,54 @@ function setSkinAttr(id, tone){
   .goal-pop{animation:goalPop .5s ease;}
   .center{text-align:center;}
   .hidden{display:none;}
+  /* ===== 新しい画面の配置(試し中・data-layout="v2" の時だけ) =====
+     開いたらすぐコートが見えるように、レベルとフェスを細い帯にし、入力は「入った数を直接押す」にする。
+     色・枠・角の形は着せ替えの変数だけを使い、ここでは並びと大きさだけを変える */
+  html:not([data-layout="v2"]) .v2only{display:none;}
+  html[data-layout="v2"] header{padding:10px 16px 6px;}
+  html[data-layout="v2"] #tab-record:not(.hidden){display:flex; flex-direction:column;}
+  html[data-layout="v2"] #tab-record > *{min-width:0; margin-top:8px !important;}
+  html[data-layout="v2"][data-tab="record"][data-meter] #levelBadge{display:none;}
+  html[data-layout="v2"] #levelMeterCard:not(.hidden){display:grid; grid-template-columns:auto 1fr auto; align-items:center; column-gap:10px; padding:8px 12px;}
+  html[data-layout="v2"] #levelMeterCard > .row{display:contents;}
+  html[data-layout="v2"] #levelMeterCard .level-meter-track{order:2; margin-top:0 !important; height:12px;}
+  html[data-layout="v2"] #levelMeterPill{order:1; font-size:14px; padding:2px 10px; border-width:1px;}
+  html[data-layout="v2"] #levelMeterRemain{order:3; font-size:14px;}
+  html[data-layout="v2"] #levelMeterSub, html[data-layout="v2"] #levelMeterPct{display:none;}
+  html[data-layout="v2"] #festCard{padding:0 12px 10px;}
+  html[data-layout="v2"] #festCard:not(.fest-open){padding-bottom:0;}
+  html[data-layout="v2"] #festCard:not(.fest-open) > *:not(#festHead){display:none;}
+  html[data-layout="v2"] #festHead{min-height:44px; cursor:pointer; flex-wrap:wrap; row-gap:0;}
+  html[data-layout="v2"] #festTitle{white-space:nowrap; font-size:14px;}
+  html[data-layout="v2"] #festStrip{font-size:13px; font-weight:700; color:var(--accent); white-space:nowrap;}
+  html[data-layout="v2"] #festChevron{transition:transform .2s ease;}
+  html[data-layout="v2"] #festCard.fest-open #festChevron{transform:rotate(180deg);}
+  html[data-layout="v2"] #proxyCard:not(.hidden){display:flex; align-items:center; gap:10px; padding:6px 12px; flex-wrap:wrap;}
+  html[data-layout="v2"] #proxyCard .row b{font-size:13px; white-space:nowrap;}
+  html[data-layout="v2"] #proxySel{flex:1; width:auto; min-width:0; margin-top:0 !important; padding:8px 10px;}
+  html[data-layout="v2"] #proxyHint{display:none;}
+  html[data-layout="v2"] #pageSwitchRow .pagebtn{padding:7px 10px; font-size:13px; min-height:40px;}
+  html[data-layout="v2"] #courtCard{padding:10px 12px 12px;}
+  html[data-layout="v2"] #courtHint{font-size:12px;}
+  html[data-layout="v2"] #todayBar:not(.hidden){display:flex; align-items:center; gap:8px; margin-top:14px;}
+  html[data-layout="v2"] #todayText{font-size:14px; font-weight:700;}
+  html[data-layout="v2"] #againBtn{min-height:44px; padding:8px 14px; background:var(--card2); color:var(--fg); border:1px solid var(--line); border-radius:var(--radius-sm); font-size:13px; font-weight:700;}
+  html[data-layout="v2"] #recSheetBg .sheet{max-height:92%; overflow-y:auto; padding-top:10px;}
+  html[data-layout="v2"] #recSpotName{font-size:18px;}
+  html[data-layout="v2"] #recClose{min-width:44px; min-height:44px;}
+  html[data-layout="v2"] #recAttemptsBox{margin-top:2px !important;}
+  html[data-layout="v2"] #quickAttempts{display:grid; grid-template-columns:repeat(5,minmax(0,1fr));}
+  html[data-layout="v2"] #quickAttempts button{padding:9px 0; min-height:44px; font-weight:700;}
+  html[data-layout="v2"] #makesGrid{display:grid; gap:6px; margin-top:8px;}
+  html[data-layout="v2"] #makesGrid.cols6{grid-template-columns:repeat(6,minmax(0,1fr));}
+  html[data-layout="v2"] #makesGrid.cols7{grid-template-columns:repeat(7,minmax(0,1fr));}
+  html[data-layout="v2"] #makesGrid button{min-height:46px; padding:0; background:var(--card2); color:var(--fg); border:1px solid var(--line); border-radius:var(--radius-sm); font-size:18px; font-weight:800;}
+  html[data-layout="v2"] #makesGrid button.on{background:var(--accent); border-color:var(--accent); color:var(--on-accent);}
+  html[data-layout="v2"] #recSheet:not(.more) .stepper, html[data-layout="v2"] #recSheet:not(.more) #recDateRow{display:none;}
+  html[data-layout="v2"] #recSheet.bignum #recMakesBox .stepper{display:flex;}
+  html[data-layout="v2"] #recMoreBtn{display:block; width:100%; min-height:44px; margin-top:6px; color:var(--muted); font-size:13px; text-align:center;}
+  html[data-layout="v2"] #recSave{margin-top:6px !important; min-height:52px; font-size:17px;}
+  html[data-layout="v2"] #recSave.waiting{background:var(--card2); color:var(--muted); border:1px solid var(--line);}
   .toast{position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:var(--toast-bg); color:var(--toast-fg); padding:10px 16px; border-radius:999px; font-size:13px; opacity:0; transition:opacity .2s; z-index:40; pointer-events:none;}
   .toast.show{opacity:.95;}
   .listitem{display:flex; justify-content:space-between; align-items:center; padding:9px 2px; border-bottom:1px solid var(--line);}
@@ -3025,7 +3080,7 @@ function setSkinAttr(id, tone){
     </div>
     <!-- チーム共同ゴール(期間限定イベント)。開催中は進み具合、開催前は次回までのカウントダウンを表示 -->
     <div class="card hidden" id="festCard" style="border-color:var(--accent)">
-      <div class="row"><b class="grow" id="festTitle">🎉 シュートフェス</b><span class="pill" id="festTierBadge"></span></div>
+      <div class="row" id="festHead"><b class="grow" id="festTitle">🎉 シュートフェス</b><span class="v2only" id="festStrip"></span><span class="pill" id="festTierBadge"></span><span class="v2only" id="festChevron" aria-hidden="true">▾</span></div>
       <div class="muted" style="font-size:12px; margin-top:2px" id="festSub"></div>
       <div class="muted hidden" style="font-size:12px; margin-top:8px" id="festNextBody"></div>
       <div id="festMeterWrap" style="margin-top:18px; padding:0 6px;">
@@ -3073,11 +3128,11 @@ function setSkinAttr(id, tone){
       <select id="proxySel" style="margin-top:6px"></select>
       <div class="muted" id="proxyHint" style="margin-top:6px"></div>
     </div>
-    <div class="row" style="gap:8px; margin-top:12px">
+    <div class="row" id="pageSwitchRow" style="gap:8px; margin-top:12px">
       <button class="pagebtn active" id="pageSharedBtn">共通</button>
       <button class="pagebtn" id="pagePersonalBtn">マイスポット</button>
     </div>
-    <div class="card">
+    <div class="card" id="courtCard">
       <div class="muted" id="courtHint">スポットをタップして記録（この画面の集計は選択中の月）</div>
       <div class="court-wrap" id="courtWrap">
         <svg class="court" viewBox="0 0 100 100" id="courtSvg"></svg>
@@ -3089,6 +3144,8 @@ function setSkinAttr(id, tone){
         <div class="muted" style="font-size:12px">🔥 ライブシューティング(選び直すまで維持・🔓解放中のスポットのみ適用)</div>
         <div class="quick" id="liveBarChips"></div>
       </div>
+      <!-- きょう打った本数と、直前と同じ場所をもう1回記録するボタン(新しい配置だけ) -->
+      <div id="todayBar" class="v2only hidden"><span class="grow" id="todayText"></span><button type="button" id="againBtn"></button></div>
     </div>
     <div class="card">
       <div class="row"><b class="grow" id="historyTitle">最近の記録</b><span class="muted" id="histCount"></span></div>
@@ -3288,6 +3345,15 @@ function setSkinAttr(id, tone){
         <span class="skin-change">変える ›</span>
       </button>
     </div>
+    <!-- 新しい画面の配置の切り替え。運営だけに出す(syncLayoutAccess) -->
+    <div class="card hidden" id="layoutCard">
+      <b>画面の配置（試し中・運営だけ）</b>
+      <div class="muted" style="margin:6px 0">このスマホの画面だけが変わります。記録やほかの人の画面には影響しません。</div>
+      <div class="row" style="gap:8px">
+        <button class="pagebtn" id="layoutNewBtn">新しい配置</button>
+        <button class="pagebtn" id="layoutOldBtn">元の配置</button>
+      </div>
+    </div>
     <div class="card">
       <details>
         <summary style="cursor:pointer; font-weight:700">📖 使い方</summary>
@@ -3370,11 +3436,11 @@ function setSkinAttr(id, tone){
 
 <!-- 記録入力シート -->
 <div class="sheet-bg" id="recSheetBg">
-  <div class="sheet">
+  <div class="sheet" id="recSheet">
     <div class="row"><b class="grow" id="recSpotName">スポット</b>
       <button class="muted" id="recClose" style="font-size:22px">✕</button></div>
-    <div style="margin-top:12px">
-      <div class="muted">試投数（打った数）</div>
+    <div style="margin-top:12px" id="recAttemptsBox">
+      <div class="muted">試投数（打った数）<b class="v2only" id="recAttemptsNow"></b></div>
       <div class="stepper" style="margin-top:6px">
         <button data-t="attempts" data-d="-1">−</button>
         <div class="val" id="valAttempts">10</div>
@@ -3382,8 +3448,9 @@ function setSkinAttr(id, tone){
       </div>
       <div class="quick" id="quickAttempts"></div>
     </div>
-    <div style="margin-top:14px">
+    <div style="margin-top:14px" id="recMakesBox">
       <div class="muted">メイク数（決めた数）</div>
+      <div class="v2only" id="makesGrid"></div>
       <div class="stepper" style="margin-top:6px">
         <button data-t="makes" data-d="-1">−</button>
         <div class="val" id="valMakes">5</div>
@@ -3394,7 +3461,8 @@ function setSkinAttr(id, tone){
       <div class="muted" id="recSituationLabel">シチュエーション（任意）</div>
       <div class="quick" id="recSituation"></div>
     </div>
-    <div class="row" style="margin-top:14px; gap:8px">
+    <button type="button" class="v2only" id="recMoreBtn"></button>
+    <div class="row" id="recDateRow" style="margin-top:14px; gap:8px">
       <div class="grow">
         <div class="muted">日付</div>
         <input type="date" id="recDate"/>
@@ -3460,7 +3528,7 @@ var LIFF_ID = '2010830232-G909qxQO';          // LINE Developers の LIFF ID
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbzPTkVAbbZZqNdctGd8bi-GVE2MGaTbhLpmOQCqHZ2vyjO4q3ngSM96mB2jZoFmPFpw/exec';          // GASウェブアプリの /exec URL
 var API_TOKEN = '';                           // GAS側 API_TOKEN と一致(未使用なら空)
 // 画面側の版。利用状況の記録に載せて「選手の端末が新しい版を使っているか」を確かめる(GitHub Pagesは反映に時間がかかるため)
-var APP_VERSION = '2026-11-29b';
+var APP_VERSION = '2026-12-28a';
 // 初めて開いた端末(前回の控えが無い)でも、サーバーの返事を待たずに記録を始められるように内蔵している共通スポット。
 // 2026-10-08に本番から読み取った値。サーバーの返事が届いたら本物に置き換わる。
 // スポットを追加・削除しても壊れはしない(サーバーは見つからないIDを名前で今のスポットに付け替える)が、ずれたら更新する
@@ -3867,7 +3935,10 @@ function renderLevelMeter(animate){
   var card = document.getElementById('levelMeterCard');
   if(!card) return;
   var lv = state.myLevel;
-  if(!lv || !lv.num || lv.prev == null || lv.next == null || lv.total == null){ card.classList.add('hidden'); return; }
+  var meterReady = !!(lv && lv.num && lv.prev != null && lv.next != null && lv.total != null);
+  // 新しい配置では、メーターが出ている記録タブだけヘッダーのLvを隠す(同じ数字が2つ並ぶため)
+  if(meterReady) document.documentElement.setAttribute('data-meter', '1'); else document.documentElement.removeAttribute('data-meter');
+  if(!meterReady){ card.classList.add('hidden'); return; }
   var span = lv.next - lv.prev;
   var remain = lv.next - lv.total;
   var full = !!lv.catchingUp || remain <= 0;
@@ -3986,6 +4057,7 @@ function applyBootData(d, fromCache){
   if(fromCache && d.myStats) d.myStats.__fromCache = true;
   state.spots = d.spots;
   syncSkinAccess();
+  syncLayoutAccess();
   state.isHost = !!d.isHost;
   state.canProxy = !!d.isHost || !!d.canProxy; // 他の人の記録を追加できるか(ホスト+代理記録だけできる人)
   if(d.displayNameOverride && state.user.userId){
@@ -4297,7 +4369,10 @@ function renderCourt(){
   var my = {}; if(statsSource){ statsSource.spots.forEach(function(s){ my[s.spotId]=s; }); }
   document.getElementById('courtHint').textContent = state.recordingAs
     ? '「'+state.recordingAs.name+'」さんの' + (state.isHost ? '成績を表示中' : '記録として保存されます') + '・スポットをタップして記録'
-    : 'スポットをタップして記録（この画面の集計は選択中の月）';
+    : !isLayoutV2() ? 'スポットをタップして記録（この画面の集計は選択中の月）'
+    : state.ym === todayStr().slice(0,7) ? 'スポットをタップして記録'
+    : 'スポットをタップして記録（数字は' + (state.ym ? Number(state.ym.slice(5)) + '月' : '全期間') + 'の成績）';
+  syncYmSel();
   var pageSpots = currentPageSpots();
   if(!pageSpots.length){
     var empty=document.createElement('div'); empty.className='muted center court-empty'; empty.style.padding='30px 0';
@@ -4457,11 +4532,124 @@ function renderSituationChips(){
   }
 }
 // preset: 初回案内から開くときの初期値 { attempts, makes }(省略時は従来どおり 10本/5本)
+// ================= 新しい画面の配置(試し中) =================
+function isLayoutV2(){ return document.documentElement.getAttribute('data-layout') === 'v2'; }
+// 本人確認ができた時点で、配置を正しい状態にする。運営以外は必ず元の配置(同じスマホで別アカウントを使った場合も戻す)
+function syncLayoutAccess(){
+  var root = document.documentElement, tester = skinIsTester(), saved = null;
+  try{
+    saved = localStorage.getItem(LAYOUT_STORAGE_KEY);
+    if(!tester && saved){ localStorage.removeItem(LAYOUT_STORAGE_KEY); saved = null; }
+    if(tester && !saved){ saved = 'new'; localStorage.setItem(LAYOUT_STORAGE_KEY, saved); }
+  }catch(e){}
+  var on = tester && saved === 'new';
+  if(on) root.setAttribute('data-layout', 'v2'); else root.removeAttribute('data-layout');
+  document.getElementById('layoutCard').classList.toggle('hidden', !tester);
+  document.getElementById('layoutNewBtn').classList.toggle('active', on);
+  document.getElementById('layoutOldBtn').classList.toggle('active', !on);
+}
+function chooseLayout(v){
+  try{ localStorage.setItem(LAYOUT_STORAGE_KEY, v); }catch(e){}
+  syncLayoutAccess();
+  renderCourt(); renderHistoryList();
+  if(state.fest) renderFestCard(state.fest);
+  toast(v === 'new' ? '新しい配置にしました' : '元の配置に戻しました');
+}
+onTap(document.getElementById('layoutNewBtn'), function(){ chooseLayout('new'); });
+onTap(document.getElementById('layoutOldBtn'), function(){ chooseLayout('old'); });
+// 月の選択は、新しい配置では「じぶん」「チーム」だけに出す。
+// ただし過去の月を選んだまま記録タブに戻った時は、コートの数字がその月のものなので、気づいて戻せるように出しておく
+function syncYmSel(){
+  var tab = document.documentElement.getAttribute('data-tab') || 'record';
+  var hide = isLayoutV2() && (tab === 'trophy' || tab === 'settings' || (tab === 'record' && state.ym === todayStr().slice(0,7)));
+  document.getElementById('ymSel').classList.toggle('hidden', hide);
+}
+// フェスの帯: 閉じていても「次に何が起きるか」だけは読めるようにする。押すと今までのカードが開く
+function renderFestStrip(fest){
+  var t = '';
+  if(fest.enabled){
+    var next = fest.tiers[fest.tierReached];
+    var canPick = !fest.isOver && !document.getElementById('festRewards').classList.contains('hidden') && !document.getElementById('festRewardChoice').classList.contains('hidden');
+    if(canPick) t = '🎁 選べます';
+    else if(fest.isOver) t = '終了';
+    else if(fest.mode === 'extra' && fest.extra && !fest.extra.joined) t = '🎁 参加できます';
+    else if(fest.mode === 'double') t = '🔥 今日は' + (fest.multiplier || 2) + '倍';
+    else if(next) t = 'あと' + Math.max(0, next - fest.displayTotal) + '本';
+    else t = '全部達成！';
+  }
+  document.getElementById('festStrip').textContent = t;
+}
+onTap(document.getElementById('festHead'), function(){
+  if(!isLayoutV2()) return;
+  var card = document.getElementById('festCard');
+  var open = !card.classList.contains('fest-open');
+  card.classList.toggle('fest-open', open);
+  document.getElementById('festHead').setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+// コートの下: きょう打った本数と「もう1回」。merged は最近の記録と同じ並び(新しい順・未送信も含む)
+function renderTodayBar(merged){
+  var bar = document.getElementById('todayBar');
+  if(!isLayoutV2() || state.recordingAs || !merged.length){ bar.classList.add('hidden'); return; }
+  var today = todayStr(), att = 0, mk = 0;
+  merged.forEach(function(it){ if(it.date === today){ att += it.attempts; mk += it.makes; } });
+  document.getElementById('todayText').textContent = att ? 'きょう ' + att + '本（' + mk + '本成功）' : 'きょうはまだ0本';
+  var last = merged[0];
+  var sp = state.spots.filter(function(x){ return x.id === last.spotId; })[0];
+  var btn = document.getElementById('againBtn');
+  btn.classList.toggle('hidden', !sp);
+  if(sp){ btn.textContent = sp.name + 'をもう1回'; againTarget = { spot: sp, attempts: last.attempts }; }
+  bar.classList.remove('hidden');
+}
+var againTarget = againTarget || null; // 控えからの描画はここより前に走るので、入っている値を消さない
+onTap(document.getElementById('againBtn'), function(){ if(againTarget) openRecord(againTarget.spot, { attempts: againTarget.attempts }); });
+// 入力シート(新しい配置): 入った数を直接押す。押すまでは保存しない(初期値の5本がそのまま保存されるのを防ぐ)
+var MAKES_GRID_MAX = 25; // これより多い時はボタンが並びきらないので、−/＋で入れる
+var makesPicked = false;
+function setRecMore(open){
+  document.getElementById('recSheet').classList.toggle('more', open);
+  syncRecUI();
+}
+onTap(document.getElementById('recMoreBtn'), function(){ setRecMore(!document.getElementById('recSheet').classList.contains('more')); });
+document.getElementById('recDate').addEventListener('change', function(){ syncRecUI(); });
+function setAttemptsV2(n){
+  if(rec.makes > n) makesPicked = false; // 打った数を減らした時に「全部入った」と勝手に決めない
+  rec.attempts = n;
+}
+function syncRecV2(){
+  var save = document.getElementById('recSave');
+  if(!isLayoutV2()){ save.textContent = '保存する'; save.classList.remove('waiting'); return; }
+  var big = rec.attempts > MAKES_GRID_MAX;
+  var ready = makesPicked || big;
+  document.getElementById('recSheet').classList.toggle('bignum', big);
+  document.getElementById('recAttemptsNow').textContent = ' ' + rec.attempts + '本';
+  [].forEach.call(document.getElementById('quickAttempts').children || [], function(b){ b.classList.toggle('on', Number(b.dataset.n) === rec.attempts); });
+  var grid = document.getElementById('makesGrid');
+  grid.classList.toggle('hidden', big);
+  if(!big && Number(grid.dataset.n) !== rec.attempts){
+    grid.innerHTML = ''; grid.dataset.n = rec.attempts;
+    grid.className = 'v2only ' + (rec.attempts <= 15 ? 'cols6' : 'cols7');
+    for(var i = 0; i <= rec.attempts; i++){
+      (function(n){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.n = n;
+        onTap(b, function(){ rec.makes = n; makesPicked = true; syncRecUI(); });
+        grid.appendChild(b);
+      })(i);
+    }
+  }
+  [].forEach.call(grid.children || [], function(b){ b.classList.toggle('on', makesPicked && Number(b.dataset.n) === rec.makes); });
+  var d = document.getElementById('recDate').value;
+  var more = document.getElementById('recSheet').classList.contains('more');
+  document.getElementById('recMoreBtn').textContent = more ? '閉じる ▴' : '日付（' + (!d || d === todayStr() ? 'きょう' : fmtMdJa(d)) + '）と細かい数を変える ▾';
+  save.classList.toggle('waiting', !ready);
+  save.textContent = ready ? rec.makes + ' / ' + rec.attempts + ' を' + (state.editingShotId ? '保存（更新）' : '保存') : '入った数を押してください';
+}
 function openRecord(sp, preset){
   state.current = sp;
   state.editingShotId = null;
   state.saveToken = genId();
-  rec = preset ? { makes: preset.makes, attempts: preset.attempts } : { makes:5, attempts:10 };
+  rec = preset ? { makes: preset.makes != null ? preset.makes : Math.floor(preset.attempts / 2), attempts: preset.attempts } : { makes:5, attempts:10 };
+  makesPicked = !!(preset && preset.makes != null);
+  document.getElementById('recSheet').classList.remove('more');
   document.getElementById('recSpotName').textContent = state.recordingAs
     ? '🏀 '+sp.name+'('+state.recordingAs.name+'さんの記録)'
     : '🏀 '+sp.name;
@@ -4482,6 +4670,8 @@ function openEditShot(item){
   // タップが届くため、二度押しで差分が二重に反映されたり、削除が二重に送られたりするのを防ぐ(新規記録のsaveTokenと同じ考え方)
   state.editToken = genId();
   rec = { makes: item.makes, attempts: item.attempts };
+  makesPicked = true;
+  document.getElementById('recSheet').classList.add('more'); // 直す時は日付も見えるようにしておく
   editSituation = item.situation || '';
   var who = state.recordingAs ? '・'+state.recordingAs.name+'さん' : '';
   var pendingTag = item.pending ? '(未送信' + who + ')' : '(編集' + who + ')';
@@ -4502,12 +4692,13 @@ function syncRecUI(){
   document.getElementById('valAttempts').textContent = rec.attempts;
   var p = rec.attempts>0 ? Math.round(rec.makes/rec.attempts*1000)/10 : 0;
   document.getElementById('recPct').textContent = p.toFixed(1)+'%';
+  syncRecV2();
 }
 function renderQuick(){
   var q=document.getElementById('quickAttempts'); q.innerHTML='';
   [5,10,15,20,25].forEach(function(n){
-    var b=document.createElement('button'); b.textContent=n+'本';
-    onTap(b, function(){ rec.attempts=n; if(rec.makes>n) rec.makes=n; syncRecUI(); });
+    var b=document.createElement('button'); b.textContent=n+'本'; b.dataset.n=n;
+    onTap(b, function(){ setAttemptsV2(n); if(rec.makes>n) rec.makes=n; syncRecUI(); });
     q.appendChild(b);
   });
 }
@@ -4566,7 +4757,11 @@ function bindStepperButton(el, onStep){
 }
 document.querySelectorAll('.stepper button').forEach(function(b){
   var delta = parseInt(b.dataset.d,10);
-  bindStepperButton(b, function(){ rec[b.dataset.t] += delta; syncRecUI(); });
+  bindStepperButton(b, function(){
+    if(b.dataset.t === 'attempts') setAttemptsV2(rec.attempts + delta);
+    else { rec.makes += delta; makesPicked = true; }
+    syncRecUI();
+  });
 });
 onTap(document.getElementById('recClose'), closeRecord);
 document.getElementById('recSheetBg').addEventListener('click', function(e){ if(e.target.id==='recSheetBg') closeRecord(); });
@@ -4576,6 +4771,7 @@ var handledSaveTokens = {};
 onTap(document.getElementById('recSave'), async function(){
   ensureAudio(); // タップの瞬間に音声を有効化しておく(このあと解放演出が出たときに音を鳴らすため)
   var btn = document.getElementById('recSave');
+  if(isLayoutV2() && !makesPicked && rec.attempts <= MAKES_GRID_MAX){ toast('入った数を押してから保存してください'); return; }
   var target = state.recordingAs || { userId: state.user.userId, name: state.user.displayName };
   var dateVal = document.getElementById('recDate').value || todayStr();
 
@@ -4821,6 +5017,7 @@ function renderFestCard(fest){
     // 開催前: 次のフェスまでのカウントダウンだけを出す(メーター・貢献・倍チャンス・エクストラは隠す)。
     // フェス週以外の3週間にも「次の山」が見えるようにするため(2026-09は「この週フェスだったのか」という声があった)
     var nx = fest.next;
+    renderFestStrip(fest);
     document.getElementById('festTitle').textContent = '📅 次の' + nx.name;
     document.getElementById('festTierBadge').textContent = nx.daysUntil === 1 ? '明日から！' : 'あと' + nx.daysUntil + '日';
     document.getElementById('festSub').textContent = fmtMdJa(nx.monday) + '〜' + fmtMdJa(nx.sunday);
@@ -4847,6 +5044,7 @@ function renderFestCard(fest){
   document.getElementById('festTotalText').textContent = '合計 ' + fest.displayTotal + '本';
   document.getElementById('festMineText').textContent = 'あなたの貢献: ' + fest.myContribution + '本';
   renderFestRewards(fest);
+  renderFestStrip(fest);
   var subText = fest.isSunday ? '本日は最終日です' : (fest.range.monday + '〜' + fest.range.sunday);
   if(fest.isOver && fest.next) subText = '終了(' + fest.range.monday + '〜' + fest.range.sunday + ')・次回は ' + fmtMdJa(fest.next.monday) + '〜' + fmtMdJa(fest.next.sunday);
   document.getElementById('festSub').textContent = subText;
@@ -5527,6 +5725,7 @@ function renderHistoryList(){
     onTap(el, function(){ if(it.inFlight){ toast('送信中です。少し待ってから開いてください'); return; } openEditShot(it); });
     host.appendChild(el);
   });
+  renderTodayBar(merged);
   renderFirstRunCard(); // 履歴が空(=まだ1本も記録していない)なら初回案内を出し、1件できたら消す
 }
 // 表示中の人(自分、または代理記録の相手)の最近の記録。前に見た人なら控えで即表示→裏で最新化。
@@ -6604,6 +6803,7 @@ function chooseFestReward(id){
   try{ localStorage.setItem(UNLOCKED_SKIN_STORAGE_KEY, JSON.stringify(unlocked)); }catch(e){}
   toast('🎁 新しいきせかえ「' + skinById(id).name + '」が解放されました！');
   renderFestRewards(fest);
+  renderFestStrip(fest);
 }
 function renderFestRewards(fest){
   var box = document.getElementById('festRewards');
@@ -7001,6 +7201,8 @@ document.querySelectorAll('nav button').forEach(function(b){
     document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('active');});
     b.classList.add('active');
     var tab=b.dataset.tab;
+    document.documentElement.setAttribute('data-tab', tab);
+    syncYmSel();
     ['record','my','team','trophy','settings'].forEach(function(t){
       document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
     });
@@ -7020,7 +7222,7 @@ function toast(msg, ms){ var t=document.getElementById('toast'); t.textContent=m
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show');}, ms || 1800); }
 
 // 控えから描いたフェスカードの報酬欄は、きせかえ一覧が用意できたここで描く(renderFestRewardsの先頭を参照)
-if(state.fest) renderFestRewards(state.fest);
+if(state.fest && state.fest.enabled){ renderFestRewards(state.fest); renderFestStrip(state.fest); }
 </script>
 </body>
 </html>
