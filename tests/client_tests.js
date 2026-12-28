@@ -30,7 +30,8 @@ function initData(isHost) {
 }
 async function boot(opts) {
   opts = opts || {};
-  const c = makeClient({ userId: opts.userId || ME, localStorage: opts.localStorage });
+  // クリスマス期間の「全員を一度だけ切り替える」処理は済んだ端末として起動する(初回の動きは専用のテストで見る)
+  const c = makeClient({ userId: opts.userId || ME, localStorage: opts.firstSkinSwitch ? opts.localStorage : Object.assign({ skin_xmas2026_forced_v1: '1' }, opts.localStorage) });
   c.handlers.init = (b) => { const d = initData(opts.isHost); return opts.patchInit ? opts.patchInit(d, b) : d; };
   c.handlers.getMyStats = (b) => {
     const who = b.targetUserId || ME;
@@ -667,50 +668,56 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
   const tapEl = (el) => Promise.all((el._listeners.click || []).map((f) => f({ preventDefault() {}, target: el })));
   const TESTER = 'Ub47dc7fc4f136b8bd1551dbb2df86d68'; // 試験期間中に着せ替えを使える人(index.html の SKIN_TESTER_IDS)
 
-  await test('着せ替え: 何も選んでいない端末はデフォルトの「体育館の床」。色違いの印(data-tone)は付けず、フォントも読み込まない', async () => {
+  await test('着せ替え: 何も選んでいない端末はデフォルト(DEFAULT_SKIN_ID)になる。色違いの印(data-tone)は付けない', async () => {
     const c = await boot({ userId: TESTER });
-    assert.strictEqual(c.ctx.currentSkinId, 'hardwood');
-    assert.strictEqual(skinAttr(c), 'hardwood');
+    assert.strictEqual(c.ctx.currentSkinId, c.run('DEFAULT_SKIN_ID'));
+    assert.strictEqual(skinAttr(c), c.run('DEFAULT_SKIN_ID'));
     assert.strictEqual(toneAttr(c), null);
-    assert.deepStrictEqual(fontLinks(c), []);
   });
 
-  await test('着せ替え: 保存済みの「ドット/ピンク」は起動直後に当たり、ドット用のフォントだけ1回読み込む', async () => {
-    const c = await boot({ userId: TESTER, localStorage: { skin_v1: 'pixel', tone_v1: 'pink' } });
-    assert.strictEqual(skinAttr(c), 'pixel');
-    assert.strictEqual(toneAttr(c), 'pink');
+  await test('着せ替え: クリスマス期間の初回だけ全員が切り替わり、その後に選び直した分は次の起動でも残る', async () => {
+    const c = await boot({ userId: TESTER, firstSkinSwitch: true, localStorage: { skin_v1: 'arcade', tone_v1: 'red' } });
+    assert.strictEqual(c.ctx.currentSkinId, 'xmashybrid');
+    const again = await boot({ userId: TESTER, firstSkinSwitch: true, localStorage: Object.assign(Object.fromEntries(c.store), { skin_v1: 'arcade', tone_v1: 'red' }) });
+    assert.strictEqual(again.ctx.currentSkinId, 'arcade');
+  });
+
+  await test('着せ替え: 保存済みの「ネオンアーケード/レッド」は起動直後に当たり、その着せ替え用のフォントだけ1回読み込む', async () => {
+    const c = await boot({ userId: TESTER, localStorage: { skin_v1: 'arcade', tone_v1: 'red' } });
+    assert.strictEqual(skinAttr(c), 'arcade');
+    assert.strictEqual(toneAttr(c), 'red');
     const links = fontLinks(c);
     assert.strictEqual(links.length, 1, 'フォントの読み込みが1回でない: ' + links.join(','));
     assert.ok(/DotGothic16/.test(links[0]), links[0]);
   });
 
-  await test('着せ替え: 色違いが標準・未保存・別ジャンルの色なら、そのジャンルの標準色になる。知らないジャンルはデフォルト(体育館の床)に戻す', async () => {
-    const a = await boot({ userId: TESTER, localStorage: { skin_v1: 'pixel' } });
-    assert.strictEqual(skinAttr(a), 'pixel');
+  await test('着せ替え: 色違いが標準・未保存・別ジャンルの色なら、そのジャンルの標準色になる。知らないジャンルはデフォルトに戻す', async () => {
+    const a = await boot({ userId: TESTER, localStorage: { skin_v1: 'arcade' } });
+    assert.strictEqual(skinAttr(a), 'arcade');
     assert.strictEqual(toneAttr(a), null, '色違いが未保存なのに印が付いた');
-    const b = await boot({ userId: TESTER, localStorage: { skin_v1: 'pixel', tone_v1: 'amber' } }); // amberはスコアボードの色
-    assert.strictEqual(skinAttr(b), 'pixel');
+    const b = await boot({ userId: TESTER, localStorage: { skin_v1: 'arcade', tone_v1: 'amber' } }); // amberはスコアボードの色
+    assert.strictEqual(skinAttr(b), 'arcade');
     assert.strictEqual(toneAttr(b), null, '別ジャンルの色違いが当たった');
-    const c = await boot({ userId: TESTER, localStorage: { skin_v1: 'neon<script>', tone_v1: 'pink' } });
-    assert.strictEqual(c.ctx.currentSkinId, 'hardwood');
-    assert.strictEqual(skinAttr(c), 'hardwood');
+    const c = await boot({ userId: TESTER, localStorage: { skin_v1: 'neon<script>', tone_v1: 'red' } });
+    assert.strictEqual(c.ctx.currentSkinId, c.run('DEFAULT_SKIN_ID'));
+    assert.strictEqual(skinAttr(c), c.run('DEFAULT_SKIN_ID'));
     assert.strictEqual(toneAttr(c), null);
     const d = await boot({ userId: TESTER, localStorage: { skin_v1: 'classic', tone_v1: 'blue' } });
     assert.strictEqual(skinAttr(d), 'classic', '「いつもの」の色違いはジャンルの印も要る');
     assert.strictEqual(toneAttr(d), 'blue');
   });
 
-  await test('着せ替え(一般ユーザー): カードは出るが選択肢は「体育館の床」と「いつもの」の2択だけ。2択以外の保存はデフォルトに戻り、色違いは標準色に寄る', async () => {
-    const c = await boot({ localStorage: { skin_v1: 'pixel', tone_v1: 'pink' } }); // 一般ユーザー(Uself)で、2択以外の着せ替えが残っている端末
+  await test('着せ替え(一般ユーザー): カードは出るが選択肢は PUBLIC_SKIN_IDS だけ。それ以外の保存はデフォルトに戻り、色違いは標準色に寄る', async () => {
+    const c = await boot({ localStorage: { skin_v1: 'arcade', tone_v1: 'red' } }); // 一般ユーザー(Uself)で、選べない着せ替えが残っている端末
     assert.ok(!c.el('skinCard').classList.contains('hidden'), '一般ユーザーにカードが出ていない');
-    assert.strictEqual(skinAttr(c), 'hardwood', '2択以外の保存がデフォルト(体育館の床)に戻っていない');
+    assert.strictEqual(skinAttr(c), c.run('DEFAULT_SKIN_ID'), '選べない着せ替えの保存がデフォルトに戻っていない');
     assert.strictEqual(toneAttr(c), null, '一般ユーザーに色違いが残っている');
     assert.strictEqual(c.store.get('skin_v1'), undefined);
     assert.strictEqual(c.store.get('tone_v1'), undefined);
-    // ピッカーは2択だけ(体育館の床→いつもの の順)
+    // ピッカーは公開中のものだけ(その順)
     await tapEl(c.el('skinOpenBtn'));
-    assert.deepStrictEqual(sheetBtns(c).map((b) => b.dataset.skin), ['hardwood', 'classic'], '一般ユーザーの選択肢が2択でない');
-    assert.strictEqual(genreBtn(c, 'hardwood')._attrs['aria-pressed'], 'true');
+    assert.deepStrictEqual(sheetBtns(c).map((b) => b.dataset.skin), JSON.parse(c.run('JSON.stringify(PUBLIC_SKIN_IDS)')), '一般ユーザーの選択肢が公開中のものと違う');
+    assert.strictEqual(genreBtn(c, c.run('DEFAULT_SKIN_ID'))._attrs['aria-pressed'], 'true');
     // 「いつもの」をタップすると色選択を挟まず黒×オレンジに切り替わり、シートが閉じる
     await tapEl(genreBtn(c, 'classic'));
     assert.strictEqual(c.ctx.currentSkinId, 'classic');
@@ -718,7 +725,7 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(skinAttr(c), null, '「いつもの」の標準色は印なしのはず');
     assert.strictEqual(c.store.get('skin_v1'), 'classic');
     assert.strictEqual(c.store.get('tone_v1'), 'orange');
-    assert.ok(!isOpen(c), '2択を選んだらシートが閉じる');
+    assert.ok(!isOpen(c), '選んだらシートが閉じる');
     assert.strictEqual(c.el('skinNowName').textContent, 'いつもの');
     // 体育館の床に戻せる
     await tapEl(c.el('skinOpenBtn'));
@@ -742,25 +749,25 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     await tapEl(c.el('skinOpenBtn'));
     assert.ok(isOpen(c), 'シートが開かない');
     assert.strictEqual(sheetBtns(c).length, c.run('SKINS.length'), 'ジャンル一覧の数が合わない');
-    assert.strictEqual(genreBtn(c, 'hardwood')._attrs['aria-pressed'], 'true', 'デフォルトの体育館の床が選択中になっていない');
+    assert.strictEqual(genreBtn(c, c.run('DEFAULT_SKIN_ID'))._attrs['aria-pressed'], 'true', 'デフォルトが選択中になっていない');
     assert.ok(c.el('skinSheetBack').classList.contains('hidden'), 'ジャンル一覧に「もどる」が出ている');
     // 色違いのあるジャンルを押す → 色の一覧になる(まだ変わらない)
-    await tapEl(genreBtn(c, 'pixel'));
-    assert.strictEqual(skinAttr(c), 'hardwood', 'ジャンルを押しただけで変わった');
+    await tapEl(genreBtn(c, 'arcade'));
+    assert.strictEqual(skinAttr(c), c.run('DEFAULT_SKIN_ID'), 'ジャンルを押しただけで変わった');
     assert.ok(!c.el('skinSheetBack').classList.contains('hidden'), '色の一覧に「もどる」が無い');
-    assert.strictEqual(sheetBtns(c).length, 8, 'ドットの色は8種類のはず');
-    await tapEl(toneBtn(c, 'pink'));
-    assert.strictEqual(skinAttr(c), 'pixel');
-    assert.strictEqual(toneAttr(c), 'pink');
-    assert.strictEqual(c.store.get('skin_v1'), 'pixel');
-    assert.strictEqual(c.store.get('tone_v1'), 'pink');
-    assert.ok(/ドット／ピンク/.test(c.el('toast').textContent), c.el('toast').textContent);
+    assert.strictEqual(sheetBtns(c).length, c.run('SKIN_TONE_IDS.arcade.length'), '色の数が合わない');
+    await tapEl(toneBtn(c, 'red'));
+    assert.strictEqual(skinAttr(c), 'arcade');
+    assert.strictEqual(toneAttr(c), 'red');
+    assert.strictEqual(c.store.get('skin_v1'), 'arcade');
+    assert.strictEqual(c.store.get('tone_v1'), 'red');
+    assert.ok(/ネオンアーケード／レッド/.test(c.el('toast').textContent), c.el('toast').textContent);
     assert.ok(isOpen(c), '色を選んだらシートは開いたまま(続けて試せる)');
-    assert.strictEqual(toneBtn(c, 'pink')._attrs['aria-pressed'], 'true');
-    assert.strictEqual(toneBtn(c, 'gold')._attrs['aria-pressed'], 'false');
-    assert.strictEqual(c.el('skinNowName').textContent, 'ドット／ピンク');
-    await tapEl(toneBtn(c, 'gold')); // 標準色に戻す → 色の印だけ消える
-    assert.strictEqual(skinAttr(c), 'pixel');
+    assert.strictEqual(toneBtn(c, 'red')._attrs['aria-pressed'], 'true');
+    assert.strictEqual(toneBtn(c, 'blue')._attrs['aria-pressed'], 'false');
+    assert.strictEqual(c.el('skinNowName').textContent, 'ネオンアーケード／レッド');
+    await tapEl(toneBtn(c, 'blue')); // 標準色に戻す → 色の印だけ消える
+    assert.strictEqual(skinAttr(c), 'arcade');
     assert.strictEqual(toneAttr(c), null);
     // もどる → ジャンル一覧。1種類だけのジャンルは、押すとそのまま変わってシートが閉じる
     await tapEl(c.el('skinSheetBack'));
@@ -864,6 +871,21 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     c.run("chooseFestReward('sumie')"); // 枠がないので解放されない
     assert.deepStrictEqual(JSON.parse(c.store.get('skin_unlocked_v1')), ['round', 'pixel', 'manga']);
     assert.ok(c.el('festRewardRow').innerHTML.includes('ドット 解放済み'), '解放済みカードが表示されていない');
+  });
+
+  await test('2回目以降の起動(控えあり): フェスの段階達成後でも止まらず、報酬の選択も出る', async () => {
+    for (const tier of [0, 1, 2, 3]) {
+      for (const unlocked of [[], ['pixel'], ['manga', 'pixel', 'sumie']]) {
+        const data = initData(); data.fest.tierReached = tier;
+        const c = makeClient({ userId: ME, localStorage: { bootCache_v1: JSON.stringify({ user: { userId: ME, displayName: '自分' }, data }), skin_unlocked_v1: JSON.stringify(unlocked) } });
+        c.handlers.init = () => { throw { network: true }; }; // 通信できなくても、控えだけで使えること
+        const label = tier + '段階・解放' + unlocked.length;
+        assert.doesNotThrow(() => loadScript(c, SCRIPT), label + 'で起動が止まった');
+        assert.strictEqual(c.ctx.state.spots.length, SPOTS.length);
+        assert.strictEqual(!c.el('festRewardChoice').classList.contains('hidden'), tier > unlocked.length, label + 'の選択欄');
+        assert.ok(c.el('festRewardRow').innerHTML.includes('1000本'), label + 'の報酬欄が空');
+      }
+    }
   });
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');

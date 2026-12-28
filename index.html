@@ -4802,7 +4802,7 @@ function setMyPage(p){
 // ================= チーム共同ゴール(シュートフェス) =================
 // 上限なし。誰の1本もそのまま積み上がる。地上→空→宇宙の高度メーターで、
 // 自分の貢献も含めた進み具合を実感できるようにする。
-state.fest = null;
+state.fest = state.fest || null; // 控えからの描画はここより前に走るので、入っている値を消さない
 // 段階達成の演出は、保存直後にサーバーが返すnewFestTier(この保存で実際に越えた段階)だけをきっかけにする。
 // ここでは状態の更新と再描画だけを行い、演出の判定はしない(二重発火防止)。
 function applyFestStatus(fest){
@@ -6610,6 +6610,9 @@ function renderFestRewards(fest){
   var row = document.getElementById('festRewardRow');
   var choice = document.getElementById('festRewardChoice');
   if(!box || !row) return;
+  // 起動時の控えからの描画は、この下のきせかえ一覧(SKINS)が用意される前に走る。その時は何もせず、スクリプトの最後で描く
+  // (ここで落ちると、コートもタブも動かないままになる)
+  if(!SKINS) return;
   festRewardsLastFest = fest;
   var isRewardFest = fest && fest.enabled && fest.tiers && fest.tiers[0] === 1000 && fest.tiers[1] === 2000 && fest.tiers[2] === 3000;
   box.classList.toggle('hidden', !isRewardFest);
@@ -7015,6 +7018,9 @@ function genId(){ return 'c-' + Date.now().toString(36) + '-' + Math.random().to
 var toastTimer;
 function toast(msg, ms){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show');}, ms || 1800); }
+
+// 控えから描いたフェスカードの報酬欄は、きせかえ一覧が用意できたここで描く(renderFestRewardsの先頭を参照)
+if(state.fest) renderFestRewards(state.fest);
 </script>
 </body>
 </html>
