@@ -2979,15 +2979,33 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
   html[data-layout="v2"] #recSpotName{font-size:18px;}
   html[data-layout="v2"] #recClose{min-width:44px; min-height:44px;}
   html[data-layout="v2"] #recAttemptsBox{margin-top:2px !important;}
-  html[data-layout="v2"] #quickAttempts{display:grid; grid-template-columns:repeat(5,minmax(0,1fr));}
-  html[data-layout="v2"] #quickAttempts button{padding:9px 0; min-height:44px; font-weight:700;}
-  html[data-layout="v2"] #makesGrid{display:grid; gap:6px; margin-top:8px;}
+  html[data-layout="v2"] #quickAttempts{display:grid; grid-template-columns:repeat(4,minmax(0,1fr));}
+  html[data-layout="v2"] #quickAttempts button{padding:9px 0; min-height:44px; font-weight:700; white-space:nowrap;}
+  html[data-layout="v2"] #makesGrid:not(.hidden){display:grid; gap:6px; margin-top:8px;}
   html[data-layout="v2"] #makesGrid.cols6{grid-template-columns:repeat(6,minmax(0,1fr));}
   html[data-layout="v2"] #makesGrid.cols7{grid-template-columns:repeat(7,minmax(0,1fr));}
   html[data-layout="v2"] #makesGrid button{min-height:46px; padding:0; background:var(--card2); color:var(--fg); border:1px solid var(--line); border-radius:var(--radius-sm); font-size:18px; font-weight:800;}
   html[data-layout="v2"] #makesGrid button.on{background:var(--accent); border-color:var(--accent); color:var(--on-accent);}
-  html[data-layout="v2"] #recSheet:not(.more) .stepper, html[data-layout="v2"] #recSheet:not(.more) #recDateRow{display:none;}
-  html[data-layout="v2"] #recSheet.bignum #recMakesBox .stepper{display:flex;}
+  html[data-layout="v2"] #recSheet:not(.more) #recDateRow{display:none;}
+  /* 数字キー: 「ほかの数」を押した時は打った数、25本より多い時は入った数を、好きな数で入れる。−/＋はその時だけ出す */
+  html[data-layout="v2"] #recSheet .stepper, html[data-layout="v2"] #recSheet:not(.pad-attempts):not(.pad-makes) #numPad{display:none;}
+  html[data-layout="v2"] #recSheet.pad-attempts #recAttemptsBox .stepper, html[data-layout="v2"] #recSheet.pad-makes #recMakesBox .stepper{display:flex;}
+  html[data-layout="v2"] #recAttemptsBox{display:flex; flex-direction:column;}
+  html[data-layout="v2"] #recAttemptsBox .stepper{order:2; margin-top:10px !important;}
+  html[data-layout="v2"] #recSheet.pad-attempts #recMakesBox, html[data-layout="v2"] #recSheet.pad-attempts #recSituationRow, html[data-layout="v2"] #recSheet.pad-attempts #recMoreBtn, html[data-layout="v2"] #recSheet.pad-attempts #recDateRow, html[data-layout="v2"] #recSheet.pad-attempts #recSave, html[data-layout="v2"] #recSheet.pad-attempts #recDeleteBtn{display:none;}
+  html[data-layout="v2"] #recSheet .stepper .val{border:2px solid var(--accent); border-radius:var(--radius-sm); background:var(--card2); min-height:46px; line-height:42px;}
+  html[data-layout="v2"] #numPad{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px;}
+  html[data-layout="v2"] #numPad button{min-height:46px; padding:0; background:var(--card2); color:var(--fg); border:1px solid var(--line); border-radius:var(--radius-sm); font-size:20px; font-weight:800;}
+  html[data-layout="v2"] #recSheetBg .sheet.pad-makes{max-height:100%;}
+  html[data-layout="v2"] #recSheet.pad-makes #numPad button{min-height:44px;}
+  html[data-layout="v2"] #recSheet.pad-makes #recSave{position:sticky; bottom:0; z-index:1;}
+  @media (max-height:570px){ /* とても小さい画面: 0 の段まで見えるように、選んでいない本数をたたむ(変えたい時は「ほかの数」) */
+    html[data-layout="v2"] #recSheet.pad-makes #quickAttempts button:not(.on):not([data-n="other"]){display:none;}
+    html[data-layout="v2"] #recSheet.pad-makes #numPad button{min-height:38px;}
+    html[data-layout="v2"] #recSheet.pad-makes #recMoreBtn{min-height:36px; margin-top:0;}
+  }
+  html[data-layout="v2"] #numPad button.ok{background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-size:16px;}
+  html[data-layout="v2"] #numPad button.sub{font-size:14px;}
   html[data-layout="v2"] #recMoreBtn{display:block; width:100%; min-height:44px; margin-top:6px; color:var(--muted); font-size:13px; text-align:center;}
   html[data-layout="v2"] #recSave{margin-top:6px !important; min-height:52px; font-size:17px;}
   html[data-layout="v2"] #recSave.waiting{background:var(--card2); color:var(--muted); border:1px solid var(--line);}
@@ -3410,7 +3428,7 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
         <summary style="cursor:pointer; font-weight:700">📖 使い方</summary>
         <div style="margin-top:12px; line-height:1.8; font-size:13px">
           <b>記録する</b>
-          <div class="muted">「記録」タブでコート上のスポットをタップ→<span class="v1only">試投数とメイク数を入力→保存。数字はボタンを押すか、長押しで連続で増減できます。</span><span class="v2only">打った数と、入った数を押す→保存。「きょう」の横のボタンで、さっきと同じ場所をすぐ記録できます。</span></div>
+          <div class="muted">「記録」タブでコート上のスポットをタップ→<span class="v1only">試投数とメイク数を入力→保存。数字はボタンを押すか、長押しで連続で増減できます。</span><span class="v2only">打った数と、入った数を押す→保存。ボタンにない本数は「ほかの数」から入れられます。「きょう」の横のボタンで、さっきと同じ場所をすぐ記録できます。</span></div>
           <b style="display:block; margin-top:12px">共通とマイスポット</b>
           <div class="muted">「共通」はチーム全員で使うスポット。「マイスポット」は自分専用のスポットで、<span class="v1only">設定タブ</span><span class="v2only">マイページ</span>から自由に追加できます。</div>
           <b style="display:block; margin-top:12px"><span class="v1only">じぶんタブ</span><span class="v2only">成績タブ</span></b>
@@ -3508,6 +3526,7 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
         <button data-t="makes" data-d="1">＋</button>
       </div>
     </div>
+    <div class="v2only" id="numPad"></div>
     <div style="margin-top:14px" id="recSituationRow" class="hidden">
       <div class="muted" id="recSituationLabel">シチュエーション（任意）</div>
       <div class="quick" id="recSituation"></div>
@@ -3579,7 +3598,7 @@ var LIFF_ID = '2010830232-G909qxQO';          // LINE Developers の LIFF ID
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbzPTkVAbbZZqNdctGd8bi-GVE2MGaTbhLpmOQCqHZ2vyjO4q3ngSM96mB2jZoFmPFpw/exec';          // GASウェブアプリの /exec URL
 var API_TOKEN = '';                           // GAS側 API_TOKEN と一致(未使用なら空)
 // 画面側の版。利用状況の記録に載せて「選手の端末が新しい版を使っているか」を確かめる(GitHub Pagesは反映に時間がかかるため)
-var APP_VERSION = '2026-12-28c';
+var APP_VERSION = '2026-12-28d';
 // 初めて開いた端末(前回の控えが無い)でも、サーバーの返事を待たずに記録を始められるように内蔵している共通スポット。
 // 2026-10-08に本番から読み取った値。サーバーの返事が届いたら本物に置き換わる。
 // スポットを追加・削除しても壊れはしない(サーバーは見つからないIDを名前で今のスポットに付け替える)が、ずれたら更新する
@@ -4755,8 +4774,51 @@ function renderTodayBar(merged){
 var againTarget = againTarget || null; // 控えからの描画はここより前に走るので、入っている値を消さない
 onTap(document.getElementById('againBtn'), function(){ if(againTarget) openRecord(againTarget.spot, { attempts: againTarget.attempts }); });
 // 入力シート(新しい配置): 入った数を直接押す。押すまでは保存しない(初期値の5本がそのまま保存されるのを防ぐ)
-var MAKES_GRID_MAX = 25; // これより多い時はボタンが並びきらないので、−/＋で入れる
+var MAKES_GRID_MAX = 25; // これより多い時はボタンが並びきらないので、数字キーで入れる
+var QUICK_V2 = [5,10,15,20,25,50,100];
 var makesPicked = false;
+var padAttempts = null; // 「ほかの数」で入力中の打った数(文字)。null=入力していない。決定を押すまで rec には入れない
+var padFresh = true;    // 次に押した数字で、いま出ている数を置きかえる(後ろに足さない)
+function openAttemptsPad(){ padAttempts = String(rec.attempts); padFresh = true; syncRecUI(); }
+function padKey(k){
+  var forAttempts = padAttempts != null;
+  var cur = forAttempts ? padAttempts : (makesPicked ? String(rec.makes) : '');
+  if(k === 'ok'){
+    if(!forAttempts) return;
+    if(!(Number(cur) > 0)){ toast('打った数を入れてください'); return; }
+    pickAttempts(Number(cur)); return;
+  }
+  if(k === 'all'){ rec.makes = rec.attempts; makesPicked = true; padFresh = true; syncRecUI(); return; }
+  var next = k === 'del' ? cur.slice(0, -1) : (padFresh || cur === '0' ? '' : cur) + k;
+  if(next.length > 3) return; // 1回の記録は999本まで
+  if(forAttempts) padAttempts = next;
+  else {
+    if(Number(next) > rec.attempts){ toast('打った数（' + rec.attempts + '本）より多くは入れられません'); return; }
+    makesPicked = next !== ''; rec.makes = Number(next);
+  }
+  padFresh = false;
+  syncRecUI();
+}
+function pickAttempts(n){
+  padAttempts = null; padFresh = true;
+  setAttemptsV2(n);
+  if(rec.makes > n) rec.makes = n;
+  syncRecUI();
+}
+// −/＋: 数字キーを出している間は、いま出ている数を1ずつ動かす
+function stepV2(t, delta){
+  if(t === 'attempts' && padAttempts != null) padAttempts = String(Math.min(999, Math.max(1, Number(padAttempts) + delta)));
+  else { rec.makes = Math.max(0, (makesPicked ? rec.makes : 0) + delta); makesPicked = true; }
+  padFresh = true;
+}
+[['1'],['2'],['3'],['4'],['5'],['6'],['7'],['8'],['9'],['del','⌫'],['0'],['ok','決定'],['all','全部入った']].forEach(function(d){
+  var b = document.createElement('button'); b.type = 'button'; b.textContent = d[1] || d[0]; b.dataset.k = d[0];
+  if(d[0] === 'del') b.setAttribute('aria-label', '1文字消す');
+  if(d[0] === 'ok') b.className = 'ok';
+  if(d[0] === 'all') b.className = 'sub';
+  onTap(b, function(){ padKey(d[0]); });
+  document.getElementById('numPad').appendChild(b);
+});
 function setRecMore(open){
   document.getElementById('recSheet').classList.toggle('more', open);
   syncRecUI();
@@ -4771,10 +4833,22 @@ function syncRecV2(){
   var save = document.getElementById('recSave');
   if(!isLayoutV2()){ save.textContent = '保存する'; save.classList.remove('waiting'); return; }
   var big = rec.attempts > MAKES_GRID_MAX;
-  var ready = makesPicked || big;
-  document.getElementById('recSheet').classList.toggle('bignum', big);
+  var ready = makesPicked;
+  var typing = padAttempts != null;
+  document.getElementById('recSheet').classList.toggle('pad-attempts', typing);
+  document.getElementById('recSheet').classList.toggle('pad-makes', !typing && big);
+  if(typing) document.getElementById('valAttempts').textContent = padAttempts || '–';
+  if(!makesPicked) document.getElementById('valMakes').textContent = '–';
+  [].forEach.call(document.getElementById('numPad').children || [], function(b){
+    if(b.dataset.k === 'ok') b.classList.toggle('hidden', !typing);
+    if(b.dataset.k === 'all') b.classList.toggle('hidden', typing);
+  });
   document.getElementById('recAttemptsNow').textContent = ' ' + rec.attempts + '本';
-  [].forEach.call(document.getElementById('quickAttempts').children || [], function(b){ b.classList.toggle('on', Number(b.dataset.n) === rec.attempts); });
+  [].forEach.call(document.getElementById('quickAttempts').children || [], function(b){
+    var other = b.dataset.n === 'other', odd = QUICK_V2.indexOf(rec.attempts) < 0;
+    b.classList.toggle('on', typing ? other : other ? odd : Number(b.dataset.n) === rec.attempts);
+    if(other) b.textContent = odd && !typing ? 'ほか ' + rec.attempts + '本' : 'ほかの数';
+  });
   var grid = document.getElementById('makesGrid');
   grid.classList.toggle('hidden', big);
   if(!big && Number(grid.dataset.n) !== rec.attempts){
@@ -4791,9 +4865,9 @@ function syncRecV2(){
   [].forEach.call(grid.children || [], function(b){ b.classList.toggle('on', makesPicked && Number(b.dataset.n) === rec.makes); });
   var d = document.getElementById('recDate').value;
   var more = document.getElementById('recSheet').classList.contains('more');
-  document.getElementById('recMoreBtn').textContent = more ? '閉じる ▴' : '日付（' + (!d || d === todayStr() ? 'きょう' : fmtMdJa(d)) + '）と細かい数を変える ▾';
+  document.getElementById('recMoreBtn').textContent = more ? '閉じる ▴' : '日付（' + (!d || d === todayStr() ? 'きょう' : fmtMdJa(d)) + '）を変える ▾';
   save.classList.toggle('waiting', !ready);
-  save.textContent = ready ? rec.makes + ' / ' + rec.attempts + ' を' + (state.editingShotId ? '保存（更新）' : '保存') : '入った数を押してください';
+  save.textContent = ready ? rec.makes + ' / ' + rec.attempts + ' を' + (state.editingShotId ? '保存（更新）' : '保存') : big ? '入った数を入れてください' : '入った数を押してください';
 }
 function openRecord(sp, preset){
   state.current = sp;
@@ -4801,6 +4875,7 @@ function openRecord(sp, preset){
   state.saveToken = genId();
   rec = preset ? { makes: preset.makes != null ? preset.makes : Math.floor(preset.attempts / 2), attempts: preset.attempts } : { makes:5, attempts:10 };
   makesPicked = !!(preset && preset.makes != null);
+  padAttempts = null; padFresh = true;
   document.getElementById('recSheet').classList.remove('more');
   document.getElementById('recSpotName').textContent = state.recordingAs
     ? '🏀 '+sp.name+'('+state.recordingAs.name+'さんの記録)'
@@ -4811,6 +4886,7 @@ function openRecord(sp, preset){
   renderSituationChips();
   syncRecUI();
   document.getElementById('recSheetBg').classList.add('open');
+  document.getElementById('recSheet').scrollTop = 0; // 前に開いた時のスクロール位置を残さない
 }
 function openEditShot(item){
   state.current = { id: item.spotId, name: item.spot };
@@ -4823,7 +4899,8 @@ function openEditShot(item){
   state.editToken = genId();
   rec = { makes: item.makes, attempts: item.attempts };
   makesPicked = true;
-  document.getElementById('recSheet').classList.add('more'); // 直す時は日付も見えるようにしておく
+  padAttempts = null; padFresh = true;
+  document.getElementById('recSheet').classList.toggle('more', rec.attempts <= MAKES_GRID_MAX); // 直す時は日付も見えるようにしておく(数字キーが出る時は場所が足りないので、日付は「変える」から)
   editSituation = item.situation || '';
   var who = state.recordingAs ? '・'+state.recordingAs.name+'さん' : '';
   var pendingTag = item.pending ? '(未送信' + who + ')' : '(編集' + who + ')';
@@ -4834,6 +4911,7 @@ function openEditShot(item){
   renderSituationChips();
   syncRecUI();
   document.getElementById('recSheetBg').classList.add('open');
+  document.getElementById('recSheet').scrollTop = 0; // 前に開いた時のスクロール位置を残さない
 }
 function closeRecord(){ document.getElementById('recSheetBg').classList.remove('open'); }
 function syncRecUI(){
@@ -4848,11 +4926,16 @@ function syncRecUI(){
 }
 function renderQuick(){
   var q=document.getElementById('quickAttempts'); q.innerHTML='';
-  [5,10,15,20,25].forEach(function(n){
+  (isLayoutV2() ? QUICK_V2 : [5,10,15,20,25]).forEach(function(n){
     var b=document.createElement('button'); b.textContent=n+'本'; b.dataset.n=n;
-    onTap(b, function(){ setAttemptsV2(n); if(rec.makes>n) rec.makes=n; syncRecUI(); });
+    onTap(b, function(){ pickAttempts(n); });
     q.appendChild(b);
   });
+  if(isLayoutV2()){
+    var o=document.createElement('button'); o.textContent='ほかの数'; o.dataset.n='other';
+    onTap(o, openAttemptsPad);
+    q.appendChild(o);
+  }
 }
 // 押しっぱなしでスムーズに増減できるようにする(短いタップは今まで通り1ずつ、
 // 一定時間押し続けると自動的に、徐々に加速しながら増減し続ける)。
@@ -4910,7 +4993,8 @@ function bindStepperButton(el, onStep){
 document.querySelectorAll('.stepper button').forEach(function(b){
   var delta = parseInt(b.dataset.d,10);
   bindStepperButton(b, function(){
-    if(b.dataset.t === 'attempts') setAttemptsV2(rec.attempts + delta);
+    if(isLayoutV2()) stepV2(b.dataset.t, delta);
+    else if(b.dataset.t === 'attempts') setAttemptsV2(rec.attempts + delta);
     else { rec.makes += delta; makesPicked = true; }
     syncRecUI();
   });
@@ -4923,7 +5007,8 @@ var handledSaveTokens = {};
 onTap(document.getElementById('recSave'), async function(){
   ensureAudio(); // タップの瞬間に音声を有効化しておく(このあと解放演出が出たときに音を鳴らすため)
   var btn = document.getElementById('recSave');
-  if(isLayoutV2() && !makesPicked && rec.attempts <= MAKES_GRID_MAX){ toast('入った数を押してから保存してください'); return; }
+  if(isLayoutV2() && padAttempts != null){ toast('打った数の「決定」を押してください'); return; }
+  if(isLayoutV2() && !makesPicked){ toast('入った数を入れてから保存してください'); return; }
   var target = state.recordingAs || { userId: state.user.userId, name: state.user.displayName };
   var dateVal = document.getElementById('recDate').value || todayStr();
 

@@ -16,6 +16,7 @@ function makeEl(tag, id) {
     // innerHTML = '' は本物の画面では子要素を全部消す。履歴リストのように「毎回作り直す」描画の結果を検証できるよう、_children も空にする
     get innerHTML() { return this._html || ''; },
     set innerHTML(v) { this._html = v; if (v === '') this._children.length = 0; },
+    get children() { return this._children; },
     addEventListener(t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); },
     removeEventListener() {},
     appendChild(c) { this._children.push(c); c._parent = this; if (this.tagName === 'SELECT' && c.tagName === 'OPTION') { this.options.push(c); if (this.options.length === 1 && !this.value) this.value = c.value; } return c; },

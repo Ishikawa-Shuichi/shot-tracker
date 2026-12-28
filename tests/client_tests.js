@@ -891,7 +891,7 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
   // ---- 新しい画面の配置(試し中・運営だけ) ----
   const layoutOf = (c) => c.document.documentElement.getAttribute('data-layout');
   const today = (() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })();
-  const chip = (c, id, n) => c.el(id)._children.find((b) => Number(b.dataset.n) === n);
+  const chip = (c, id, n) => c.el(id)._children.find((b) => String(b.dataset.n) === String(n));
 
   await test('新しい配置: 運営以外には出ない(端末に「新しい」が残っていても元に戻る)。入力も今まで通り 5/10 のまま保存できる', async () => {
     const c = await boot({ localStorage: { layout_v1: 'new' } });
@@ -941,13 +941,52 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(c.el('againBtn').textContent, 'トップをもう1回');
   });
 
-  await test('新しい配置: 25本より多い時は −/＋ の入力になり、そのまま保存できる', async () => {
+  await test('新しい配置: 100本打って71本のような数も数回で入る。入れるまでは保存されない', async () => {
     const c = await boot({ userId: TESTER });
-    c.run('openRecord(state.spots[1], { attempts: 50 })');
+    const key = async (...ks) => { for (const k of ks) await tapEl(c.el('numPad')._children.filter((x) => x.dataset.k === k)[0]); };
+    c.run('openRecord(state.spots[1])'); c.reset();
+    await tapEl(chip(c, 'quickAttempts', 100));
     assert.ok(c.el('makesGrid').classList.contains('hidden'));
-    assert.strictEqual(c.el('recSave').textContent, '25 / 50 を保存');
-    c.reset(); await c.fire('recSave'); await flush(20);
-    assert.strictEqual(n(c, 'recordShot') > 0, true);
+    assert.ok(c.el('recSheet').classList.contains('pad-makes'));
+    await c.fire('recSave'); await flush(20);
+    assert.strictEqual(n(c, 'recordShot'), 0, '入った数を入れていないのに保存された');
+    await key('7', '1');
+    assert.strictEqual(c.el('recSave').textContent, '71 / 100 を保存');
+    await key('5'); // 715本は打った数より多いので受け付けない
+    assert.strictEqual(c.el('recSave').textContent, '71 / 100 を保存');
+    await c.fire('recSave'); await flush(20);
+    const b = c.calls.filter((x) => x.action === 'recordShot')[0].body;
+    assert.deepStrictEqual([b.makes, b.attempts], [71, 100]);
+  });
+
+  await test('新しい配置: 「ほかの数」で打った数を好きな数にできる。決定するまでは変わらない', async () => {
+    const c = await boot({ userId: TESTER });
+    const key = async (...ks) => { for (const k of ks) await tapEl(c.el('numPad')._children.filter((x) => x.dataset.k === k)[0]); };
+    c.run('openRecord(state.spots[1])'); c.reset();
+    await tapEl(chip(c, 'quickAttempts', 'other'));
+    await key('3', '7');
+    assert.strictEqual(c.run('rec.attempts'), 10);
+    await c.fire('recSave'); await flush(20);
+    assert.strictEqual(n(c, 'recordShot'), 0);
+    await key('ok');
+    assert.strictEqual(c.run('rec.attempts'), 37);
+    assert.strictEqual(chip(c, 'quickAttempts', 'other').textContent, 'ほか 37本');
+    await key('0'); assert.strictEqual(c.el('recSave').textContent, '0 / 37 を保存');
+    await key('all'); assert.strictEqual(c.el('recSave').textContent, '37 / 37 を保存');
+    await key('del', 'del'); assert.strictEqual(c.el('recSave').textContent, '入った数を入れてください');
+    await key('2', '2');
+    // 途中で「ほかの数」を開き直しても、打った数を変えなければ入った数は残る。空のままの決定は受け付けない
+    await tapEl(chip(c, 'quickAttempts', 'other')); await key('del', 'del', 'ok');
+    assert.ok(c.el('recSheet').classList.contains('pad-attempts'));
+    await key('4', '0', 'ok');
+    assert.strictEqual(c.el('recSave').textContent, '22 / 40 を保存');
+    // 少ない数にしたら(12本)、ボタンの表に戻って選び直し
+    await tapEl(chip(c, 'quickAttempts', 'other')); await key('1', '2', 'ok');
+    assert.strictEqual(c.el('makesGrid')._children.length, 13);
+    assert.strictEqual(c.el('recSave').textContent, '入った数を押してください');
+    // 開き直したら入力中の状態は残らない
+    await tapEl(chip(c, 'quickAttempts', 'other')); c.run('closeRecord(); openRecord(state.spots[1])');
+    assert.ok(!c.el('recSheet').classList.contains('pad-attempts'));
   });
 
   // ---- サーバーに届いたのに保存できなかった時(Googleの容量がいっぱい等)、記録を失わない ----
