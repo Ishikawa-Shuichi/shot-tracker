@@ -1036,6 +1036,45 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(c.ctx.state.myLevel.total, 680, '先の返事で本数が戻った');
   });
 
+  // ---- タブ整理(新しい配置だけ): じぶん→成績、トロフィー+設定→マイページ ----
+  const openTab = (c, t) => c.run("document.documentElement.setAttribute('data-tab','" + t + "'); syncTabView(); if(isLayoutV2() && '" + t + "'==='settings') renderMypage();");
+  const shown = (c) => ['tab-record', 'tab-my', 'tab-team', 'mypageHead', 'tab-trophy', 'tab-settings'].filter((id) => !c.el(id).classList.contains('hidden'));
+  const withTrophies = (d) => { d.myLevel = { num: 14, tier: 'blue', prev: 650, next: 700, total: 662 }; d.myTrophies = [{ id: 'streak_3', name: '3日連続', tier: 'bronze', earnedAt: '2026-09-01' }];
+    d.trophyFamilies = [{ key: 'streak', name: '連続記録', earned: 1, total: 5, remain: 4, unit: '日' }, { key: 'zz', name: 'ひみつの系列', hidden: true, earned: 0, total: 3 }, { key: 'yy', name: 'まだの系列', earned: 0, total: 3, remain: 1, unit: '本' }]; return d; };
+
+  await test('タブ整理: 運営のマイページは まとめ+トロフィー+設定。1個も取っていない間はトロフィーの存在を見せない', async () => {
+    const c = await boot({ userId: TESTER, patchInit: withTrophies });
+    openTab(c, 'settings');
+    assert.deepStrictEqual(shown(c), ['mypageHead', 'tab-trophy', 'tab-settings']);
+    assert.ok(/Lv\.14/.test(c.el('mypageCard').innerHTML) && /あと38本/.test(c.el('mypageCard').innerHTML) && /662/.test(c.el('mypageCard').innerHTML));
+    assert.strictEqual(c.el('trophyNext').textContent, '「連続記録」の次の段階まで あと4日');
+    openTab(c, 'my'); assert.deepStrictEqual(shown(c), ['tab-my']);
+    openTab(c, 'trophy'); assert.deepStrictEqual(shown(c), ['mypageHead', 'tab-trophy', 'tab-settings'], '無くなったタブに取り残される');
+    const none = await boot({ userId: TESTER });
+    openTab(none, 'settings');
+    assert.deepStrictEqual(shown(none), ['mypageHead', 'tab-settings']);
+  });
+
+  await test('タブ整理: 運営以外は今まで通り(設定は設定だけ、トロフィーは別のタブ)', async () => {
+    const c = await boot({ patchInit: withTrophies });
+    for (const [t, want] of [['settings', ['tab-settings']], ['trophy', ['tab-trophy']], ['my', ['tab-my']], ['record', ['tab-record']]]) { openTab(c, t); assert.deepStrictEqual(shown(c), want); }
+    assert.strictEqual(c.el('monthSummary').innerHTML, '');
+    assert.ok(!c.el('navTrophyBtn').classList.contains('hidden'));
+  });
+
+  await test('成績のまとめ: 自分の月の数字が出て、記録するとすぐ増える。20本未満の場所は「いちばん入る」に選ばない', async () => {
+    const c = await boot({ userId: TESTER, patchInit: (d) => { d.myStats = stats(YM, { s1: [2, 2], s2: [12, 24] }); return d; } });
+    const h = () => c.el('monthSummary').innerHTML;
+    assert.ok(/あなたの9月/.test(h()) && />26</.test(h()) && />14</.test(h()), h());
+    assert.ok(/いちばん入る場所<\/span><b>トップ 50%/.test(h()), h());
+    c.handlers.recordShot = () => { throw { network: true }; };
+    c.run("openRecord(state.spots[1]); rec={makes:3,attempts:10}; makesPicked=true; document.getElementById('recDate').value='2026-09-22'");
+    await c.fire('recSave'); await flush(20);
+    assert.ok(/>36</.test(h()), '記録してもまとめが増えない: ' + h());
+    c.run("state.ym='2026-08'; renderMonthSummary()");
+    assert.ok(/あなたの8月/.test(h()) && /読み込み中/.test(h()), '別の月の数字が残っている');
+  });
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();

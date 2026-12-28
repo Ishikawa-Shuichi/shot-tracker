@@ -2991,6 +2991,29 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
   html[data-layout="v2"] #recMoreBtn{display:block; width:100%; min-height:44px; margin-top:6px; color:var(--muted); font-size:13px; text-align:center;}
   html[data-layout="v2"] #recSave{margin-top:6px !important; min-height:52px; font-size:17px;}
   html[data-layout="v2"] #recSave.waiting{background:var(--card2); color:var(--muted); border:1px solid var(--line);}
+  /* タブを4つに: じぶん→成績、トロフィー+設定→マイページ。中身はそのままで、並びと入り口だけを変える */
+  html[data-layout="v2"] .v1only, html[data-layout="v2"] #navTrophyBtn{display:none;}
+  html[data-layout="v2"] #tab-settings:not(.hidden), html[data-layout="v2"] #myPageStats:not(.hidden){display:flex; flex-direction:column;}
+  html[data-layout="v2"] #tab-settings > *, html[data-layout="v2"] #myPageStats > *{min-width:0;}
+  html[data-layout="v2"] #skinCard{order:1;} html[data-layout="v2"] #mpSpotsBtn{order:2;} html[data-layout="v2"] .mp-spot{order:3;} html[data-layout="v2"] #nameCard{order:4;} html[data-layout="v2"] #helpCard{order:5;} html[data-layout="v2"] #layoutCard{order:6;}
+  html[data-layout="v2"] #tab-settings:not(.spots-open) .mp-spot{display:none;}
+  html[data-layout="v2"] #mpSpotsBtn{display:flex; align-items:center; width:100%; min-height:52px; text-align:left; font-weight:700;}
+  html[data-layout="v2"] .fold-mark{display:inline-block; transition:transform .2s ease;}
+  html[data-layout="v2"] .spots-open .fold-mark, html[data-layout="v2"] .trophy-open .fold-mark{transform:rotate(180deg);}
+  html[data-layout="v2"] #trophyHead{min-height:36px; cursor:pointer; gap:8px;}
+  html[data-layout="v2"] #tab-trophy:not(.trophy-open) #trophyLead, html[data-layout="v2"] #tab-trophy:not(.trophy-open) #trophyList{display:none;}
+  html[data-layout="v2"] #trophyNext{margin-top:4px; font-size:13px;}
+  /* カード右下の飾り(印・小皿・雪)は、右端まで数字が入るカードでは数字に重なるので出さない */
+  html[data-layout="v2"] #monthSummary::after, html[data-layout="v2"] #mypageCard::after, html[data-layout="v2"] #tab-trophy .card::after, html[data-layout="v2"] #mpSpotsBtn::after, html[data-layout="v2"] #levelMeterCard::after{content:none;}
+  .sum-tiles{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px;}
+  .sum-tiles > div{background:var(--card2); border:1px solid var(--line); border-radius:var(--radius-sm); padding:9px 4px; text-align:center; min-width:0;}
+  .sum-tiles span{display:block; font-size:11px; color:var(--muted);}
+  .sum-tiles b{display:block; font-size:22px; font-weight:800; line-height:1.3; white-space:nowrap;}
+  .sum-tiles b small{font-size:12px;}
+  .sum-line{display:flex; gap:8px; margin-top:9px; font-size:14px;}
+  .sum-line span{flex:1; color:var(--muted);}
+  html[data-layout="v2"] #myGoalCard{order:-1;}
+  html[data-layout="v2"][data-skin="official"] nav button[data-tab="settings"] .ic{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 20.5c0-4 3.4-6.8 7.5-6.8s7.5 2.8 7.5 6.8'/%3E%3C/svg%3E");}
   /* 保存した瞬間の演出(新しい配置だけ): ボールが打った場所からリングへ飛ぶ。上に重ねるだけで操作は一切ふさがない */
   .shot-fx{position:absolute; inset:0; pointer-events:none; z-index:6;}
   .shot-fx .fx-ball{position:absolute; left:var(--x0); top:var(--y0); width:26px; height:26px; margin:-13px 0 0 -13px; animation:fxAcross .62s linear .12s both;}
@@ -3177,9 +3200,11 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
 
   <!-- ===== じぶんタブ(旧マイ。推移もここに統合) ===== -->
   <section id="tab-my" class="hidden">
+    <!-- 新しい配置: 最初に「自分のその月のまとめ」を見せ、細かい切り替えはその下に置く -->
+    <div class="card v2only" id="monthSummary"></div>
     <div class="row" style="gap:8px; margin-top:12px">
-      <button class="pagebtn active" id="myPageStatsBtn">スタッツ</button>
-      <button class="pagebtn" id="myPageTrendBtn">推移</button>
+      <button class="pagebtn active" id="myPageStatsBtn"><span class="v1only">スタッツ</span><span class="v2only">スポット別</span></button>
+      <button class="pagebtn" id="myPageTrendBtn"><span class="v1only">推移</span><span class="v2only">グラフ</span></button>
     </div>
 
     <!-- ---- スタッツ サブページ ---- -->
@@ -3348,10 +3373,13 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
   </section>
 
   <!-- ===== 実績タブ(最初のトロフィーを獲得するまでタブ自体を隠す) ===== -->
+  <!-- マイページの一番上(新しい配置だけ): 名前・レベル・これまでの積み重ね -->
+  <section id="mypageHead" class="hidden"><div class="card" id="mypageCard"></div></section>
   <section id="tab-trophy" class="hidden">
     <div class="card">
-      <div class="row"><b class="grow">🏆 トロフィー</b><span class="pill" id="trophyCount"></span></div>
-      <div class="muted" style="margin:6px 0">獲得すると増えていきます。まだ見ぬトロフィーの条件はひみつ</div>
+      <div class="row" id="trophyHead"><b class="grow">🏆 トロフィー</b><span class="pill" id="trophyCount"></span><span class="v2only fold-mark" aria-hidden="true">▾</span></div>
+      <div class="v2only" id="trophyNext"></div>
+      <div class="muted" id="trophyLead" style="margin:6px 0">獲得すると増えていきます。まだ見ぬトロフィーの条件はひみつ</div>
       <div id="trophyList" style="margin-top:8px"></div>
     </div>
   </section>
@@ -3376,15 +3404,16 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
         <button class="pagebtn" id="layoutOldBtn">元の配置</button>
       </div>
     </div>
-    <div class="card">
+    <button type="button" class="card v2only" id="mpSpotsBtn" aria-expanded="false"><span class="grow">📍 スポットの追加・移動・削除</span><span class="fold-mark" aria-hidden="true">▾</span></button>
+    <div class="card" id="helpCard">
       <details>
         <summary style="cursor:pointer; font-weight:700">📖 使い方</summary>
         <div style="margin-top:12px; line-height:1.8; font-size:13px">
           <b>記録する</b>
-          <div class="muted">「記録」タブでコート上のスポットをタップ→試投数とメイク数を入力→保存。数字はボタンを押すか、長押しで連続で増減できます。</div>
+          <div class="muted">「記録」タブでコート上のスポットをタップ→<span class="v1only">試投数とメイク数を入力→保存。数字はボタンを押すか、長押しで連続で増減できます。</span><span class="v2only">打った数と、入った数を押す→保存。「きょう」の横のボタンで、さっきと同じ場所をすぐ記録できます。</span></div>
           <b style="display:block; margin-top:12px">共通とマイスポット</b>
-          <div class="muted">「共通」はチーム全員で使うスポット。「マイスポット」は自分専用のスポットで、設定タブから自由に追加できます。</div>
-          <b style="display:block; margin-top:12px">じぶんタブ</b>
+          <div class="muted">「共通」はチーム全員で使うスポット。「マイスポット」は自分専用のスポットで、<span class="v1only">設定タブ</span><span class="v2only">マイページ</span>から自由に追加できます。</div>
+          <b style="display:block; margin-top:12px"><span class="v1only">じぶんタブ</span><span class="v2only">成績タブ</span></b>
           <div class="muted">自分のスタッツと、期間ごとの推移グラフが見られます。週の目標本数もここで設定できます(初期状態は非公開。公開にすると仲間のライセンスにも達成率が表示されます)。</div>
           <b style="display:block; margin-top:12px">チームタブ</b>
           <div class="muted">「ランキング」でチーム全体の成績を、「ライセンス」で仲間ひとりひとりの連続記録・累計本数などを見られます。</div>
@@ -3393,7 +3422,7 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
         </div>
       </details>
     </div>
-    <div class="card">
+    <div class="card" id="nameCard">
       <b>表示名の変更</b>
       <div class="muted" style="margin:6px 0">チーム内でのあなたの表示名です</div>
       <div class="row" style="gap:8px">
@@ -3401,7 +3430,7 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
         <button class="btn" style="width:auto; padding:12px 16px" id="saveNameBtn">保存</button>
       </div>
     </div>
-    <div class="card">
+    <div class="card mp-spot">
       <b>スポットを追加</b>
       <div class="muted" style="margin:6px 0">下のコートをタップして位置を決め、名前を入力</div>
       <div class="row" style="gap:8px; margin-bottom:10px" id="addScopeRow">
@@ -3423,12 +3452,12 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
         <button class="btn grow" id="moveConfirmBtn">ここに移動する</button>
       </div>
     </div>
-    <div class="card">
+    <div class="card mp-spot">
       <b>共通スポット一覧</b>
       <div class="muted" id="sharedListHint" style="margin:6px 0"></div>
       <div id="spotListShared" style="margin-top:4px"></div>
     </div>
-    <div class="card">
+    <div class="card mp-spot">
       <b id="personalListTitle">マイスポット一覧</b>
       <div id="spotListPersonal" style="margin-top:8px"></div>
     </div>
@@ -3450,10 +3479,10 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
 <!-- タブバー -->
 <nav>
   <button data-tab="record" class="active"><span class="ic">🏀</span>記録</button>
-  <button data-tab="my"><span class="ic">📊</span>じぶん</button>
+  <button data-tab="my"><span class="ic">📊</span><span class="v1only">じぶん</span><span class="v2only">成績</span></button>
   <button data-tab="team"><span class="ic">👥</span>チーム</button>
   <button data-tab="trophy" id="navTrophyBtn" class="hidden"><span class="ic">🏆</span>トロフィー</button>
-  <button data-tab="settings"><span class="ic">⚙️</span>設定</button>
+  <button data-tab="settings"><span class="ic"><span class="v1only">⚙️</span><span class="v2only">👤</span></span><span class="v1only">設定</span><span class="v2only">マイページ</span></button>
 </nav>
 
 <!-- 記録入力シート -->
@@ -3507,7 +3536,7 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
       <div id="trophyEmoji" style="font-size:60px">🏆</div>
       <b style="display:block; margin-top:10px; font-size:19px">トロフィー解放！</b>
       <div id="trophyDesc" style="margin-top:10px; line-height:1.9; font-size:14px"></div>
-      <div class="muted" style="margin-top:8px; font-size:12px">実績タブに追加されました</div>
+      <div class="muted" style="margin-top:8px; font-size:12px"><span class="v1only">実績タブ</span><span class="v2only">マイページ</span>に追加されました</div>
       <button class="btn" id="trophyCloseBtn" style="margin-top:20px">やったね 🎉</button>
     </div>
   </div>
@@ -3550,7 +3579,7 @@ var LIFF_ID = '2010830232-G909qxQO';          // LINE Developers の LIFF ID
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbzPTkVAbbZZqNdctGd8bi-GVE2MGaTbhLpmOQCqHZ2vyjO4q3ngSM96mB2jZoFmPFpw/exec';          // GASウェブアプリの /exec URL
 var API_TOKEN = '';                           // GAS側 API_TOKEN と一致(未使用なら空)
 // 画面側の版。利用状況の記録に載せて「選手の端末が新しい版を使っているか」を確かめる(GitHub Pagesは反映に時間がかかるため)
-var APP_VERSION = '2026-12-28b';
+var APP_VERSION = '2026-12-28c';
 // 初めて開いた端末(前回の控えが無い)でも、サーバーの返事を待たずに記録を始められるように内蔵している共通スポット。
 // 2026-10-08に本番から読み取った値。サーバーの返事が届いたら本物に置き換わる。
 // スポットを追加・削除しても壊れはしない(サーバーは見つからないIDを名前で今のスポットに付け替える)が、ずれたら更新する
@@ -4107,6 +4136,7 @@ function applyBootData(d, fromCache){
   applyHistory(d.history);
   if(fromCache) state.historyFresh = false; // 前回起動時の控えの履歴(他の端末での記録が抜けている可能性がある)
   updateStreakBadge(d.streak || 0);
+  state.bestStreak = d.bestStreak || 0;
   state.myTrophies = d.myTrophies || [];
   state.trophyFamilies = d.trophyFamilies || [];
   state.myLevel = d.myLevel || null;
@@ -4115,6 +4145,7 @@ function applyBootData(d, fromCache){
   state.trophyTotal = d.trophyTotal || 0;
   state.myGoal = d.myGoal || { weeklyGoal: 0, public: false };
   renderTrophyNav();
+  if(isLayoutV2() && document.documentElement.getAttribute('data-tab') === 'settings'){ syncTabView(); renderMypage(); } // マイページを見ている間に最新データが届いた
   applyFestStatus(d.fest);
   renderCourt();
   renderEditCourt();
@@ -4327,6 +4358,7 @@ document.getElementById('ymSel').addEventListener('change', function(e){
 function onYmChanged(){
   var cached = readTabCache(selfMonthKey(state.ym));
   if(cached){ cached.__fromCache = true; state.myStats = cached; renderGoalCard(cached); }
+  renderMonthSummary();
   renderCourt();
   var active = document.querySelector('nav button.active').dataset.tab;
   var myStatsShown = active === 'my' && state.myPage === 'stats';
@@ -4410,7 +4442,7 @@ function renderCourt(){
   if(!pageSpots.length){
     var empty=document.createElement('div'); empty.className='muted center court-empty'; empty.style.padding='30px 0';
     empty.textContent = state.recordPage==='personal'
-      ? (state.recordingAs ? state.recordingAs.name+'さんのスポットはまだありません' : 'マイスポットはまだありません(設定タブから追加できます)')
+      ? (state.recordingAs ? state.recordingAs.name+'さんのスポットはまだありません' : 'マイスポットはまだありません(' + (isLayoutV2() ? 'マイページ' : '設定タブ') + 'から追加できます)')
       : '共通スポットがありません';
     wrap.appendChild(empty);
   }
@@ -4610,12 +4642,69 @@ function syncLayoutAccess(){
   document.getElementById('layoutCard').classList.toggle('hidden', !tester);
   document.getElementById('layoutNewBtn').classList.toggle('active', on);
   document.getElementById('layoutOldBtn').classList.toggle('active', !on);
+  syncTabView();
 }
+// いま開いているタブに合わせて、見せる区画を切り替える。新しい配置の「マイページ」は、まとめ+トロフィー+設定を縦に並べる
+function syncTabView(){
+  var root = document.documentElement, tab = root.getAttribute('data-tab') || 'record', v2 = isLayoutV2();
+  if(v2 && tab === 'trophy'){ // トロフィーのタブが無くなるので、中身のあるマイページへ移す
+    tab = 'settings'; root.setAttribute('data-tab', tab);
+    document.querySelectorAll('nav button').forEach(function(x){ x.classList.toggle('active', x.dataset.tab === tab); });
+  }
+  ['record','my','team','trophy','settings'].forEach(function(t){
+    document.getElementById('tab-'+t).classList.toggle('hidden', t !== tab);
+  });
+  var mypage = v2 && tab === 'settings';
+  document.getElementById('mypageHead').classList.toggle('hidden', !mypage);
+  // 最初の1個を取るまでは、トロフィーがあること自体を見せない(元の配置と同じ)
+  if(mypage) document.getElementById('tab-trophy').classList.toggle('hidden', !(state.myTrophies && state.myTrophies.length));
+}
+function renderMypage(){
+  var lv = state.myLevel || {}, tr = state.myTrophies || [], best = Math.max(state.bestStreak || 0, state.streak || 0);
+  var remain = lv.next != null && lv.total != null ? lv.next - lv.total : null;
+  var tile = function(label, n, unit){ return '<div><span>' + label + '</span><b>' + n + '<small>' + unit + '</small></b></div>'; };
+  document.getElementById('mypageCard').innerHTML =
+    '<div class="row"><b class="grow" style="font-size:18px; overflow-wrap:anywhere">' + esc(state.user.displayName || '') + '</b>'
+    + (lv.num ? '<span class="pill" style="font-weight:800">Lv.' + lv.num + '</span>' : '') + '</div>'
+    + (remain != null ? '<div class="muted" style="margin-top:2px; font-size:13px">' + (remain > 0 && !lv.catchingUp ? 'あと' + remain + '本でレベルアップ' : '次の練習でレベルアップ！') + '</div>' : '')
+    + '<div class="sum-tiles">' + (lv.total != null ? tile('これまで打った', lv.total, '本') : '')
+    + tile('いま連続', state.streak || 0, '日') + tile('最長の連続', best, '日') + '</div>';
+  // トロフィーは畳んでおき、「次に近いもの」だけ見せる(まだ1個も取っていない系列は、名前も出さない)
+  if(tr.length){
+    renderTrophyTab();
+    var near = (state.trophyFamilies || []).filter(function(f){ return !f.hidden && f.earned && f.earned < f.total && f.remain != null; })
+      .sort(function(a, b){ return a.remain - b.remain; })[0];
+    document.getElementById('trophyNext').textContent = !near ? '' : near.remain === 0 ? '「' + near.name + '」は次に記録すると獲得！' : '「' + near.name + '」の次の段階まで あと' + near.remain + (near.unit || '');
+  }
+}
+// 成績タブの一番上: 自分の、選んでいる月のまとめ(ホストが他の人を見ている間も、ここは自分の分)
+function renderMonthSummary(){
+  var host = document.getElementById('monthSummary'), st = state.myStats;
+  if(!isLayoutV2()) return;
+  var ym = state.ym || '', title = 'あなたの' + (ym ? Number(ym.slice(5)) + '月' : 'これまで');
+  if(!st || (st.period || '') !== ym){ host.innerHTML = '<b>' + title + '</b><div class="muted" style="margin-top:8px">読み込み中…</div>'; return; }
+  var t = st.total, shot = st.spots.filter(function(s){ return s.attempts > 0; });
+  if(!t.attempts){ host.innerHTML = '<b>' + title + '</b><div class="muted" style="margin-top:8px">まだ記録がありません。記録するとここにまとめが出ます。</div>'; return; }
+  var most = shot.slice().sort(function(a, b){ return b.attempts - a.attempts; })[0];
+  // 2本中2本=100%のような場所が一番にならないよう、20本以上打った場所だけで比べる
+  var good = shot.filter(function(s){ return s.attempts >= 20; }).sort(function(a, b){ return b.pct - a.pct || b.attempts - a.attempts; })[0];
+  host.innerHTML = '<b>' + title + '</b><div class="sum-tiles"><div><span>打った</span><b>' + t.attempts + '<small>本</small></b></div>'
+    + '<div><span>入った</span><b>' + t.makes + '<small>本</small></b></div><div><span>確率</span><b>' + t.pct + '<small>%</small></b></div></div>'
+    + (good ? '<div class="sum-line"><span>いちばん入る場所</span><b>' + esc(good.name) + ' ' + good.pct + '%</b></div>' : '')
+    + (most ? '<div class="sum-line"><span>いちばん打った場所</span><b>' + esc(most.name) + ' ' + most.attempts + '本</b></div>' : '');
+}
+onTap(document.getElementById('mpSpotsBtn'), function(){
+  var open = document.getElementById('tab-settings').classList.toggle('spots-open');
+  document.getElementById('mpSpotsBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(open) renderEditCourt();
+});
+onTap(document.getElementById('trophyHead'), function(){ if(isLayoutV2()) document.getElementById('tab-trophy').classList.toggle('trophy-open'); });
 function chooseLayout(v){
   try{ localStorage.setItem(LAYOUT_STORAGE_KEY, v); }catch(e){}
   syncLayoutAccess();
   renderCourt(); renderHistoryList();
   if(state.fest) renderFestCard(state.fest);
+  renderMonthSummary(); renderMypage(); // どちらも新しい配置で見せる分。元の配置では出ない
   toast(v === 'new' ? '新しい配置にしました' : '元の配置に戻しました');
 }
 onTap(document.getElementById('layoutNewBtn'), function(){ chooseLayout('new'); });
@@ -5671,7 +5760,7 @@ function myViewSpec(){
     key: 'my_' + [state.user.userId, target || 'me', g, period].join('_') };
 }
 function selfMonthKey(ym){ return 'my_' + [state.user.userId, 'me', 'month', ym || ''].join('_'); }
-function renderSelfMonthIfShown(){ if(state.myStats && myViewSpec().selfMonth) renderMyStatsView(state.myStats); }
+function renderSelfMonthIfShown(){ renderMonthSummary(); if(state.myStats && myViewSpec().selfMonth) renderMyStatsView(state.myStats); }
 // 初めて見る組み合わせで手元に何も無い時は、前の表示を新しい見出しの下に残さず「読み込み中」にする
 // (以前は前の人・前の期間の数字が、切り替えた後も通信が終わるまで表示されていた)
 function showMyStatsLoading(msg){
@@ -6327,6 +6416,7 @@ onTap(document.getElementById('saveNameBtn'), async function(){
     document.getElementById('displayNameInput').value = name;
     localStorage.setItem('displayNameOverride_' + state.user.userId, name);
     document.getElementById('who').textContent = name + ' さん';
+    if(isLayoutV2()) renderMypage();
     toast('表示名を変更しました ✅');
   }catch(e){ toast('エラー: '+e.message); }
   finally{ btn.disabled=false; }
@@ -7297,9 +7387,9 @@ document.querySelectorAll('nav button').forEach(function(b){
     var tab=b.dataset.tab;
     document.documentElement.setAttribute('data-tab', tab);
     syncYmSel();
-    ['record','my','team','trophy','settings'].forEach(function(t){
-      document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
-    });
+    syncTabView();
+    if(isLayoutV2()) document.querySelector('.wrap').scrollTop = 0; // 長いページの途中から始まらないように
+    if(isLayoutV2() && tab==='settings') renderMypage();
     if(tab==='team'){ state.teamPage==='license' ? loadLicense() : loadTeam(); }
     if(tab==='trophy') renderTrophyTab();
     if(tab==='settings'){ renderSkinNow(); renderEditCourt(); renderSpotList(); renderAddScopeUI(); }
