@@ -18,11 +18,11 @@ function makeEl(tag, id) {
     set innerHTML(v) { this._html = v; if (v === '') this._children.length = 0; },
     addEventListener(t, fn) { (this._listeners[t] = this._listeners[t] || []).push(fn); },
     removeEventListener() {},
-    appendChild(c) { this._children.push(c); if (this.tagName === 'SELECT' && c.tagName === 'OPTION') { this.options.push(c); if (this.options.length === 1 && !this.value) this.value = c.value; } return c; },
+    appendChild(c) { this._children.push(c); c._parent = this; if (this.tagName === 'SELECT' && c.tagName === 'OPTION') { this.options.push(c); if (this.options.length === 1 && !this.value) this.value = c.value; } return c; },
     // 本物の画面では子要素(コートのsvg等)が存在するので、nullではなく空の要素を返す
     querySelectorAll() { return []; }, querySelector(sel) { return (this._q = this._q || {})[sel] || (this._q[sel] = makeEl('div')); },
     getBoundingClientRect() { return { left: 0, top: 0, width: 100, height: 100 }; },
-    getContext() { return {}; }, remove() {}, focus() {}, blur() {}, click() {},
+    getContext() { return {}; }, remove() { const p = this._parent; if (p) { p._children = p._children.filter((x) => x !== this); this._parent = null; } }, focus() {}, blur() {}, click() {},
     // 属性は覚えておく(着せ替えの data-skin や aria-pressed を検証するため)
     _attrs: {}, setAttribute(k, v) { this._attrs[k] = String(v); }, getAttribute(k) { return k in this._attrs ? this._attrs[k] : null; }, removeAttribute(k) { delete this._attrs[k]; },
   };

@@ -950,6 +950,92 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(n(c, 'recordShot') > 0, true);
   });
 
+  // ---- サーバーに届いたのに保存できなかった時(Googleの容量がいっぱい等)、記録を失わない ----
+  const FULL = 'Service Spreadsheets failed while accessing document';
+  await test('容量不足1: サーバーが保存に失敗しても記録は端末に残り、空いたら同じIDで自動で送られる', async () => {
+    const c = await boot();
+    c.handlers.recordShot = () => { throw { app: FULL }; };
+    c.reset(); saveOne(c); await flush(60);
+    assert.strictEqual(c.ctx.state.pendingShots.length, 1, '記録が消えた');
+    assert.strictEqual(JSON.parse(c.store.get('pendingShots_v1')).length, 1, '端末に保存されていない');
+    assert.ok(/スマホに残しました/.test(c.el('toast').textContent), c.el('toast').textContent);
+    const id = c.ctx.state.pendingShots[0].clientId, tried = n(c, 'recordShot');
+    await c.run('trySyncPending()');
+    assert.strictEqual(n(c, 'recordShot'), tried, '断られた直後に送り続けている');
+    c.run('state.refusedUntil = Date.now() - 1');
+    await c.run('trySyncPending()');
+    assert.strictEqual(c.ctx.state.pendingShots.length, 1, '再送でまた断られたら消えた');
+    c.handlers.recordShot = (b) => okRecord(b);
+    c.run('state.refusedUntil = Date.now() - 1'); c.reset();
+    await c.run('trySyncPending()'); await flush(60);
+    assert.strictEqual(c.calls.find((x) => x.action === 'recordShot').body.clientId, id);
+    assert.strictEqual(c.ctx.state.pendingShots.length, 0);
+  });
+
+  await test('容量不足2: 編集・削除も端末に残る。入力や権限の間違いは今まで通り残さない', async () => {
+    const c = await boot();
+    c.handlers.updateShot = () => { throw { app: FULL }; };
+    c.run("openEditShot(state.historyItems[0]); rec = {makes: 9, attempts: 10}");
+    await c.fire('recSave'); await flush(60);
+    assert.strictEqual(c.ctx.state.pendingOps.length, 1, '編集が消えた');
+    const d = await boot();
+    d.handlers.recordShot = () => { throw { app: 'メイク数が試投数を超えています' }; };
+    saveOne(d); await flush(100);
+    assert.strictEqual(d.ctx.state.pendingShots.length, 0, '直らない記録を送り続ける');
+    assert.ok(/保存できませんでした/.test(d.el('toast').textContent), d.el('toast').textContent);
+  });
+
+  await test('容量不足3: 1件だけ通らない記録があっても、後ろの記録は送られる', async () => {
+    const c = await boot();
+    c.handlers.recordShot = (b) => { if (b.clientId === 'bad') throw { app: FULL }; return okRecord(b); };
+    c.run("['bad','good'].forEach(function(id){ state.pendingShots.push({clientId:id, actingUserId:'Uself', userId:'Uself', displayName:'自分', spotId:'s1', spotName:'左コーナー', makes:2, attempts:5, date:'2026-09-25', ym:'2026-09', situation:''}); })");
+    await c.run('trySyncPending()'); await flush(60);
+    assert.deepStrictEqual(Array.from(c.ctx.state.pendingShots, (p) => p.clientId), ['bad']);
+  });
+
+  // GASのエラー文言が変わった時に気づくための照合(記録・編集・削除で出る「直らない間違い」が全部見分けられるか)
+  await test('保存できない理由の見分け: 入力・権限の間違いだけが「送り直さない」扱い', async () => {
+    const c = await boot();
+    const perm = (m) => c.run('isPermanentRefusal({message:' + JSON.stringify(m) + '})');
+    ['userId が空です', '他の人の記録を追加する権限がありません', 'スポット未選択です', '試投数は1以上にしてください', 'メイク数が試投数を超えています',
+      'スポットが見つかりません(削除された可能性があります)。アプリを開き直してください', '記録が見つかりません', 'この記録を編集する権限がありません', 'この記録を削除する権限がありません']
+      .forEach((m) => assert.strictEqual(perm(m), true, m));
+    [FULL, 'サーバーが混み合っています。少し待ってからもう一度お試しください', 'You do not have enough storage', ''].forEach((m) => assert.strictEqual(perm(m), false, m));
+  });
+
+  // ---- 保存した瞬間の演出(新しい配置だけ) ----
+  const lvInit = (d) => { d.myLevel = { num: 14, tier: 'blue', prev: 650, next: 700, total: 660 }; return d; };
+  const fxOf = (c) => c.el('courtWrap')._children.filter((x) => /shot-fx/.test(x.className));
+  const saveV2 = async (c, makes, att) => { c.run('openRecord(state.spots[1]); rec={makes:' + makes + ',attempts:' + att + '}; makesPicked=true;'); await c.fire('recSave'); };
+
+  await test('保存の演出: 運営は、返事を待たずに入った数が出てレベルの本数が進む。ほかの人には出ない', async () => {
+    const c = await boot({ userId: TESTER, patchInit: lvInit });
+    c.handlers.recordShot = () => { throw { network: true }; };
+    await saveV2(c, 7, 10);
+    assert.strictEqual(fxOf(c).length, 1, '演出が出ていない');
+    assert.ok(/7本 入った/.test(fxOf(c)[0].innerHTML) && /fx-ball/.test(fxOf(c)[0].innerHTML));
+    assert.strictEqual(c.ctx.state.myLevel.total, 670);
+    await saveV2(c, 0, 10);
+    assert.strictEqual(fxOf(c).length, 1, '続けて保存すると演出が重なる');
+    assert.ok(/10本 打った/.test(fxOf(c)[0].innerHTML) && !/fx-ball/.test(fxOf(c)[0].innerHTML), '1本も入っていないのにボールが入る');
+    const o = await boot({ patchInit: lvInit });
+    o.handlers.recordShot = () => { throw { network: true }; };
+    saveOne(o); await flush(30);
+    assert.strictEqual(fxOf(o).length, 0, '運営以外に演出が出ている');
+    assert.strictEqual(o.ctx.state.myLevel.total, 660);
+  });
+
+  await test('保存の演出: 続けて2回記録し、1回目の返事が先に来ても、レベルの本数が戻らない', async () => {
+    const c = await boot({ userId: TESTER, patchInit: lvInit });
+    let k = 0;
+    c.handlers.recordShot = (b) => { k++; if (k > 1) throw { network: true }; const r = okRecord(b); r.myLevel = { num: 14, tier: 'blue', prev: 650, next: 700, total: 670 }; return r; };
+    c.delays.push(40);
+    await saveV2(c, 7, 10); await saveV2(c, 5, 10);
+    assert.strictEqual(c.ctx.state.myLevel.total, 680);
+    await flush(150);
+    assert.strictEqual(c.ctx.state.myLevel.total, 680, '先の返事で本数が戻った');
+  });
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();

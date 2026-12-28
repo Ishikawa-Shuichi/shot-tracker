@@ -2991,6 +2991,28 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
   html[data-layout="v2"] #recMoreBtn{display:block; width:100%; min-height:44px; margin-top:6px; color:var(--muted); font-size:13px; text-align:center;}
   html[data-layout="v2"] #recSave{margin-top:6px !important; min-height:52px; font-size:17px;}
   html[data-layout="v2"] #recSave.waiting{background:var(--card2); color:var(--muted); border:1px solid var(--line);}
+  /* 保存した瞬間の演出(新しい配置だけ): ボールが打った場所からリングへ飛ぶ。上に重ねるだけで操作は一切ふさがない */
+  .shot-fx{position:absolute; inset:0; pointer-events:none; z-index:6;}
+  .shot-fx .fx-ball{position:absolute; left:var(--x0); top:var(--y0); width:26px; height:26px; margin:-13px 0 0 -13px; animation:fxAcross .62s linear .12s both;}
+  .shot-fx .fx-ball > svg{display:block; width:100%; height:100%; animation:fxArc .62s linear .12s both;}
+  .shot-fx .fx-ring{position:absolute; left:50%; top:10.5%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; border:3px solid var(--accent); opacity:0; animation:fxRing .5s ease-out .72s both;}
+  .shot-fx .fx-text{position:absolute; left:50%; top:20%; white-space:nowrap; padding:6px 14px; border-radius:var(--radius-sm); background:var(--accent); color:var(--on-accent); font-size:18px; font-weight:800; animation:fxText 1.15s ease-out .7s both;}
+  .shot-fx.nomake .fx-text{animation-delay:.12s;}
+  @keyframes fxAcross{from{left:var(--x0)} to{left:50%}}
+  @keyframes fxArc{0%{transform:translateY(0) rotate(0)} 25%{transform:translateY(var(--y25)) rotate(-120deg)} 50%{transform:translateY(var(--y50)) rotate(-240deg)} 75%{transform:translateY(var(--y75)) rotate(-360deg); opacity:1} 95%{transform:translateY(var(--y100)) rotate(-450deg) scale(.72); opacity:1} 100%{transform:translateY(var(--y100)) rotate(-460deg) scale(.5); opacity:0}}
+  @keyframes fxRing{0%{opacity:1; transform:scale(.4)} 100%{opacity:0; transform:scale(1.7)}}
+  @keyframes fxText{0%{opacity:0; transform:translate(-50%,8px) scale(.7)} 18%{opacity:1; transform:translate(-50%,0) scale(1.08)} 28%{transform:translate(-50%,0) scale(1)} 78%{opacity:1; transform:translate(-50%,0)} 100%{opacity:0; transform:translate(-50%,-10px)}}
+  /* きょう打った場所は光る。着せ替えごとに丸の形が違うので、丸そのものには触らず外側にだけ光の輪を敷く(数字にかぶせない) */
+  .spot .today-glow{display:none;}
+  html[data-layout="v2"] .spot.today .today-glow{display:block; position:absolute; left:50%; top:50%; width:74px; height:74px; margin:-37px 0 0 -37px; border-radius:50%; z-index:-3; pointer-events:none;
+    background:radial-gradient(closest-side, transparent 57%, var(--accent) 62%, transparent 100%); animation:todayGlow 2.4s ease-in-out infinite;}
+  @keyframes todayGlow{0%,100%{opacity:.45} 50%{opacity:.85}}
+  @media (prefers-reduced-motion:reduce){
+    .shot-fx .fx-ball, .shot-fx .fx-ring{display:none;}
+    .shot-fx .fx-text{animation:fxFade 1.4s linear both;}
+    html[data-layout="v2"] .spot.today .today-glow{animation:none; opacity:.7;}
+  }
+  @keyframes fxFade{0%{opacity:0; transform:translate(-50%,0)} 10%,80%{opacity:1; transform:translate(-50%,0)} 100%{opacity:0; transform:translate(-50%,0)}}
   .toast{position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:var(--toast-bg); color:var(--toast-fg); padding:10px 16px; border-radius:999px; font-size:13px; opacity:0; transition:opacity .2s; z-index:40; pointer-events:none;}
   .toast.show{opacity:.95;}
   .listitem{display:flex; justify-content:space-between; align-items:center; padding:9px 2px; border-bottom:1px solid var(--line);}
@@ -3528,7 +3550,7 @@ var LIFF_ID = '2010830232-G909qxQO';          // LINE Developers の LIFF ID
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbzPTkVAbbZZqNdctGd8bi-GVE2MGaTbhLpmOQCqHZ2vyjO4q3ngSM96mB2jZoFmPFpw/exec';          // GASウェブアプリの /exec URL
 var API_TOKEN = '';                           // GAS側 API_TOKEN と一致(未使用なら空)
 // 画面側の版。利用状況の記録に載せて「選手の端末が新しい版を使っているか」を確かめる(GitHub Pagesは反映に時間がかかるため)
-var APP_VERSION = '2026-12-28a';
+var APP_VERSION = '2026-12-28b';
 // 初めて開いた端末(前回の控えが無い)でも、サーバーの返事を待たずに記録を始められるように内蔵している共通スポット。
 // 2026-10-08に本番から読み取った値。サーバーの返事が届いたら本物に置き換わる。
 // スポットを追加・削除しても壊れはしない(サーバーは見つからないIDを名前で今のスポットに付け替える)が、ずれたら更新する
@@ -3697,6 +3719,13 @@ async function apiRaw(action, payload, opts){
   throw lastErr;
 }
 
+// サーバーに断られた記録のうち、「何度送っても通らない」もの(入力や権限の間違い)だけを見分ける。
+// それ以外(保存先のGoogleの容量がいっぱい・混雑・一時的な不調など)は、直れば保存できるので記録を捨てずに端末に残す。
+// 文言は gas/Code.gs の throw new Error(...) と対応している
+function isPermanentRefusal(e){
+  return /権限がありません|ホストのみ|が空です|スポット未選択|試投数は1以上|試投数を超えています|見つかりません/.test((e && e.message) || '');
+}
+var REFUSED_WAIT_MS = 5 * 60 * 1000; // サーバー側の都合で保存できない間、20秒ごとに送り続けず間を空ける
 // ---- オフライン記録キュー ----
 // 新規記録の保存が通信エラーで失敗したとき、この端末に一時保存しておき、
 // 電波が戻ったタイミングで自動的にサーバーへ送信する。
@@ -3835,6 +3864,7 @@ function applyOptimisticFest(payload){
   renderFestCard(f);
 }
 async function trySyncPending(){
+  if(state.refusedUntil && Date.now() < state.refusedUntil) return;
   if(state.syncing || (!state.pendingShots.length && !state.pendingOps.length)) return;
   state.syncing = true;
   try{
@@ -3849,7 +3879,9 @@ async function trySyncPending(){
         syncedAny = true;
       }catch(e){
         if(e.isNetworkError){ offline = true; break; } // まだオフライン。残りは次回のtrySyncPendingに任せる
-        removePending(item.clientId); // サーバーが拒否した項目は積み直しても直らないため諦める
+        if(!isPermanentRefusal(e)){ state.refusedUntil = Date.now() + REFUSED_WAIT_MS; continue; } // サーバー側の都合。記録は残して後で送り直す(1件だけの不調で後ろの記録まで止めない)
+        removePending(item.clientId); // 入力や権限の間違いは積み直しても直らないため諦める
+        toast('保存できない記録がありました: ' + e.message, 4500);
       }
     }
     // 新規記録を送り終えてから、編集/削除の操作を古い順に送る
@@ -3863,6 +3895,7 @@ async function trySyncPending(){
           syncedAny = true;
         }catch(e2){
           if(e2.isNetworkError){ break; }
+          if(!isPermanentRefusal(e2)){ state.refusedUntil = Date.now() + REFUSED_WAIT_MS; continue; }
           removePendingOp(op.opId);
         }
       }
@@ -3875,7 +3908,7 @@ async function trySyncPending(){
     state.syncing = false;
   }
 }
-window.addEventListener('online', trySyncPending);
+window.addEventListener('online', function(){ state.refusedUntil = 0; trySyncPending(); });
 setInterval(trySyncPending, 20000);
 
 // ---- 起動 ----
@@ -4385,16 +4418,46 @@ function renderCourt(){
     var st = my[sp.id];
     var el = document.createElement('div');
     el.className='spot';
+    el.dataset.spot = sp.id;
     el.style.left = sp.x + '%'; el.style.top = sp.y + '%';
     var label = st && st.attempts>0 ? (st.makes+'/'+st.attempts) : '記録';
     var liveMark = st && st.live && st.live.unlocked ? ' 🔓' : '';
     // 確率は名前と別行にする(同じ行だとスロット・トップのように近接したスポット同士でラベルが重なるため)
     var pctLine = (st && st.attempts>0) ? ('<div><b>'+st.pct+'%</b></div>') : '';
-    el.innerHTML = '<div class="dot">'+label+'</div><div class="lab"><div>'+esc(sp.name)+liveMark+'</div>'+pctLine+'</div>';
+    el.innerHTML = '<i class="today-glow"></i><div class="dot">'+label+'</div><div class="lab"><div>'+esc(sp.name)+liveMark+'</div>'+pctLine+'</div>';
     onTap(el, function(){ openRecord(sp); });
     wrap.appendChild(el);
   });
+  markTodaySpots();
   renderLiveBar();
+}
+// いま表示している人の記録(送信中 → 未送信 → 保存済みの新しい順)。最近の記録・きょうの本数・コートの光で共通に使う
+function mergedHistory(){
+  var viewUserId = state.recordingAs ? state.recordingAs.userId : state.user.userId;
+  var toItem = function(p, flag){
+    var it = { id:p.clientId, date:p.date, ym:p.ym, spotId:p.spotId, spot:p.spotName, situation:p.situation||'',
+      makes:p.makes, attempts:p.attempts, pct: p.attempts>0 ? Math.round(p.makes/p.attempts*1000)/10 : 0 };
+    it[flag] = true;
+    return it;
+  };
+  // 未送信の記録は、いま表示している人(自分、または代理記録の対象者)の分だけ上に重ねて見せる
+  var pendingView = state.pendingShots.filter(function(p){ return p.userId === viewUserId; })
+    .slice().reverse().map(function(p){ return toItem(p, 'pending'); });
+  // 送信中(返事待ち)の記録も、サーバーの履歴に載るまでは「送信中」として上に出す(消えたように見せない)
+  var shownIds = {}; state.historyItems.forEach(function(h){ if(h && h.id) shownIds[h.id] = true; });
+  pendingView.forEach(function(p){ shownIds[p.id] = true; });
+  var inFlightView = Object.keys(state.inFlight).map(function(cid){ return state.inFlight[cid]; })
+    .filter(function(p){ return p.userId === viewUserId && !shownIds[p.clientId]; })
+    .reverse().map(function(p){ return toItem(p, 'inFlight'); });
+  return inFlightView.concat(pendingView).concat(state.historyItems);
+}
+// きょう打った場所を光らせる(見た目は新しい配置の時だけ付く)
+function markTodaySpots(){
+  var today = todayStr(), on = {};
+  mergedHistory().forEach(function(it){ if(it.date === today) on[it.spotId] = true; });
+  Array.prototype.slice.call(document.getElementById('courtWrap').querySelectorAll('.spot')).forEach(function(el){
+    el.classList.toggle('today', !!on[el.dataset.spot]);
+  });
 }
 function renderEditCourt(){
   document.getElementById('editCourtSvg').innerHTML = courtSvgMarkup();
@@ -4849,6 +4912,7 @@ onTap(document.getElementById('recSave'), async function(){
   applyOptimisticShot(payload);
   if(wasFirstRecord) toast('🎉 はじめての記録！この調子で3日記録すると、最初のトロフィーが解放されます', 4500);
   else toast('保存しました ✅');
+  if(isLayoutV2()) celebrateSave(payload, state.current);
   // この記録で解放条件を満たしたなら、サーバー応答を待たずにその場で演出を出す(見逃し防止)
   predictLiveUnlock(payload);
 
@@ -4857,6 +4921,7 @@ onTap(document.getElementById('recSave'), async function(){
     try{
       var res = await api('recordShot', payload);
       clearInFlight(payload.clientId);
+      state.refusedUntil = 0; // 保存できるようになったので、残っている分もすぐ送り直してよい
       // サーバー確定値で置き換える(見た目は概算値と同じになるはず)
       applyMyStats(res.myStats);
       if(res.streak != null){
@@ -4871,7 +4936,7 @@ onTap(document.getElementById('recSave'), async function(){
       // 進み具合(あと◯)は新規獲得が無くても毎回変わる。自分の記録の時だけ反映する(代理記録では相手の値なので使わない)
       if(res.trophyFamilies && res.trophyOwner === state.user.userId) state.trophyFamilies = res.trophyFamilies;
       // 表示レベル: myLevelは操作者自身の値なので常に反映。レベルアップの祝いは記録の持ち主が自分の時だけ
-      if(res.myLevel){ state.myLevel = res.myLevel; renderLevelBadge(); renderLevelMeter(res.trophyOwner === state.user.userId); }
+      if(res.myLevel){ state.myLevel = isLayoutV2() ? addUnsentToLevel(res.myLevel) : res.myLevel; renderLevelBadge(); renderLevelMeter(res.trophyOwner === state.user.userId); }
       if(res.levelUp && res.trophyOwner === state.user.userId) celebrateLevelUp(res.levelUp);
       // トロフィーの新規獲得(記録の持ち主が対象。代理記録なら相手の獲得としてホスト画面でも祝う)
       if(res.newTrophies && res.newTrophies.length){
@@ -4892,6 +4957,12 @@ onTap(document.getElementById('recSave'), async function(){
         addPending(payload);
         renderHistoryList(); // 「送信中」だった行を「未送信」に切り替える
         toast('📴 電波が弱いため未送信で保存しました(自動で再送信します)');
+      }else if(!isPermanentRefusal(e)){
+        // サーバーには届いたが、サーバー側の都合で保存できなかった(Googleの容量がいっぱい等)。記録は捨てずに端末に残す
+        addPending(payload);
+        state.refusedUntil = Date.now() + REFUSED_WAIT_MS;
+        renderHistoryList();
+        toast('いまサーバーに保存できないため、記録はスマホに残しました(後で自動で送り直します)', 4500);
       }else{
         // サーバーに明確に拒否された(入力エラー等)。反映してしまった概算値を正しい値に戻す
         toast('保存できませんでした: '+e.message);
@@ -4943,6 +5014,47 @@ function applyOptimisticChange(before, after){
 }
 // 記録の編集・削除の送信は、操作した順番どおりに1件ずつ行う
 // (同じ記録を続けて編集した時に、古い内容の送信が後から届いて新しい内容を上書きしないように)
+// ---- 保存した瞬間の演出(新しい配置だけ) ----
+// ボールが打った場所からリングへ飛び、入った数が出て、レベルの帯が伸びる。約1.8秒で勝手に消え、その間も次の記録を始められる
+var saveFx = null; // いま出ている演出
+function celebrateSave(payload, spot){
+  var wrap = document.getElementById('courtWrap');
+  if(saveFx) saveFx.remove(); // 続けて保存した時は新しい方だけ出す
+  var fx = document.createElement('div');
+  var perfect = payload.makes === payload.attempts && payload.attempts >= 5;
+  fx.className = 'shot-fx' + (payload.makes ? '' : ' nomake');
+  var text = perfect ? 'パーフェクト！ ' + payload.makes + '/' + payload.attempts
+    : payload.makes ? payload.makes + '本 入った！' : payload.attempts + '本 打った！';
+  var ball = '';
+  if(payload.makes && spot && spot.x != null){
+    // リング(50%, 10.5%)までの放物線。頂点はリングより少し上。コートの実寸(px)から高さを決める
+    var h = wrap.clientHeight || 340, dy = (10.5 - spot.y) / 100 * h, lift = h * (.10 + Math.abs(dy) / h * .18);
+    var at = function(t){ return Math.round(dy * t - 4 * lift * t * (1 - t)) + 'px'; };
+    fx.style.cssText = '--x0:' + spot.x + '%; --y0:' + spot.y + '%; --y25:' + at(.25) + '; --y50:' + at(.5) + '; --y75:' + at(.75) + '; --y100:' + at(1);
+    ball = '<div class="fx-ball"><svg viewBox="0 0 26 26" aria-hidden="true"><g style="fill:none; stroke:var(--on-accent); stroke-width:1.6"><circle cx="13" cy="13" r="12" style="fill:var(--accent)"/><path d="M13 1v24M1 13h24M4.5 4.5c5 5 5 12 0 17M21.5 4.5c-5 5-5 12 0 17"/></g></svg></div><i class="fx-ring"></i>';
+  }
+  fx.innerHTML = ball + '<b class="fx-text">' + text + '</b>';
+  wrap.appendChild(fx); saveFx = fx;
+  setTimeout(function(){ fx.remove(); }, 2000);
+  // レベルは自分の記録の時だけ。値はすぐ足し、帯はボールが入る頃に伸ばす(返事が先に来たら同じ値なので何も起きない)
+  var lv = state.myLevel;
+  if(payload.userId === state.user.userId && lv && lv.total != null){
+    state.myLevel = Object.assign({}, lv, { total: lv.total + payload.attempts });
+    setTimeout(function(){ renderLevelMeter(true); }, payload.makes ? 700 : 150);
+  }
+  setTimeout(function(){ try{ if(navigator.vibrate) navigator.vibrate(perfect ? [40,40,80] : 30); }catch(e){} }, payload.makes ? 700 : 100);
+}
+// 続けて記録した時、先の返事には後の分がまだ入っていない。帯が一瞬戻らないよう、まだ届いていない自分の分を足す
+function addUnsentToLevel(lv){
+  if(lv.total == null) return lv;
+  var done = {}, add = 0; state.historyItems.forEach(function(h){ done[h.id] = true; });
+  Object.keys(state.inFlight).map(function(cid){ return state.inFlight[cid]; }).concat(state.pendingShots).forEach(function(p){
+    if(p.userId !== state.user.userId || done[p.clientId]) return;
+    done[p.clientId] = true; add += p.attempts;
+  });
+  return add ? Object.assign({}, lv, { total: lv.total + add }) : lv;
+}
+
 var shotOpChain = Promise.resolve();
 function enqueueShotOp(fn){ shotOpChain = shotOpChain.then(fn, fn); return shotOpChain; }
 async function sendShotOp(action, payload, historyItem){
@@ -4955,11 +5067,12 @@ async function sendShotOp(action, payload, historyItem){
     else{ applyHistory(res.history); }
     renderCourt();
   }catch(e){
-    if(e.isNetworkError){
-      // オフライン: 操作を端末に貯めて後で自動送信する(画面には反映済み)
+    if(e.isNetworkError || !isPermanentRefusal(e)){
+      // オフライン、またはサーバー側の都合で保存できない: 操作を端末に貯めて後で自動送信する(画面には反映済み)
       addPendingOp(action, payload);
       if(historyItem){ historyItem.pendingEdit = true; renderHistoryList(); }
-      toast(action === 'deleteShot' ? '📴 電波が弱いため削除を保存待ちにしました(自動で送信します)' : '📴 電波が弱いため編集を保存待ちにしました(自動で送信します)');
+      if(!e.isNetworkError){ state.refusedUntil = Date.now() + REFUSED_WAIT_MS; toast('いまサーバーに保存できないため、スマホに残しました(後で自動で送り直します)', 4500); }
+      else toast(action === 'deleteShot' ? '📴 電波が弱いため削除を保存待ちにしました(自動で送信します)' : '📴 電波が弱いため編集を保存待ちにしました(自動で送信します)');
     }else{
       // サーバーに拒否された(権限・入力エラー等)。先に反映した見た目を正しい値に戻す
       toast((action === 'deleteShot' ? '削除できませんでした: ' : '更新できませんでした: ') + e.message);
@@ -5691,27 +5804,7 @@ function fmtMdJa(dateStr){
   return Number(p[1]) + '/' + Number(p[2]) + '(' + ['日','月','火','水','木','金','土'][d.getDay()] + ')';
 }
 function renderHistoryList(){
-  // 未送信の記録は、いま表示している人(自分、または代理記録の対象者)の分だけ上に重ねて見せる
-  var viewUserId = state.recordingAs ? state.recordingAs.userId : state.user.userId;
-  var pendingView = state.pendingShots
-    .filter(function(p){ return p.userId === viewUserId; })
-    .slice().reverse()
-    .map(function(p){
-      return { id:p.clientId, date:p.date, ym:p.ym, spotId:p.spotId, spot:p.spotName, situation:p.situation||'',
-        makes:p.makes, attempts:p.attempts, pct: p.attempts>0 ? Math.round(p.makes/p.attempts*1000)/10 : 0, pending:true };
-    });
-  // 送信中(返事待ち)の記録も、サーバーの履歴に載るまでは「送信中」として上に出す(消えたように見せない)
-  var shownIds = {}; state.historyItems.forEach(function(h){ if(h && h.id) shownIds[h.id] = true; });
-  pendingView.forEach(function(p){ shownIds[p.id] = true; });
-  var inFlightView = Object.keys(state.inFlight)
-    .map(function(cid){ return state.inFlight[cid]; })
-    .filter(function(p){ return p.userId === viewUserId && !shownIds[p.clientId]; })
-    .reverse()
-    .map(function(p){
-      return { id:p.clientId, date:p.date, ym:p.ym, spotId:p.spotId, spot:p.spotName, situation:p.situation||'',
-        makes:p.makes, attempts:p.attempts, pct: p.attempts>0 ? Math.round(p.makes/p.attempts*1000)/10 : 0, inFlight:true };
-    });
-  var merged = inFlightView.concat(pendingView).concat(state.historyItems);
+  var merged = mergedHistory();
   var host=document.getElementById('historyList'); host.innerHTML='';
   document.getElementById('histCount').textContent = merged.length ? '' : (state.historyLoading ? '読み込み中…' : 'まだありません');
   merged.forEach(function(it){
@@ -5726,6 +5819,7 @@ function renderHistoryList(){
     host.appendChild(el);
   });
   renderTodayBar(merged);
+  markTodaySpots();
   renderFirstRunCard(); // 履歴が空(=まだ1本も記録していない)なら初回案内を出し、1件できたら消す
 }
 // 表示中の人(自分、または代理記録の相手)の最近の記録。前に見た人なら控えで即表示→裏で最新化。
