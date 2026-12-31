@@ -172,8 +172,8 @@ function makeMusic(ctx, scenes){
     mute:function(v){ muted=v; if(v) fresh(); }, stop:fresh
   };
 }
-// ボール(7号・直径約24cm)を並べた長さ
-function lengthText(n){ var m=n*.24; return m>=1000?(Math.round(m/100)/10)+'km':m>=100?comma(Math.round(m/10)*10)+'m':Math.max(1,Math.round(m))+'m'; }
+// ボール(7号球・直径24.5cm)を並べた長さ
+function lengthText(n){ var m=n*.245; return m>=1000?(m/1000).toFixed(1)+'km':m>=100?comma(Math.round(m/10)*10)+'m':Math.max(1,Math.round(m))+'m'; }
 function calendarHtml(d,best){
   var a=d.days[0].date.split('-').map(Number), start=new Date(Date.UTC(a[0],a[1]-1,1)), end=new Date(Date.UTC(a[0],11,31)), last=d.days[d.days.length-1].date;
   // 記録のある月だけを縦に並べる(1行=1か月)
