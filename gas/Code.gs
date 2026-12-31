@@ -13,7 +13,7 @@ var API_TOKEN = '';
 
 // 本番に「どの版が貼られているか」を確認するための印。貼り付けのたびに日付を更新する。
 // init の返り値(codeVersion)と、ブラウザで /exec を開いたとき(doGet)の version に出る。
-var CODE_VERSION = '2026-12-31b';
+var CODE_VERSION = '2026-12-31d';
 
 // ホストのLINEユーザーID。この人だけ全員のランキング閲覧・代理記録・個人スポットの閲覧ができる。
 var HOST_USER_ID = 'Ub47dc7fc4f136b8bd1551dbb2df86d68';
@@ -2342,11 +2342,15 @@ function yearlyPersonalText_(rankingText, year, name, mine) {
        '最初の1本は、いつ打ってもいい。', '入っても、外れても、1本は1本🏀', '動画の最後に、あなたへのメッセージがあります👀'];
   return appMsg_([rankingText, '', '1年間おつかれさまでした！', '', '━━━━━━━━━━'].concat(tease, ['', '▶ アプリを開いて、黄色いボタンを押してね（音が出ます🔊）', APP_OPEN_URL]).join('\n'));
 }
+var YEARLY_POST_ALSO_TO = [HOST_USER_ID, 'U6649616e07ce4ed757c851dab596e6b8', 'Ued2c31e2ef57dbac6865029d145fdda8'];
 function yearlyRecipients_(shots) {
   var memberMap = {};
   getKnownUsers_().forEach(function (m) { memberMap[m.userId] = m.name; });
   uniqueMembers_(shots).forEach(function (m) { memberMap[m.userId] = m.name; });
-  return broadcastTargets_(memberMap, null).map(function (uid) { return { userId: uid, name: memberMap[uid] }; });
+  var to = broadcastTargets_(memberMap, null);
+  // ふだんの一斉配信では外している人のうち、下の3人には年に1回のこれだけは送る(2026-12-31に運営が決定)。テスト用・退部した人は外したまま
+  YEARLY_POST_ALSO_TO.forEach(function (uid) { if (to.indexOf(uid) === -1 && !isHiddenUser_(uid)) to.push(uid); });
+  return to.map(function (uid) { return { userId: uid, name: displayNameFor_(uid, memberMap[uid] || '') }; });
 }
 // ===== 1年のふりかえり(動画風の画面)の中身 =====
 // 本人の1年分だけを返す。ほかの人の数字は、すでに公開しているチーム合計と人数だけ。

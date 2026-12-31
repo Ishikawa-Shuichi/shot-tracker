@@ -642,13 +642,13 @@ test('年間ランキング: まだ記録がない人にも届き、0本には�
   ctx.getSheet_('KnownUsers').appendRow(['Unew', '新人', '']);
   ctx.sendYearlyRankingPost();
   const m = sent.find((x) => x.to === 'Unew').text;
-  assert.strictEqual(sent.length, 13); assert.ok(m.includes('🎬 チームの2026年が、動画になりました') && m.includes('🥇 選手1 1,300本'));
+  assert.strictEqual(sent.length, 16); assert.ok(m.includes('🎬 チームの2026年が、動画になりました') && m.includes('🥇 選手1 1,300本'));
   assert.ok(!/新人さんの|はじまりの1本|0本 /.test(m) && !m.includes('undefined') && !m.includes('NaN'));
 });
 test('年間ランキング: 3位までは本数、4〜10位は名前だけ、11位以下は出ない。去年と来年の分は数えない', () => {
   const { ctx, sent } = yearlySetup('2026-12-31T23:00:20+09:00');
   ctx.sendYearlyRankingPost();
-  assert.strictEqual(sent.length, 12, '宛先の人数');
+  assert.strictEqual(sent.length, 15, '宛先の人数(選手12人+ふだんは外している3人)');
   const head = sent[4].text.split('\n');
   assert.strictEqual(head[0], '【シュートログ】🎍 2026年 シュート本数ランキング');
   assert.deepStrictEqual(head.slice(1, 15), ['', '🥇 選手1 1,300本', '🥈 選手2 1,200本', '🥉 選手3 1,100本', '', '4位 選手4', '5位 選手5', '6位 選手6', '7位 選手7', '8位 選手8', '9位 選手9', '10位 選手10', '', 'チーム合計: 9,000本']);
@@ -661,18 +661,18 @@ test('年間ランキング: 3位までは本数、4〜10位は名前だけ、11
 });
 test('年間ランキング: 2回動いても1通だけ。時間外と日付違いでは送らない。日付をまたいで遅れても今年の分を送る', () => {
   const a = yearlySetup('2026-12-31T23:00:20+09:00'); a.ctx.sendYearlyRankingPost(); a.ctx.sendYearlyRankingPost();
-  assert.strictEqual(a.sent.length, 12, '二重送信');
+  assert.strictEqual(a.sent.length, 15, '二重送信');
   for (const now of ['2026-12-31T21:50:00+09:00', '2026-12-30T23:00:00+09:00', '2027-01-01T09:00:00+09:00', '2026-10-05T23:00:00+09:00']) {
     const x = yearlySetup(now); x.ctx.sendYearlyRankingPost(); assert.strictEqual(x.sent.length, 0, now); assert.deepStrictEqual(x.props, {}, now);
   }
   const late = yearlySetup('2027-01-01T00:20:00+09:00'); late.ctx.sendYearlyRankingPost();
-  assert.strictEqual(late.sent.length, 12); assert.ok(late.sent[0].text.includes('2026年') && late.sent[0].text.includes('選手1 1,300本'));
+  assert.strictEqual(late.sent.length, 15); assert.ok(late.sent[0].text.includes('2026年') && late.sent[0].text.includes('選手1 1,300本'));
 });
 test('年間ランキング: 予約は大晦日の23時前だけ、何度呼んでも1つ。ほかの予約は消さない。確認用の呼び出しではLINEを送らない', () => {
   const a = yearlySetup('2026-12-31T14:00:00+09:00');
   const r1 = a.ctx.actionYearlyPost_({ userId: HOST });
   assert.deepStrictEqual(a.triggers().map((t) => t.fn), ['weeklyMvpPost'], '確認だけで予約が入った');
-  assert.strictEqual(r1.recipients, 12);
+  assert.strictEqual(r1.recipients, 15);
   a.ctx.actionYearlyPost_({ userId: HOST, arm: true }); const r2 = a.ctx.actionYearlyPost_({ userId: HOST, arm: true });
   assert.deepStrictEqual(a.triggers(), [{ fn: 'weeklyMvpPost' }, { fn: 'sendYearlyRankingPost', at: '2026-12-31T14:00:00.000Z' }]);
   assert.strictEqual(r2.armedNow, true); assert.strictEqual(a.sent.length, 0);
@@ -681,10 +681,10 @@ test('年間ランキング: 予約は大晦日の23時前だけ、何度呼ん�
     const x = yearlySetup(now); assert.strictEqual(x.ctx.armYearlyRanking_(new Date(now)), false, now); assert.strictEqual(x.triggers().length, 1);
   }
 });
-test('年間ランキング: 同じ本数は同じ順位。通知しない人・代理の仮メンバーには送らないが、順位には出る', () => {
-  const { ctx, sent } = yearlySetup('2026-12-31T23:01:00+09:00', [[HOST, '運営', 500], ['proxy-x', '代理', 400], ['Up1', 'い', 300], ['Up2', 'ろ', 300], ['Up3', 'は', 200]]);
+test('年間ランキング: 同じ本数は同じ順位。代理の仮メンバーとテスト用には送らないが、順位には出る。ふだんの配信で外している3人には送る', () => {
+  const { ctx, sent } = yearlySetup('2026-12-31T23:01:00+09:00', [[HOST, '運営', 500], ['proxy-x', '代理', 400], ['Up1', 'い', 300], ['Up2', 'ろ', 300], ['Up3', 'は', 200], ['U6882c6acc6c7e206fd4baefad8af74e3', 'テスト', 100]]);
   ctx.sendYearlyRankingPost();
-  assert.deepStrictEqual(sent.map((m) => m.to).sort(), ['Up1', 'Up2', 'Up3']);
+  assert.deepStrictEqual(sent.map((m) => m.to).sort(), ['U6649616e07ce4ed757c851dab596e6b8', 'Ued2c31e2ef57dbac6865029d145fdda8', HOST, 'Up1', 'Up2', 'Up3'].sort());
   const t = sent[0].text; ['🥇 運営 500本', '🥈 代理 400本', '🥉 い 300本', '🥉 ろ 300本', '5位 は\n'].forEach((l) => assert.ok(t.includes(l), l));
 });
 test('月間ランキング: 大晦日は年間の予約も入り、予約に失敗しても月間は届く。ほかの月末では予約しない', () => {
