@@ -223,9 +223,13 @@ test('フェス終了後: 結果(enabled:true, isOver)と一緒に来月のnext�
   const s = ctx.getFestStatus_(A, ctx.getShots_());
   assert.strictEqual(s.enabled, true); assert.strictEqual(s.isOver, true);
   assert.deepStrictEqual([s.next.monday, s.next.daysUntil], ['2026-10-19', 21]);
-  const { ctx: c2 } = setupAt('2026-12-30T10:00:00+09:00');
+  const { ctx: c2 } = setupAt('2027-12-30T10:00:00+09:00');
   // 模擬GAS(vm)側の配列と比較するのでJSON化して中身だけ比べる
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(c2.nextFestInfo_('2026-12-30'))), { name: 'シュートフェス', monday: '2027-01-25', sunday: '2027-01-31', daysUntil: 26, tiers: [1000, 2000, 3000] });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(c2.nextFestInfo_('2027-12-30'))), { name: 'シュートフェス', monday: '2028-01-24', sunday: '2028-01-30', daysUntil: 25, tiers: [1000, 2000, 3000] });
+  // 2026年12月だけは12/31まで延長(倍の日は12/27のまま)。明けた1/1には1月の回を案内する
+  const { ctx: c3 } = setupAt('2026-12-31T10:00:00+09:00');
+  assert.strictEqual(c3.getFestStatus_(A, c3.getShots_()).isOver, false); assert.strictEqual(c3.festDoubleDay_(), '2026-12-27');
+  assert.strictEqual(c3.nextFestInfo_('2027-01-01').monday, '2027-01-25');
 });
 
 
@@ -608,6 +612,97 @@ test('レベル: 表示レベルは保存のたびに差を半分ずつ詰め、
   for (let i = 0; i < 20 && shown < trueLv; i++) { shown = Math.min(trueLv, shown + ctx.levelCatchupStep_(shown, trueLv)); path.push(shown); }
   assert.strictEqual(shown, 114, '追いつかない: ' + path.join(','));
   assert.ok(path.length <= 10, '追いつくのに多すぎる保存回数: ' + path.length);
+});
+
+// ----- 年間ランキング(大晦日23時)-----
+// 送信・予約・スクリプトプロパティを模擬して、実際に何が誰に送られるかを見る
+function yearlySetup(now, people) {
+  const env = makeEnv({ now }); const { ctx } = env;
+  const sh = ctx.getSheet_(ctx.SHEET_SHOTS);
+  (people || Array.from({ length: 12 }, (_, i) => ['Up' + (i + 1), '選手' + (i + 1), 1300 - i * 100]))
+    .forEach(([id, name, n], i) => {
+      sh.appendRow(['y' + i, '2026-10-01T10:00:00.000Z', '2026-10', '2026-10-01', id, name, 's', 1, n - 10, '']);
+      sh.appendRow(['z' + i, '2026-12-31T13:59:00.000Z', '2026-12', '2026-12-31', id, name, 's', 1, 10, '']);
+    });
+  const [firstId, firstName] = (people || [['Up1', '選手1']])[0];
+  sh.appendRow(['old', '2025-12-31T10:00:00.000Z', '2025-12', '2025-12-31', firstId, firstName, 's', 1, 9999, '']); // 去年の分は入らない
+  sh.appendRow(['new', '2027-01-01T00:00:00.000Z', '2027-01', '2027-01-01', firstId, firstName, 's', 1, 9999, '']); // 来年の分も入らない
+  const props = {}; const sent = []; let triggers = ['weeklyMvpPost'].map((fn) => ({ fn }));
+  ctx.PropertiesService = { getScriptProperties: () => ({ getProperty: (k) => (k in props ? props[k] : null), setProperty(k, v) { props[k] = v; } }) };
+  ctx.ScriptApp = {
+    getProjectTriggers: () => triggers.map((t) => ({ t, getHandlerFunction: () => t.fn })),
+    deleteTrigger: (x) => { triggers = triggers.filter((t) => t !== x.t); },
+    newTrigger: (fn) => ({ timeBased: () => ({ at: (d) => ({ create() { triggers.push({ fn, at: d.toISOString() }); } }) }) }),
+  };
+  ctx.pushLineMessageTo_ = (to, text) => { sent.push({ to, text }); return true; };
+  return { env, ctx, sent, props, triggers: () => triggers };
+}
+test('年間ランキング: 3位までは本数、4〜10位は名前だけ、11位以下は出ない。去年と来年の分は数えない', () => {
+  const { ctx, sent } = yearlySetup('2026-12-31T23:00:20+09:00');
+  ctx.sendYearlyRankingPost();
+  assert.strictEqual(sent.length, 12, '宛先の人数');
+  const head = sent[4].text.split('\n');
+  assert.strictEqual(head[0], '【シュートログ】🎍 2026年 シュート本数ランキング');
+  assert.deepStrictEqual(head.slice(1, 15), ['', '🥇 選手1 1,300本', '🥈 選手2 1,200本', '🥉 選手3 1,100本', '', '4位 選手4', '5位 選手5', '6位 選手6', '7位 選手7', '8位 選手8', '9位 選手9', '10位 選手10', '', 'チーム合計: 9,000本']);
+  assert.ok(!/選手1[12]/.test(sent[4].text), '11位以下が出ている');
+  assert.ok(sent.find((m) => m.to === 'Up5').text.includes('あなたは2026年、900本'), '自分の本数');
+  assert.ok(!sent.find((m) => m.to === 'Up6').text.includes('900本'), '4位以下の本数が他人に見えている');
+});
+test('年間ランキング: 2回動いても1通だけ。時間外と日付違いでは送らない。日付をまたいで遅れても今年の分を送る', () => {
+  const a = yearlySetup('2026-12-31T23:00:20+09:00'); a.ctx.sendYearlyRankingPost(); a.ctx.sendYearlyRankingPost();
+  assert.strictEqual(a.sent.length, 12, '二重送信');
+  for (const now of ['2026-12-31T21:50:00+09:00', '2026-12-30T23:00:00+09:00', '2027-01-01T09:00:00+09:00', '2026-10-05T23:00:00+09:00']) {
+    const x = yearlySetup(now); x.ctx.sendYearlyRankingPost(); assert.strictEqual(x.sent.length, 0, now); assert.deepStrictEqual(x.props, {}, now);
+  }
+  const late = yearlySetup('2027-01-01T00:20:00+09:00'); late.ctx.sendYearlyRankingPost();
+  assert.strictEqual(late.sent.length, 12); assert.ok(late.sent[0].text.includes('2026年') && late.sent[0].text.includes('選手1 1,300本'));
+});
+test('年間ランキング: 予約は大晦日の23時前だけ、何度呼んでも1つ。ほかの予約は消さない。確認用の呼び出しではLINEを送らない', () => {
+  const a = yearlySetup('2026-12-31T14:00:00+09:00');
+  const r1 = a.ctx.actionYearlyPost_({ userId: HOST });
+  assert.deepStrictEqual(a.triggers().map((t) => t.fn), ['weeklyMvpPost'], '確認だけで予約が入った');
+  assert.strictEqual(r1.recipients, 12);
+  a.ctx.actionYearlyPost_({ userId: HOST, arm: true }); const r2 = a.ctx.actionYearlyPost_({ userId: HOST, arm: true });
+  assert.deepStrictEqual(a.triggers(), [{ fn: 'weeklyMvpPost' }, { fn: 'sendYearlyRankingPost', at: '2026-12-31T14:00:00.000Z' }]);
+  assert.strictEqual(r2.armedNow, true); assert.strictEqual(a.sent.length, 0);
+  assert.throws(() => a.ctx.actionYearlyPost_({ userId: 'Up1', arm: true }));
+  for (const now of ['2026-12-31T23:10:00+09:00', '2026-12-30T12:00:00+09:00', '2027-01-01T01:00:00+09:00']) {
+    const x = yearlySetup(now); assert.strictEqual(x.ctx.armYearlyRanking_(new Date(now)), false, now); assert.strictEqual(x.triggers().length, 1);
+  }
+});
+test('年間ランキング: 同じ本数は同じ順位。通知しない人・代理の仮メンバーには送らないが、順位には出る', () => {
+  const { ctx, sent } = yearlySetup('2026-12-31T23:01:00+09:00', [[HOST, '運営', 500], ['proxy-x', '代理', 400], ['Up1', 'い', 300], ['Up2', 'ろ', 300], ['Up3', 'は', 200]]);
+  ctx.sendYearlyRankingPost();
+  assert.deepStrictEqual(sent.map((m) => m.to).sort(), ['Up1', 'Up2', 'Up3']);
+  const t = sent[0].text; ['🥇 運営 500本', '🥈 代理 400本', '🥉 い 300本', '🥉 ろ 300本', '5位 は\n'].forEach((l) => assert.ok(t.includes(l), l));
+});
+test('月間ランキング: 大晦日は年間の予約も入り、予約に失敗しても月間は届く。ほかの月末では予約しない', () => {
+  const a = yearlySetup('2026-12-31T21:50:00+09:00'); a.ctx.sendMonthlyRankingPost();
+  assert.strictEqual(a.sent.length, 12); assert.ok(a.triggers().some((t) => t.fn === 'sendYearlyRankingPost'));
+  const b = yearlySetup('2026-12-31T21:50:00+09:00'); b.ctx.ScriptApp = { getProjectTriggers() { throw new Error('x'); } }; b.ctx.sendMonthlyRankingPost();
+  assert.strictEqual(b.sent.length, 12);
+  const c = yearlySetup('2026-10-31T21:50:00+09:00'); c.ctx.sendMonthlyRankingPost(); assert.strictEqual(c.triggers().length, 1);
+});
+
+test('1年のふりかえり: 本人の今年の分だけをまとめ、去年・他人の数字は混ざらない。チームは合計と人数だけ', () => {
+  const { ctx, shots } = setup({ now: '2026-12-31T20:00:00+09:00' });
+  shots._data.splice(1); // 日付が実行日で変わる行を使わない
+  [['a', '2026-07-01', A, 's-top', 3, 10, ''], ['b', '2026-08-01', A, 's-top', 8, 10, ''], ['c', '2026-08-02', A, 's-ft', 18, 20, ''], ['d', '2026-08-02', A, 's-lc', 1, 1, ''],
+   ['e', '2026-08-03', A, 's-top', 5, 30, 'HO'], ['f', '2025-12-31', A, 's-top', 9, 900, ''], ['g', '2026-09-01', B, 's-lc', 3, 40, ''], ['h', '2026-09-01', A, 'deleted', 5, 5, '']]
+    .forEach(([id, d, u, sp, m, n, sit]) => shots.appendRow([id, d + 'T01:00:00.000Z', d.slice(0, 7), d, u, u + 'さん', sp, m, n, sit]));
+  const r = JSON.parse(JSON.stringify(ctx.actionGetYearRecap_({ userId: A })));
+  assert.strictEqual(r.year, 2026); assert.strictEqual(r.total, 76); assert.deepStrictEqual(r.team, { total: 116, people: 2 });
+  assert.deepStrictEqual(r.months, [0, 0, 0, 0, 0, 0, 10, 61, 5, 0, 0, 0]);
+  assert.strictEqual(r.days.length, 5); assert.strictEqual(r.bestStreak, 3);
+  assert.deepStrictEqual(r.first, { date: '2026-07-01', spot: 'トップ' });
+  assert.strictEqual(r.favorite.name, 'トップ'); assert.strictEqual(r.favorite.attempts, 20, 'ライブの30本は確率に混ぜない'); assert.strictEqual(r.favorite.pct, 55);
+  assert.strictEqual(r.sure.name, 'フリースロー', '1本中1本の場所を選ばない');
+  assert.ok(!JSON.stringify(r).includes(B), '他人のIDが混ざっている');
+  const none = ctx.actionGetYearRecap_({ userId: 'Unobody' }); assert.strictEqual(none.total, 0); assert.strictEqual(none.level, null); assert.strictEqual(none.first, null);
+});
+test('1年のふりかえり: 1月のうちは前の年、2月からはその年', () => {
+  assert.strictEqual(setup({ now: '2027-01-15T10:00:00+09:00' }).ctx.actionGetYearRecap_({ userId: A }).year, 2026);
+  assert.strictEqual(setup({ now: '2027-02-01T10:00:00+09:00' }).ctx.actionGetYearRecap_({ userId: A }).year, 2027);
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

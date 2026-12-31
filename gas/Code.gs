@@ -13,7 +13,7 @@ var API_TOKEN = '';
 
 // 本番に「どの版が貼られているか」を確認するための印。貼り付けのたびに日付を更新する。
 // init の返り値(codeVersion)と、ブラウザで /exec を開いたとき(doGet)の version に出る。
-var CODE_VERSION = '2026-12-09a';
+var CODE_VERSION = '2026-12-31a';
 
 // ホストのLINEユーザーID。この人だけ全員のランキング閲覧・代理記録・個人スポットの閲覧ができる。
 var HOST_USER_ID = 'Ub47dc7fc4f136b8bd1551dbb2df86d68';
@@ -202,6 +202,8 @@ function doPost(e) {
       case 'festParticipate': data = actionFestParticipate_(body); break;
       case 'getLineQuota': data = actionGetLineQuota_(body); break;
       case 'getUsage':    data = actionGetUsage_(body); break;
+      case 'yearlyPost':  data = actionYearlyPost_(body); break;
+      case 'getYearRecap': data = actionGetYearRecap_(body); break;
       default:
         return json_({ ok: false, error: 'unknown action: ' + action });
     }
@@ -1370,11 +1372,19 @@ function actionGetAllLicenses_(body) {
 // 月末日から直前の日曜まで遡り、そこから6日前を月曜とする。月をまたがないので、
 // 月の途中でこの関数を呼んでも常にその月の最終週が返る。
 // y年m月(1〜12)のフェス週 = その月の最終日曜で終わる月〜日
-function festDateRangeFor_(y, m) {
+function festDateRangeFor_(y, m) { 
+  // 2026年12月だけ特例: クリスマスで人が少なく保存エラーもあったため、年末12/31まで延長(2026-12-25決定)
+  if (y === 2026 && m === 12) return { monday: '2026-12-21', sunday: '2026-12-31' };
   var lastDay = new Date(y, m, 0); // 翌月の0日目=その月の最終日(ローカル日付)
   var sunday = new Date(lastDay); sunday.setDate(sunday.getDate() - lastDay.getDay());
   var monday = new Date(sunday); monday.setDate(monday.getDate() - 6);
   return { monday: dateOf_(monday), sunday: dateOf_(sunday) };
+} 
+function festDoubleDay_() {
+  // 倍チャンス/エクストラの日。通常はフェス週の日曜。2026年12月は期間を12/31まで延ばしたが倍は当初の日曜12/27のまま
+  var range = festDateRange_();
+  if (range.monday === '2026-12-21') return '2026-12-27';
+  return range.sunday;
 }
 function festDateRange_() {
   var todayStr = dateOf_(new Date());
@@ -1412,7 +1422,7 @@ function festTotals_(shots) {
     if (s.date < range.monday || s.date > range.sunday) return;
     total += s.attempts;
     byUser[s.userId] = (byUser[s.userId] || 0) + s.attempts;
-    if (s.date === range.sunday) sundayRaw += s.attempts;
+    if (s.date === festDoubleDay_()) sundayRaw += s.attempts;
   });
   var tier3Value = FEST_TIERS[FEST_TIERS.length - 1];
   // 日曜のルールは「土曜までの合計」だけで決める(日曜の途中で倍が付いたり消えたり、エクストラが突然開いたりしないように)。
@@ -1430,7 +1440,7 @@ function festTotals_(shots) {
     // 日曜以降(月曜になっても)、倍チャンス込みの結果を維持する。
     // 週が終わった後もアプリにフェスカードを残す運用があるため、月曜に生本数へ後退して
     // 「日曜に達成したはずなのに未達に見える」という矛盾が起きないようにする
-    if (todayStr >= range.sunday) {
+    if (todayStr >= festDoubleDay_()) {
       displayTotal = monToSat + sundayRaw * multiplier;
       multiplierApplied = sundayRaw > 0;
     }
@@ -1471,7 +1481,7 @@ function getFestStatus_(userId, shots) {
   var t = festTotals_(shots || getShots_());
   var tierReached = festTierReached_(t.displayTotal);
   var tier3Value = FEST_TIERS[FEST_TIERS.length - 1];
-  var isSunday = todayStr === range.sunday;
+  var isSunday = todayStr === festDoubleDay_();
   var isOver = todayStr > range.sunday;
   var mode = 'normal';
   var extra = null;
@@ -2232,6 +2242,8 @@ function computeMonthlyRanking_(shots, ym) {
 function sendMonthlyRankingPost() {
   var todayStr = dateOf_(new Date());
   if (!isLastDayOfMonth_(todayStr)) return;
+  // 大晦日は、このあと23時に送る年間ランキングも予約する(予約済みなら1つに保つ)。失敗しても月間ランキングは送る
+  try { armYearlyRanking_(new Date()); } catch (e) { Logger.log('年間ランキングの予約に失敗: ' + e); }
   var ym = todayStr.slice(0, 7);
   var shots = getShots_();
   var r = computeMonthlyRanking_(shots, ym);
@@ -2272,6 +2284,162 @@ function setupMonthlyTrigger() {
   });
   ScriptApp.newTrigger('sendMonthlyRankingPost').timeBased().everyDays(1).atHour(21).nearMinute(50).create();
   Logger.log('毎日21:50頃にチェックし、月末だけ月間ランキングを自動送信するトリガーを設定しました');
+}
+
+// ===== 年間ランキング(大晦日23時)====================================
+// 1〜3位は名前と本数、4〜10位は名前だけ。自分の本数は本人にだけ見せる。
+// 時刻は「その日の23時に1回だけ動くトリガー」で決める(毎日のトリガーは前後15分ずれるため)。
+var YEARLY_NAMES_MAX = 10;
+var YEARLY_COUNTS_MAX = 3;
+var YEARLY_TRIGGER_FN = 'sendYearlyRankingPost';
+// now が属する年の大晦日23時(JST)。日付をまたいで遅れて動いた時も、前の年として扱う(朝6時まで)
+function yearlyPostTarget_(now) {
+  var y = Number(dateOf_(new Date(now.getTime() - 6 * 3600 * 1000)).slice(0, 4));
+  return { year: y, at: new Date(y + '-12-31T23:00:00+09:00') };
+}
+function computeYearlyRanking_(shots, year) {
+  var byUser = {}, teamTotal = 0;
+  shots.forEach(function (s) {
+    if (s.date.slice(0, 4) !== String(year) || isViewerHost_(s.userId)) return;
+    var u = byUser[s.userId] || (byUser[s.userId] = { userId: s.userId, name: '', attempts: 0 });
+    u.name = s.displayName || u.name;
+    u.attempts += s.attempts;
+    teamTotal += s.attempts;
+  });
+  var ranked = Object.keys(byUser).map(function (uid) { return byUser[uid]; })
+    .filter(function (u) { return u.attempts > 0; })
+    .sort(function (a, b) { return b.attempts - a.attempts; });
+  // 同じ本数は同じ順位にする(片方だけが10位から落ちる・3位の本数が片方だけ出る、を防ぐ)
+  ranked.forEach(function (u, i) { u.rank = i > 0 && ranked[i - 1].attempts === u.attempts ? ranked[i - 1].rank : i + 1; });
+  return { year: year, ranked: ranked, teamTotal: teamTotal };
+}
+function yearlyRankingText_(r) {
+  var comma = function (n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); };
+  var medals = ['🥇', '🥈', '🥉'];
+  var lines = ['🎍 ' + r.year + '年 シュート本数ランキング', ''];
+  var split = false;
+  r.ranked.forEach(function (u) {
+    if (u.rank > YEARLY_NAMES_MAX) return;
+    if (u.rank > YEARLY_COUNTS_MAX && !split) { lines.push(''); split = true; } // 本数つきの3位までと、名前だけの4位からの間を1行あける
+    lines.push(u.rank <= YEARLY_COUNTS_MAX ? medals[u.rank - 1] + ' ' + u.name + ' ' + comma(u.attempts) + '本' : u.rank + '位 ' + u.name);
+  });
+  lines.push('');
+  lines.push('チーム合計: ' + comma(r.teamTotal) + '本');
+  return lines.join('\n');
+}
+function yearlyPersonalText_(rankingText, year, myAttempts) {
+  // 0本の人には本人の本数に触れない(週間・月間と同じ方針)
+  var mine = myAttempts > 0 ? 'あなたは' + year + '年、' + String(myAttempts).replace(/\B(?=(\d{3})+$)/g, ',') + '本 シュートを打ちました！\n' : '';
+  return appMsg_(rankingText + '\n\n' + mine + '1年間おつかれさまでした！来年もみんなで打ちまくろう🏀');
+}
+function yearlyRecipients_(shots) {
+  var memberMap = {};
+  getKnownUsers_().forEach(function (m) { memberMap[m.userId] = m.name; });
+  uniqueMembers_(shots).forEach(function (m) { memberMap[m.userId] = m.name; });
+  return broadcastTargets_(memberMap, null).map(function (uid) { return { userId: uid, name: memberMap[uid] }; });
+}
+// ===== 1年のふりかえり(動画風の画面)の中身 =====
+// 本人の1年分だけを返す。ほかの人の数字は、すでに公開しているチーム合計と人数だけ。
+var RECAP_SURE_MIN = 20; // この本数以上打った場所だけを「いちばん入る場所」の候補にする(1本中1本=100%を避ける)
+function actionGetYearRecap_(body) {
+  var userId = String(body.userId || '');
+  if (!userId) throw new Error('userId が空です');
+  // 指定がなければ今年。1月のうちは前の年(年明けにも見られるように)
+  var today = dateOf_(new Date());
+  var year = Number(body.year) || (today.slice(5, 7) === '01' ? Number(today.slice(0, 4)) - 1 : Number(today.slice(0, 4)));
+  return computeYearRecap_(getSpots_(userId), getShots_(), userId, year);
+}
+function computeYearRecap_(spots, shots, userId, year) {
+  var spotById = {}; spots.forEach(function (sp) { spotById[sp.id] = sp; });
+  var prefix = year + '-';
+  var out = { year: year, total: 0, days: [], bestStreak: 0, months: [], first: null, favorite: null, sure: null, team: { total: 0, people: 0 }, level: null };
+  var people = {}, byDay = {}, bySpot = {}, months = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], career = 0, first = null;
+  shots.forEach(function (s) {
+    var mine = s.userId === userId;
+    if (mine) career += s.attempts;
+    if (s.date.indexOf(prefix) !== 0 || isViewerHost_(s.userId)) return;
+    out.team.total += s.attempts; if (s.attempts > 0) people[s.userId] = true;
+    if (!mine) return;
+    out.total += s.attempts;
+    byDay[s.date] = (byDay[s.date] || 0) + s.attempts;
+    months[Number(s.date.slice(5, 7)) - 1] += s.attempts;
+    if (!first || s.date < first.date || (s.date === first.date && s.ts < first.ts)) first = s;
+    if (s.situation) return; // 確率はスポットシューティングだけで出す(成績の画面と同じ)
+    var b = bySpot[s.spotId] || (bySpot[s.spotId] = { makes: 0, attempts: 0 });
+    b.makes += s.makes; b.attempts += s.attempts;
+  });
+  out.team.people = Object.keys(people).length;
+  var dayKeys = Object.keys(byDay).sort();
+  out.days = dayKeys.map(function (d) { return { date: d, attempts: byDay[d] }; });
+  var daySet = {}; dayKeys.forEach(function (d) { daySet[d] = true; });
+  out.bestStreak = bestStreakFromDays_(daySet);
+  out.months = months;
+  if (first) out.first = { date: first.date, spot: spotById[first.spotId] ? spotById[first.spotId].name : '' };
+  Object.keys(bySpot).forEach(function (id) {
+    var sp = spotById[id], b = bySpot[id];
+    if (!sp || !b.attempts) return; // 消したスポットは名前が出せないので除く
+    var x = { name: sp.name, x: Number(sp.x), y: Number(sp.y), makes: b.makes, attempts: b.attempts, pct: pct_(b.makes, b.attempts) };
+    if (!out.favorite || x.attempts > out.favorite.attempts) out.favorite = x;
+    if (x.attempts >= RECAP_SURE_MIN && (!out.sure || x.pct > out.sure.pct)) out.sure = x;
+  });
+  if (out.total > 0) { var lv = getShownLevel_(userId, career); out.level = lv && lv.num ? lv.num : null; }
+  return out;
+}
+/** 大晦日23時の1回だけのトリガーから呼ばれる。時間外に実行しても、2回目に実行しても、何も送らない */
+function sendYearlyRankingPost() {
+  var now = new Date();
+  var t = yearlyPostTarget_(now);
+  var diffMin = (now.getTime() - t.at.getTime()) / 60000;
+  if (diffMin < -5 || diffMin > 240) { Logger.log('大晦日23時ではないので送りません'); return; }
+  var shots = getShots_();
+  var r = computeYearlyRanking_(shots, t.year);
+  if (!r.ranked.length) return;
+  var recipients = yearlyRecipients_(shots);
+  // 送る直前に「送った」印を付ける。途中で止まっても、同じ人に2通届くことがないように
+  var props = PropertiesService.getScriptProperties();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    if (props.getProperty('YEARLY_POST_SENT_' + t.year)) { Logger.log('送信済みなので送りません'); return; }
+    props.setProperty('YEARLY_POST_SENT_' + t.year, now.toISOString());
+  } finally { lock.releaseLock(); }
+  var mine = {};
+  r.ranked.forEach(function (u) { mine[u.userId] = u.attempts; });
+  var text = yearlyRankingText_(r);
+  var failed = [];
+  recipients.forEach(function (m) {
+    var ok = false;
+    try { ok = pushLineMessageTo_(m.userId, yearlyPersonalText_(text, t.year, mine[m.userId] || 0)); } catch (e) { Logger.log('送信失敗: ' + e); }
+    if (!ok) failed.push(m.name);
+  });
+  if (failed.length) Logger.log('送信できなかった人(未フォロー等): ' + failed.join(', '));
+  Logger.log(t.year + '年の年間ランキングを' + recipients.length + '人に送信しました');
+}
+/** 大晦日の23時より前なら、その日の23時に1回だけ動く予約を入れる。何度呼んでも予約は1つ */
+function armYearlyRanking_(now) {
+  var t = yearlyPostTarget_(now);
+  if (dateOf_(now) !== t.year + '-12-31' || now.getTime() >= t.at.getTime()) return false;
+  ScriptApp.getProjectTriggers().forEach(function (tr) {
+    if (tr.getHandlerFunction() === YEARLY_TRIGGER_FN) ScriptApp.deleteTrigger(tr);
+  });
+  ScriptApp.newTrigger(YEARLY_TRIGGER_FN).timeBased().at(t.at).create();
+  return true;
+}
+// 運営の確認用: 送る文面の下書き・宛先の人数・予約の有無を返す(LINEは送らない)。arm: true なら予約も入れる
+function actionYearlyPost_(body) {
+  if (!isHost_(String(body.userId || ''))) throw new Error('この操作はホストのみ可能です');
+  var now = new Date();
+  var t = yearlyPostTarget_(now);
+  var armed = body.arm === true ? armYearlyRanking_(now) : null;
+  var shots = getShots_();
+  var r = computeYearlyRanking_(shots, t.year);
+  return {
+    year: t.year, at: t.at.toISOString(), armedNow: armed,
+    triggers: ScriptApp.getProjectTriggers().map(function (tr) { return tr.getHandlerFunction(); }),
+    sentAt: PropertiesService.getScriptProperties().getProperty('YEARLY_POST_SENT_' + t.year) || null,
+    recipients: yearlyRecipients_(shots).length,
+    preview: yearlyPersonalText_(yearlyRankingText_(r), t.year, 0)
+  };
 }
 
 /** フェス開始の告知を送る。

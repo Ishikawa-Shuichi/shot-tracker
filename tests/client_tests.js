@@ -1114,6 +1114,28 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.ok(/あなたの8月/.test(h()) && /読み込み中/.test(h()), '別の月の数字が残っている');
   });
 
+  // ----- 1年のふりかえり -----
+  const hiddenRecap = (c) => { c.run('syncRecapCard()'); return c.el('recapBtn').classList.contains('hidden'); };
+  await test('1年のふりかえり: 入口は年末年始の運営だけ。1月は前の年、それ以外の時期は出ない', async () => {
+    const c = await boot({ userId: TESTER });
+    assert.deepStrictEqual(['2026-12-19', '2026-12-20', '2026-12-31', '2027-01-01', '2027-01-31', '2027-02-01'].map((d) => c.run('recapYear("' + d + '")')), [null, 2026, 2026, 2026, 2026, null]);
+    c.run('todayStr = function(){ return "2027-01-03"; }'); assert.ok(!hiddenRecap(c)); assert.strictEqual(c.el('recapTitle').textContent, '2026年のふりかえり');
+    c.run('todayStr = function(){ return "2026-11-03"; }'); assert.ok(hiddenRecap(c));
+    const other = await boot({}); other.run('todayStr = function(){ return "2026-12-31"; }'); assert.ok(hiddenRecap(other), '運営以外に出ている');
+  });
+  await test('1年のふりかえり: 押すと自分の分だけを1回取りに行って再生する。記録なし・通信失敗では再生せず、また押せる', async () => {
+    const c = await boot({ userId: TESTER }); c.run('todayStr = function(){ return "2026-12-31"; }');
+    const played = []; c.ctx.ShotRecap = { play: (d, o) => played.push([d.total, o.name]) };
+    c.handlers.getYearRecap = () => ({ total: 120 });
+    c.reset(); await Promise.all([c.fire('recapBtn'), c.fire('recapBtn')]);
+    const sent = c.calls.filter((x) => x.action === 'getYearRecap');
+    assert.strictEqual(sent.length, 1, '連打で2回取りに行った'); assert.deepStrictEqual([sent[0].body.userId, sent[0].body.year], [TESTER, 2026]);
+    assert.strictEqual(played.length, 1); assert.strictEqual(played[0][0], 120);
+    c.handlers.getYearRecap = () => ({ total: 0 }); await c.fire('recapBtn');
+    c.handlers.getYearRecap = () => { throw { app: 'x' }; }; await c.fire('recapBtn');
+    assert.strictEqual(played.length, 1); assert.strictEqual(c.el('recapBtn').disabled, false); assert.ok(c.el('toast').textContent.includes('開けません'));
+  });
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();

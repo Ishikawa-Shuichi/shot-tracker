@@ -2946,6 +2946,15 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
   .goal-pop{animation:goalPop .5s ease;}
   .center{text-align:center;}
   .hidden{display:none;}
+  /* 1年のふりかえりの入口。どの着せ替えでも同じロゴの色(黄×黒×オレンジ)で出す */
+  #recapBtn{width:100%; margin:10px 0 0; padding:12px 14px; min-height:64px; border:0; border-radius:14px; background:#FFD400; color:#0B0C0F; text-align:left; box-shadow:none; text-shadow:none; clip-path:none;}
+  #recapBtn:not(.hidden){display:flex; align-items:center; gap:12px;}
+  #recapBtn .recap-play{flex:none; width:40px; height:40px; border-radius:50%; background:#FF5A1F; position:relative;}
+  #recapBtn .recap-play::after{content:''; position:absolute; left:15px; top:11px; border-left:14px solid #0B0C0F; border-top:9px solid transparent; border-bottom:9px solid transparent;}
+  #recapBtn .recap-txt{min-width:0; display:block;}
+  #recapBtn b{display:block; font-size:17px; line-height:1.35; color:#0B0C0F;}
+  #recapBtn small{display:block; font-size:12px; line-height:1.4; color:#3A3416;}
+  #recapBtn[disabled]{opacity:.7;}
   /* ===== 新しい画面の配置(試し中・data-layout="v2" の時だけ) =====
      開いたらすぐコートが見えるように、レベルとフェスを細い帯にし、入力は「入った数を直接押す」にする。
      色・枠・角の形は着せ替えの変数だけを使い、ここでは並びと大きさだけを変える */
@@ -3136,6 +3145,8 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
         <span class="muted" id="levelMeterPct" style="font-size:12px"></span>
       </div>
     </div>
+    <!-- 1年のふりかえり(動画風の全画面再生)の入口。年末年始だけ・いまは運営だけに出す(syncRecapCard)。中身は assets/recap.js -->
+    <button type="button" class="hidden" id="recapBtn"><span class="recap-play" aria-hidden="true"></span><span class="recap-txt"><b id="recapTitle">1年のふりかえり</b><small id="recapSub">あなたの1年を動画で見る</small></span></button>
     <!-- 初回案内: まだ1本も記録していない人にだけ出す(最初の1記録をその場で終えてもらうため)。記録が1件できたら消える -->
     <div class="card hidden" id="firstRunCard" style="border-color:var(--accent)">
       <div class="row"><b class="grow">🏀 はじめまして！まずは1回だけ記録してみよう</b></div>
@@ -3601,7 +3612,7 @@ var LIFF_ID = '2010830232-G909qxQO';          // LINE Developers の LIFF ID
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbzPTkVAbbZZqNdctGd8bi-GVE2MGaTbhLpmOQCqHZ2vyjO4q3ngSM96mB2jZoFmPFpw/exec';          // GASウェブアプリの /exec URL
 var API_TOKEN = '';                           // GAS側 API_TOKEN と一致(未使用なら空)
 // 画面側の版。利用状況の記録に載せて「選手の端末が新しい版を使っているか」を確かめる(GitHub Pagesは反映に時間がかかるため)
-var APP_VERSION = '2026-12-28d';
+var APP_VERSION = '2026-12-31a';
 // 初めて開いた端末(前回の控えが無い)でも、サーバーの返事を待たずに記録を始められるように内蔵している共通スポット。
 // 2026-10-08に本番から読み取った値。サーバーの返事が届いたら本物に置き換わる。
 // スポットを追加・削除しても壊れはしない(サーバーは見つからないIDを名前で今のスポットに付け替える)が、ずれたら更新する
@@ -4142,6 +4153,7 @@ function applyBootData(d, fromCache){
   state.spots = d.spots;
   syncSkinAccess();
   syncLayoutAccess();
+  syncRecapCard();
   state.isHost = !!d.isHost;
   state.canProxy = !!d.isHost || !!d.canProxy; // 他の人の記録を追加できるか(ホスト+代理記録だけできる人)
   if(d.displayNameOverride && state.user.userId){
@@ -5959,6 +5971,47 @@ function firstRunSpot(){
     .sort(function(a,b){ return (a.order||0) - (b.order||0); });
   return shared.filter(function(s){ return s.name === 'フリースロー'; })[0] || shared[0] || null;
 }
+// ===== 1年のふりかえり(動画風) =====
+// 運営が試してから全員に出す。全員に出す時は RECAP_FOR_ALL を true にする
+var RECAP_FOR_ALL = false;
+// 見せる期間(12/20〜1/31)なら、ふりかえる年を返す。1月は前の年
+function recapYear(today){
+  var y = Number(today.slice(0, 4)), md = today.slice(5);
+  return md >= '12-20' ? y : md <= '01-31' ? y - 1 : null;
+}
+function syncRecapCard(){
+  var y = recapYear(todayStr()), on = !!y && !!state.user.userId && (RECAP_FOR_ALL || skinIsTester());
+  document.getElementById('recapBtn').classList.toggle('hidden', !on);
+  if(on) document.getElementById('recapTitle').textContent = y + '年のふりかえり';
+}
+// 再生用のファイルは押した時に初めて読み込む(見ない人の起動を遅くしないため)
+function loadRecapPlayer(){
+  if(window.ShotRecap) return Promise.resolve();
+  return new Promise(function(ok, ng){
+    var s = document.createElement('script');
+    s.src = 'assets/recap.js?v=' + APP_VERSION;
+    s.onload = function(){ window.ShotRecap ? ok() : ng(new Error('再生の準備に失敗しました')); };
+    s.onerror = function(){ s.remove(); ng(new Error('通信できませんでした。電波のよい所でもう一度お試しください')); };
+    document.head.appendChild(s);
+  });
+}
+async function openRecap(){
+  var btn = document.getElementById('recapBtn'), sub = document.getElementById('recapSub');
+  if(btn.disabled) return;
+  // 音は「押した瞬間」に用意しないとスマホで鳴らない。用意できなければ音なしで再生する
+  var audio = null;
+  try{ var AC = window.AudioContext || window.webkitAudioContext; if(AC){ audio = new AC(); if(audio.resume) audio.resume().catch(function(){}); } }catch(e){ audio = null; }
+  var played = false;
+  btn.disabled = true; sub.textContent = '準備しています…';
+  try{
+    var got = await Promise.all([api('getYearRecap', { userId: state.user.userId, year: recapYear(todayStr()) }), loadRecapPlayer()]);
+    if(!got[0].total) toast('この年の記録がまだありません。1本打つと見られます', 3500);
+    else { window.ShotRecap.play(got[0], { name: state.user.displayName, audio: audio }); played = true; }
+  }catch(e){ toast('ふりかえりを開けませんでした: ' + e.message, 3500); }
+  if(!played && audio) try{ audio.close(); }catch(e){}
+  btn.disabled = false; sub.textContent = 'あなたの1年を動画で見る';
+}
+document.getElementById('recapBtn').addEventListener('click', openRecap);
 function renderFirstRunCard(){
   var card = document.getElementById('firstRunCard');
   var sp = isFirstRun() ? firstRunSpot() : null;
