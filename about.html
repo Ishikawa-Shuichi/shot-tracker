@@ -3,143 +3,296 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>シュートログとは</title>
+<title>シュートログ｜シュート練習の記録アプリ</title>
+<meta name="description" content="コートの場所をタップして、打った本数を残すだけ。チームで続ける、バスケットボールのシュート練習の記録アプリです。">
+<meta name="theme-color" content="#FFD503">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="シュートログ">
+<meta property="og:title" content="シュートログ｜シュート練習の記録アプリ">
+<meta property="og:description" content="コートの場所をタップして、打った本数を残すだけ。チームで続けるシュート練習の記録アプリです。">
+<meta property="og:url" content="https://ishikawa-shuichi.github.io/shot-tracker/about.html">
+<meta property="og:image" content="https://ishikawa-shuichi.github.io/shot-tracker/assets/ogp-logo-20261229.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon-192.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
-  :root{
-    --bg:#0f1216; --card:#191f26; --card2:#222a33; --line:#2c3540;
-    --fg:#eef2f6; --muted:#9aa7b4; --accent:#ff7a1a; --accent2:#3aa0ff;
-    --gold:#f5c518;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0; padding:0;}
-  body{
-    background:var(--bg); color:var(--fg);
-    font-family:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN',sans-serif;
-    font-size:16px; line-height:1.9;
-  }
-  h1,h2{font-family:'Zen Maru Gothic','Zen Kaku Gothic New',sans-serif; line-height:1.4; text-wrap:balance; margin:0;}
-  .wrap{max-width:560px; margin:0 auto; padding:0 22px;}
+:root{color-scheme:light;--y:#FFD503;--k:#0A0C0F;--o:#FF5A1F;--w:#fff;--num:'Archivo','Arial Black','Hiragino Kaku Gothic ProN',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--y);color:var(--k);font:500 17px/1.8 'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
+p{text-wrap:pretty}
+h1,h2,h3{font-weight:900;line-height:1.25;text-wrap:balance;word-break:auto-phrase}
+h1{font-size:clamp(36px,5.4vw,60px)}
+h2{font-size:clamp(30px,4.2vw,46px)}
+h3{font-size:22px}
+a{color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid var(--o);outline-offset:3px}
+.band{padding:clamp(56px,8vw,104px) max(5vw,20px)}
+.in{max-width:1120px;margin:0 auto}
+.dark{background:var(--k);color:var(--w)}
+.white{background:var(--w)}
+.num{font-family:var(--num);font-stretch:125%;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 
-  /* ヒーロー */
-  .hero{padding:64px 0 40px; text-align:center;}
-  .hero .ball{font-size:44px; display:inline-block; animation:bounce 2.4s ease-in-out infinite;}
-  @keyframes bounce{0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)}}
-  .hero h1{font-size:2.5rem; font-weight:900; letter-spacing:.04em; margin-top:6px;}
-  .hero .team{color:var(--muted); font-size:.95rem; margin-top:8px; letter-spacing:.06em;}
-  .hero .lead{margin-top:26px; font-size:1.15rem; font-weight:700; line-height:2;}
-  .hero .lead b{color:var(--accent);}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px max(5vw,20px)}
+.top svg{width:92px;height:auto;display:block}
+.top nav{display:flex;gap:clamp(14px,3vw,32px);font-weight:700;font-size:16px}
+.top nav a{text-decoration:none;padding:10px 0}
+.top nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 
-  /* セクション共通 */
-  section{padding:36px 0;}
-  section .num{display:inline-block; background:var(--accent); color:#1a0e04; font-weight:900;
-    font-size:.8rem; padding:3px 12px; border-radius:999px; letter-spacing:.08em; margin-bottom:12px;}
-  section h2{font-size:1.5rem; font-weight:900; margin-bottom:14px;}
-  section p{margin:0 0 10px; max-width:34em;}
-  section .sub{color:var(--muted); font-size:.92rem;}
-  .divider{border:none; border-top:1px solid var(--line); margin:0;}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(8px,2vw,28px) max(5vw,20px) clamp(48px,6vw,88px);max-width:1260px;margin:0 auto}
+.hero p{margin-top:20px;max-width:27em}
+.court{position:relative;max-width:560px;width:100%;justify-self:center}
+.court canvas{display:block;width:100%;aspect-ratio:1/1;touch-action:manipulation;cursor:pointer}
+.score{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px;border-top:5px solid var(--k);padding-top:10px;font-weight:700}
+.score .num{font-size:44px}
 
-  /* 実際の画面写真: 小さくて読めなくなるので横並びにせず1枚ずつ大きく縦に積む */
-  .photos{display:flex; flex-direction:column; gap:22px; margin-top:22px;}
-  .photos .ph{max-width:340px; margin:0 auto;}
-  .photos img{display:block; width:100%; border-radius:18px; border:1px solid var(--line);
-    box-shadow:0 18px 44px -18px rgba(0,0,0,.6);}
-  .photos .ph .cap{text-align:center; color:var(--muted); font-size:.78rem; margin-top:8px;}
-  .shot-note{text-align:center; color:var(--muted); font-size:.72rem; margin-top:10px;}
-  .flame{color:var(--accent);}
 
-  /* はじめかた */
-  .steps{margin-top:16px;}
-  .step{display:flex; gap:14px; align-items:flex-start; margin-bottom:16px;}
-  .step .n{flex-shrink:0; width:30px; height:30px; border-radius:50%; background:var(--accent); color:#1a0e04;
-    font-weight:900; display:flex; align-items:center; justify-content:center; font-size:.9rem;}
-  .step p{margin:2px 0 0;}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.phone{width:min(320px,82%);justify-self:center;margin:0 auto;border:10px solid var(--k);border-radius:40px;overflow:hidden;background:var(--k)}
+.phone img{border-radius:30px}
+.dark .phone{border-color:#2a2f36}
+.steps{list-style:none;display:grid;gap:26px;margin-top:32px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:start}
+.steps li::before{content:counter(s);font:900 34px/56px var(--num);font-stretch:125%;text-align:center;background:var(--k);color:var(--y);width:56px;height:56px}
+.txt p{margin-top:16px;max-width:30em}
+.note{font-size:14px;margin-top:14px;text-align:center}
 
-  footer{padding:36px 0 56px; text-align:center; color:var(--muted); font-size:.8rem;}
+.team{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(36px,6vw,88px);margin-top:44px;align-items:start}
+.rank{display:grid;gap:12px;margin-top:18px}
+.rank div{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;align-items:center;font-weight:700}
+.rank i{display:flex;align-items:center;justify-content:flex-end;height:44px;background:var(--k);color:var(--w);font-style:normal;padding-right:12px;font-size:19px}
+.rank div:first-child i{background:var(--o)}
+.meter{margin-top:22px}
+.meter .bar{height:44px;background:rgba(10,12,15,.14);position:relative}
+.meter .bar b{position:absolute;inset:0 26% 0 0;background:var(--o)}
+.meter .bar i{position:absolute;top:0;bottom:0;width:4px;background:var(--y)}
+.meter ol{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px;font-size:17px;text-align:right}
+.team p{margin-top:12px}
+
+.keep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:44px}
+.keep .num{font-size:64px;color:var(--y);display:block;margin-bottom:14px}
+.keep p{margin-top:8px}
+
+.movie{background:var(--o)}
+.play{display:inline-flex;align-items:center;gap:14px;margin-top:28px;min-height:64px;padding:14px 28px 14px 22px;border:0;background:var(--k);color:var(--w);font:900 20px/1.3 'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN',sans-serif;cursor:pointer;text-align:left}
+.play svg{width:24px;height:24px;flex:none;fill:var(--y)}
+.play:hover{background:#23272e}.poster:hover span{background:var(--w)}
+.play:focus-visible,.poster:focus-visible{outline-color:var(--k)}
+.movie .msg{font-size:15px;margin-top:12px}
+.poster{position:relative;display:block;width:min(320px,82%);margin:0 auto;padding:0;border:10px solid var(--k);border-radius:40px;overflow:hidden;background:var(--k);cursor:pointer}
+.poster img{border-radius:30px;width:100%}
+.poster span{position:absolute;left:50%;top:78%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:var(--y);border:7px solid var(--k);display:grid;place-items:center}
+.poster svg{width:42px;height:42px;fill:var(--k)}
+#shotRecap .rc-end span{display:none}
+
+.faq{margin-top:32px;border-top:3px solid var(--k)}
+.faq details{border-bottom:3px solid var(--k)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;font-weight:900;font-size:19px;padding:20px 0;line-height:1.5}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:18px;height:18px;border-radius:50%;background:var(--o)}
+.faq details[open] summary::after{background:var(--k)}
+.faq details p{padding:0 0 24px;max-width:38em}
+
+.start{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.start svg{width:clamp(180px,26vw,330px);height:auto}
+.start p{margin-top:18px;max-width:30em}
+footer{font-size:14px;padding:22px max(5vw,20px);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;background:var(--k);color:var(--w)}
+footer a{padding:6px 0}
+
+@media(max-width:760px){
+ .hero,.two,.team,.keep,.start{grid-template-columns:minmax(0,1fr)}
+ .hero{gap:28px}
+ .top nav a:nth-child(2){display:none}
+ .two.flip .phone-wrap{order:2}
+ .keep{gap:40px}
+ .court{max-width:460px}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 328 214"><path d="M0 0L36 8V34L0 26ZM0 34L36 42V67L0 59ZM0 72H40L67 0H100L62 100H0Z"/><path transform="translate(114 0)" d="M4 30H80V74H100V100H0V74H50V56H4Z"/><path transform="translate(228 0)" d="M0 37H100V66H0Z"/><path transform="translate(0 114)" d="M0 0H33V26L100 47V82L33 60V100H0Z"/><path transform="translate(114 114)" d="M0 0H100V100H0Z"/><path transform="translate(228 114)" d="M20 0H100V29L63 100H11L60 29H42L31.3 64H.3ZM60 -27H76V-6H60ZM84 -27H100V-6H84Z"/><circle cx="164" cy="164" r="30" fill="#FF5A1F"/></symbol></svg>
 
-<div class="wrap">
+<header class="top">
+  <svg role="img" aria-label="シュートログ" viewBox="0 0 328 214"><use href="#logo"/></svg>
+  <nav aria-label="ページ内"><a href="#how">使い方</a><a href="#movie">動画</a><a href="#faq">質問</a></nav>
+</header>
 
-  <header class="hero">
-    <span class="ball">🏀</span>
-    <h1>シュートログ</h1>
-    <div class="team">山梨アイセブンの シュート練習記録アプリ</div>
-    <p class="lead">打った本数を、記録するだけ。<br>きみの成長が、<b>ぜんぶ残る</b>。</p>
-  </header>
+<main>
+<section class="hero">
+  <div>
+    <h1>打った1本が、ぜんぶ残る。</h1>
+    <p>シュートログは、バスケットボールのシュート練習を記録するアプリです。コートの場所をタップして、本数を入れるだけ。一人の練習が、チームのみんなとつながります。</p>
+  </div>
+  <div class="court">
+    <canvas id="court" role="img" aria-label="バスケットコート。場所をタップするとシュートが飛びます"></canvas>
+    <div class="score"><span id="hint">コートの丸をタップしてみて</span><span><span class="num" id="count">0</span> 本</span></div>
+  </div>
+</section>
 
-  <hr class="divider">
-
-  <section>
-    <span class="num">できること 1</span>
-    <h2>5秒で記録できる</h2>
-    <p>コートの上のスポットをタップして、打った本数と入った本数を入れるだけ。練習の合間にすぐ終わります。</p>
-    <p class="sub">体育館の電波が弱くても大丈夫。あとから自動で送信されるので、記録は消えません。</p>
-    <p class="sub">チーム共通のスポットのほかに、じぶんだけの「マイスポット」も追加できます。すきな場所・すきな練習を、じぶん専用に記録できます。</p>
-    <div class="photos">
-      <div class="ph"><img src="assets/S__20291587_0.jpg" alt="共通スポットのコート画面"><div class="cap">実際の画面: チーム共通のコート</div></div>
-      <div class="ph"><img src="assets/S__20291588_0.jpg" alt="マイスポットのコート画面"><div class="cap">実際の画面: マイスポットの例</div></div>
+<section class="band white" id="how">
+  <div class="in two">
+    <div class="txt">
+      <h2>記録は、練習の合間に終わる</h2>
+      <ol class="steps">
+        <li><div><h3>打った場所をタップ</h3><p>コーナー、ウイング、トップ、フリースロー。自分だけの練習場所も足せます。</p></div></li>
+        <li><div><h3>打った数と入った数を入れる</h3><p>10本ずつでも、100本まとめてでも大丈夫です。</p></div></li>
+        <li><div><h3>保存する</h3><p>体育館の電波が弱い時は、スマホに残しておいて、つながったら自動で送ります。</p></div></li>
+      </ol>
     </div>
-  </section>
+    <div class="phone-wrap"><div class="phone"><img src="assets/about-record.jpg" width="780" height="1600" alt="記録の画面。コートの上に、場所ごとの丸いボタンが並んでいる"></div><p class="note">実際の画面です。名前と数字は見本です。</p></div>
+  </div>
+</section>
 
-  <hr class="divider">
-
-  <section>
-    <span class="num">できること 2</span>
-    <h2>じぶんの成長が見える</h2>
-    <p>スポットごとの確率が自動で計算されます。月・週・日のグラフで、前のじぶんとくらべられます。</p>
-    <p class="sub">週の目標本数を決めて、達成をめざすこともできます。</p>
-    <div class="photos">
-      <div class="ph"><img src="assets/S__20291589_0.jpg" alt="スポットごとのスタッツ画面"><div class="cap">実際の画面: スポットごとの確率</div></div>
-      <div class="ph"><img src="assets/S__20291590_0.jpg" alt="確率の推移グラフ画面"><div class="cap">実際の画面: 確率の推移グラフ</div></div>
+<section class="band">
+  <div class="in two flip">
+    <div class="phone-wrap"><div class="phone"><img src="assets/about-my.jpg" width="780" height="1600" loading="lazy" alt="成績の画面。場所ごとの本数が棒グラフで並んでいる"></div><p class="note">名前と数字は見本です。</p></div>
+    <div class="txt">
+      <h2>前の自分と、くらべられる</h2>
+      <p>どこから何本打って、何本入ったか。月・週・日ごとに自動でまとまります。グラフにすると、先月の自分との差がひと目で分かります。</p>
+      <p>週の目標本数を決めておくと、あと何本かも出ます。</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <hr class="divider">
-
-  <section>
-    <span class="num">できること 3</span>
-    <h2>チームで楽しめる</h2>
-    <p>本数ランキングと、連続で練習した日数<span class="flame">🔥</span>がみんなに見えます。たくさん打った人が、ちゃんとすごいと言われるアプリです。</p>
-    <p class="sub">確率のランキングは、じぶんの順位と1位の人だけが見えます。まわりと比べすぎず、じぶんの成長に集中できます。</p>
-    <p class="sub">仲間の連続記録が見えると、「今日はおれも打とう」って気持ちになります。</p>
-    <div class="photos">
-      <div class="ph"><img src="assets/S__20291592_0.jpg" alt="シュート本数ランキング画面"><div class="cap">実際の画面: 本数ランキング</div></div>
-      <div class="ph"><img src="assets/S__20291591_0.jpg" alt="連続シューティング中の仲間一覧画面"><div class="cap">実際の画面: 連続記録</div></div>
+<section class="band white" id="team">
+  <div class="in">
+    <h2>一人で打っても、チームで進む</h2>
+    <div class="team">
+      <div>
+        <h3>くらべるのは、入った確率より打った本数</h3>
+        <p>本数のランキングは全員に見えます。確率の順位が見えるのは、自分と1位の人だけ。まだ入らない人も、たくさん打てば上に行けます。</p>
+        <div class="rank" id="rank"></div>
+        <p class="note" style="text-align:left">名前と数字は見本です。</p>
+      </div>
+      <div>
+        <h3>月の終わりは、シュートフェス</h3>
+        <p>みんなの本数を足して、チームの目標をめざす1週間です。1人の10本が、そのままチームの10本になります。</p>
+        <div class="meter"><div class="bar"><b></b><i style="left:33.3%"></i><i style="left:66.6%"></i></div><ol class="num"><li>1,000</li><li>2,000</li><li>3,000</li></ol></div>
+      </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <hr class="divider">
-
-  <section>
-    <span class="num">毎月のイベント</span>
-    <h2>🎉 シュートフェス</h2>
-    <p>毎月さいごの1週間は「シュートフェス」。チーム全員の打った本数を合計して、みんなで目標達成をめざします。</p>
-    <p class="sub">1人の1本が、そのままチームの1本に。じぶんの練習がチームの力になります。</p>
-    <div class="photos">
-      <div class="ph" style="max-width:480px"><img src="assets/S__20291593_0.jpg" alt="シュートフェスの進み具合メーター画面"><div class="cap">実際の画面: 8月のシュートフェス(全段階達成！)</div></div>
+<section class="band dark">
+  <div class="in">
+    <h2>明日も打ちたくなる</h2>
+    <div class="keep">
+      <div><span class="num">Lv.14</span><h3>レベルが上がる</h3><p>約50本打つごとに、1つ上がります。</p></div>
+      <div><span class="num">34</span><h3>種類のトロフィー</h3><p>通算の本数や、続けた日数でもらえます。</p></div>
+      <div><span class="num">3</span><h3>日連続、が見える</h3><p>自分も仲間も、何日続けて打っているかが分かります。</p></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <hr class="divider">
-
-  <section>
-    <span class="num">はじめかた</span>
-    <h2>はじめかたは3ステップ</h2>
-    <div class="steps">
-      <div class="step"><span class="n">1</span><p>しゅーちゃんからシュートログのLINEをゲット</p></div>
-      <div class="step"><span class="n">2</span><p>トークに届くリンクからアプリを開く</p></div>
-      <div class="step"><span class="n">3</span><p>そのまま記録スタート</p></div>
+<section class="band movie" id="movie">
+  <div class="in two">
+    <div class="txt">
+      <h2>1年の練習が、1本の動画になる</h2>
+      <p>打った本数、ボールを持った日、はじまりの1本。ためた記録から、一人ひとりの動画が自動でできます。</p>
+      <p>これは、アプリを作った柊一の2026年です。本人の記録を、そのまま使っています。</p>
+      <button type="button" class="play" id="play2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg><span>柊一の2026年を見る</span></button>
+      <p class="msg" id="movieMsg" role="status">約40秒。音が出ます。</p>
     </div>
-  </section>
+    <button type="button" class="poster" id="play1" aria-label="柊一の2026年の動画を再生する"><img src="assets/about-movie.jpg" width="720" height="1280" loading="lazy" alt=""><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3L21 12L7 21Z"/></svg></span></button>
+  </div>
+</section>
 
-  <footer>
-    シュートログ — 山梨アイセブンが自分たちのために作った練習記録アプリ
-  </footer>
+<section class="band white" id="faq">
+  <div class="in">
+    <h2>よくある質問</h2>
+    <div class="faq">
+      <details open><summary>だれが使えますか？</summary><p>いまは、招待した人に使ってもらっています。使ってみたい方は、このページを教えてくれた人に声をかけてください。</p></details>
+      <details><summary>インストールは必要ですか？</summary><p>いりません。LINEから開いて、そのまま使えます。</p></details>
+      <details><summary>スマホを持っていない子は？</summary><p>運営が代わりに記録できます。</p></details>
+      <details><summary>どんな情報を使いますか？</summary><p>LINEの表示名とユーザーID、練習の記録、アプリの利用状況（開いた日時や通信にかかった時間）です。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p></details>
+    </div>
+  </div>
+</section>
 
-</div>
+<section class="band">
+  <div class="in start">
+    <div><h2>あなたのチームでも</h2><p>いろいろなチームで使えるように、準備を進めています。気になる方は、このページを教えてくれた人に声をかけてください。</p><p>もう使っている方は、いつものLINEから開けます。</p></div>
+    <svg viewBox="0 0 328 214" aria-hidden="true"><use href="#logo"/></svg>
+  </div>
+</section>
+</main>
+<footer><span>シュートログ</span><a href="privacy.html">プライバシーポリシー</a></footer>
+
+<script>
+{
+  // ふりかえり動画。アプリと同じ再生のしくみを、押した人にだけ読み込む。確率や成功数はこのページに入れない
+  const DATA = {"year":2026,"total":4717,"days":[{"date":"2026-07-25","attempts":0},{"date":"2026-08-04","attempts":0},{"date":"2026-08-07","attempts":0},{"date":"2026-08-08","attempts":0},{"date":"2026-08-09","attempts":0},{"date":"2026-08-14","attempts":0},{"date":"2026-08-16","attempts":0},{"date":"2026-08-22","attempts":0},{"date":"2026-08-23","attempts":0},{"date":"2026-08-24","attempts":0},{"date":"2026-08-25","attempts":0},{"date":"2026-08-26","attempts":0},{"date":"2026-08-28","attempts":0},{"date":"2026-08-29","attempts":0},{"date":"2026-08-30","attempts":0},{"date":"2026-08-31","attempts":0},{"date":"2026-09-04","attempts":0},{"date":"2026-09-05","attempts":0},{"date":"2026-09-13","attempts":0},{"date":"2026-09-15","attempts":0},{"date":"2026-09-21","attempts":0},{"date":"2026-09-23","attempts":0},{"date":"2026-09-27","attempts":0},{"date":"2026-09-29","attempts":0},{"date":"2026-10-03","attempts":0},{"date":"2026-10-04","attempts":0},{"date":"2026-10-06","attempts":0},{"date":"2026-10-07","attempts":0},{"date":"2026-10-10","attempts":0},{"date":"2026-10-16","attempts":0},{"date":"2026-10-19","attempts":0},{"date":"2026-10-21","attempts":0},{"date":"2026-10-24","attempts":0},{"date":"2026-11-01","attempts":0},{"date":"2026-11-13","attempts":0},{"date":"2026-11-20","attempts":0},{"date":"2026-11-23","attempts":0},{"date":"2026-11-25","attempts":262},{"date":"2026-11-27","attempts":0},{"date":"2026-11-28","attempts":0},{"date":"2026-11-29","attempts":0},{"date":"2026-11-30","attempts":0},{"date":"2026-12-01","attempts":0},{"date":"2026-12-02","attempts":0},{"date":"2026-12-04","attempts":0},{"date":"2026-12-05","attempts":0},{"date":"2026-12-06","attempts":0},{"date":"2026-12-09","attempts":0},{"date":"2026-12-11","attempts":0},{"date":"2026-12-12","attempts":0},{"date":"2026-12-18","attempts":0},{"date":"2026-12-19","attempts":0},{"date":"2026-12-21","attempts":0},{"date":"2026-12-23","attempts":0},{"date":"2026-12-25","attempts":0},{"date":"2026-12-27","attempts":0}],"bestStreak":6,"months":[0,0,0,0,0,0,170,1277,593,581,956,1140],"first":{"date":"2026-07-25","spot":"右コーナー"},"favorite":{"name":"フリースロー","x":50,"y":42,"attempts":1648},"team":{"total":4717,"people":1},"level":95};
+  const msg = document.getElementById('movieMsg'), first = msg.textContent, btns = [document.getElementById('play1'), document.getElementById('play2')];
+  let ready = null, open = false;
+  const load = () => ready || (ready = new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'assets/recap.js?v=20261231c'; s.onload = () => ok(); s.onerror = () => { s.remove(); ready = null; ng(new Error('load')); }; document.head.appendChild(s); }));
+  btns.forEach(b => b.addEventListener('click', async () => {
+    if (open) return; open = true;
+    let audio = null; const AC = window.AudioContext || window.webkitAudioContext;
+    try { if (AC) { audio = new AC(); if (audio.resume) audio.resume().catch(() => {}); } } catch (e) { audio = null; } // 音は、押した瞬間に用意しないと鳴らせない
+    if (!window.ShotRecap) msg.textContent = '準備しています…';
+    try {
+      await load();
+      msg.textContent = first; document.documentElement.style.overflow = 'hidden';
+      window.ShotRecap.play(JSON.parse(JSON.stringify(DATA)), { name: '柊一', audio, onClose() { open = false; document.documentElement.style.overflow = ''; b.focus({ preventScroll: true }); } });
+    } catch (e) { open = false; document.documentElement.style.overflow = ''; if (audio) try { audio.close(); } catch (x) {} msg.textContent = '動画を読み込めませんでした。電波のよい所で、もう一度押してください。'; }
+  }));
+}
+{
+  const max = 420, data = [['ハルト', 420], ['ソラ', 360], ['ユイ', 290], ['レン', 180]];
+  document.getElementById('rank').innerHTML = data.map(([n, v]) => `<div><span>${n}</span><i class="num" style="width:${v / max * 100}%">${v}</i></div>`).join('');
+}
+{
+  // コートのお試し。場所はアプリの共通スポットと同じ。数えるだけで、どこにも送らない
+  const cv = document.getElementById('court'), c = cv.getContext('2d'), K = '#0A0C0F', O = '#FF5A1F', Y = '#FFD503', TAU = Math.PI * 2;
+  const SPOTS = [[7, 16], [13, 47], [34, 68], [50, 79], [66, 68], [87, 47], [93, 16], [50, 47]], HOOP = [50, 14];
+  const count = document.getElementById('count'), hint = document.getElementById('hint'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, shots = [], trails = [], n = 0, auto = !still, last = 0, turn = 2, pop = 0, raf = 0, seen = true;
+  const p = v => v / 100 * W;
+  function size() { const r = cv.clientWidth, d = Math.min(3, devicePixelRatio || 1); W = r; cv.width = cv.height = Math.round(r * d); c.setTransform(d, 0, 0, d, 0, 0); draw(performance.now()); }
+  function ball(x, y, r, a) {
+    c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fillStyle = O; c.fill(); c.clip(); c.strokeStyle = K; c.lineWidth = r * .09; c.beginPath();
+    c.moveTo(0, -r); c.lineTo(0, r); c.moveTo(-r, 0); c.lineTo(r, 0); c.moveTo(-r * .7, -r * .74); c.quadraticCurveTo(-r * .08, 0, -r * .7, r * .74); c.moveTo(r * .7, -r * .74); c.quadraticCurveTo(r * .08, 0, r * .7, r * .74); c.stroke(); c.restore();
+  }
+  // 弓なりの道。中央の場所は少し横へふくらませる
+  function at(s, t) { const [x, y] = SPOTS[s], bend = x === 50 ? 14 : (x < 50 ? -6 : 6), mx = (x + HOOP[0]) / 2 + bend, my = Math.min(y, HOOP[1]) - 4 + (y - HOOP[1]) * .25, u = 1 - t; return [u * u * x + 2 * u * t * mx + t * t * HOOP[0], u * u * y + 2 * u * t * my + t * t * HOOP[1]]; }
+  function path(s, to, w, col) { c.beginPath(); for (let i = 0; i <= 24; i++) { const [x, y] = at(s, to * i / 24); i ? c.lineTo(p(x), p(y)) : c.moveTo(p(x), p(y)); } c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
+  function draw(now) {
+    c.clearRect(0, 0, W, W); c.lineCap = 'butt'; c.strokeStyle = K; c.lineWidth = Math.max(3, W * .009);
+    c.fillStyle = '#FFE24D'; c.fillRect(p(35), p(4), p(30), p(43));
+    c.strokeRect(p(1), p(4), p(98), p(94)); c.strokeRect(p(35), p(4), p(30), p(43));
+    c.beginPath(); c.arc(p(50), p(47), p(12), 0, TAU); c.stroke();
+    c.beginPath(); c.moveTo(p(7), p(4)); c.lineTo(p(7), p(26)); c.bezierCurveTo(p(13), p(97), p(87), p(97), p(93), p(26)); c.lineTo(p(93), p(4)); c.stroke();
+    trails.forEach(t => path(t, 1, Math.max(1.5, W * .005), 'rgba(255,90,31,.55)'));
+    c.fillStyle = K; c.fillRect(p(42), p(8), p(16), p(1.4));
+    const k = Math.max(0, 1 - (now - pop) / 350); c.strokeStyle = O; c.lineWidth = Math.max(4, W * .013); c.beginPath(); c.arc(p(50), p(14), p(3.6 + k * 2.4), 0, TAU); c.stroke();
+    SPOTS.forEach(([x, y]) => { c.beginPath(); c.arc(p(x), p(y), p(5.6), 0, TAU); c.fillStyle = K; c.fill(); c.beginPath(); c.arc(p(x), p(y), p(2), 0, TAU); c.fillStyle = Y; c.fill(); });
+    shots.forEach(s => { const t = Math.min(1, (now - s.t0) / 800), [x, y] = at(s.i, t); path(s.i, t, Math.max(2, W * .008), O); ball(p(x), p(y), p(5 - 1.6 * t + 2.4 * Math.sin(Math.PI * t)), t * 7); });
+  }
+  function score(i) { trails.push(i); if (trails.length > 60) trails.shift(); n++; count.textContent = n; pop = performance.now(); }
+  function shoot(i) { if (still) { score(i); draw(performance.now()); return; } shots.push({ i, t0: performance.now() }); run(); }
+  function tick(now) {
+    raf = 0;
+    shots = shots.filter(s => { if (now - s.t0 >= 800) { score(s.i); return false; } return true; });
+    if (auto && now - last > 1700 && n < 24) { last = now; shots.push({ i: turn = (turn + 3) % SPOTS.length, t0: now }); }
+    draw(now); if (seen && (shots.length || now - pop < 400 || (auto && n < 24))) run();
+  }
+  function run() { if (!raf) raf = requestAnimationFrame(tick); }
+  cv.addEventListener('pointerdown', e => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+    let b = 0, bd = 1e9; SPOTS.forEach((s, i) => { const d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; b = i; } });
+    if (bd > 14) return;
+    if (auto) { auto = false; n = 0; trails = []; shots = []; count.textContent = 0; hint.textContent = 'きみが打った本数'; }
+    shoot(b);
+  });
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) run(); }).observe(cv);
+  new ResizeObserver(size).observe(cv); if (!still) run();
+}
+</script>
 </body>
 </html>
