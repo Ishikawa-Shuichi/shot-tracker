@@ -634,7 +634,8 @@ function yearlySetup(now, people) {
     deleteTrigger: (x) => { triggers = triggers.filter((t) => t !== x.t); },
     newTrigger: (fn) => ({ timeBased: () => ({ at: (d) => ({ create() { triggers.push({ fn, at: d.toISOString() }); } }) }) }),
   };
-  ctx.pushLineMessageTo_ = (to, text) => { sent.push({ to, text }); return true; };
+  ctx.pushLineMessageTo_ = (to, text, extra) => { sent.push({ to, text, extra }); return true; };
+  ctx.UrlFetchApp = { fetch: () => ({ getResponseCode: () => 206, getContentText: () => '{}' }) };
   return { env, ctx, sent, props, triggers: () => triggers };
 }
 test('年間ランキング: まだ記録がない人にも届き、0本には触れずチームの動画に誘う', () => {
@@ -686,6 +687,26 @@ test('年間ランキング: 同じ本数は同じ順位。代理の仮メンバ
   ctx.sendYearlyRankingPost();
   assert.deepStrictEqual(sent.map((m) => m.to).sort(), ['U6649616e07ce4ed757c851dab596e6b8', 'Ued2c31e2ef57dbac6865029d145fdda8', HOST, 'Up1', 'Up2', 'Up3'].sort());
   const t = sent[0].text; ['🥇 運営 500本', '🥈 代理 400本', '🥉 い 300本', '🥉 ろ 300本', '5位 は\n'].forEach((l) => assert.ok(t.includes(l), l));
+});
+test('年間ランキング: 記録がある人には予告編、ない人にはチーム版の動画が1通にまとまって付く。名前や個人の記録はURLに入らない', () => {
+  const { ctx, sent } = yearlySetup('2026-12-31T23:00:20+09:00');
+  ctx.getSheet_('KnownUsers').appendRow(['Unew', '新人', '']);
+  ctx.sendYearlyRankingPost();
+  assert.strictEqual(sent.length, 16);
+  const B = 'https://ishikawa-shuichi.github.io/shot-tracker/assets/recap-2026-';
+  assert.deepStrictEqual({ ...sent.find((m) => m.to === 'Up1').extra }, { type: 'video', originalContentUrl: B + 'teaser.mp4', previewImageUrl: B + 'teaser.jpg' });
+  assert.deepStrictEqual({ ...sent.find((m) => m.to === 'Unew').extra }, { type: 'video', originalContentUrl: B + 'team.mp4', previewImageUrl: B + 'team.jpg' });
+  assert.ok(sent.find((m) => m.to === 'Unew').text.includes('すぐ下の動画') && !sent.find((m) => m.to === 'Up1').text.includes('すぐ下の動画'));
+});
+test('年間ランキング: 動画が置いてない・確かめられない時は文章だけ届く。動画つきが断られた人には文章だけで送り直す', () => {
+  for (const fetch of [() => ({ getResponseCode: () => 404 }), () => { throw new Error('x'); }]) {
+    const a = yearlySetup('2026-12-31T23:00:20+09:00'); a.ctx.UrlFetchApp = { fetch }; a.ctx.sendYearlyRankingPost();
+    assert.strictEqual(a.sent.length, 15); assert.ok(a.sent.every((m) => !m.extra && m.text.includes('🥇') && !m.text.includes('すぐ下')));
+  }
+  const b = yearlySetup('2026-12-31T23:00:20+09:00'); const got = [];
+  b.ctx.pushLineMessageTo_ = (to, text, extra) => { if (extra) return false; got.push(to); return true; };
+  b.ctx.sendYearlyRankingPost();
+  assert.strictEqual(got.length, 15); assert.strictEqual(new Set(got).size, 15);
 });
 test('月間ランキング: 大晦日は年間の予約も入り、予約に失敗しても月間は届く。ほかの月末では予約しない', () => {
   const a = yearlySetup('2026-12-31T21:50:00+09:00'); a.ctx.sendMonthlyRankingPost();

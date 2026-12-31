@@ -13,7 +13,7 @@ var API_TOKEN = '';
 
 // 本番に「どの版が貼られているか」を確認するための印。貼り付けのたびに日付を更新する。
 // init の返り値(codeVersion)と、ブラウザで /exec を開いたとき(doGet)の version に出る。
-var CODE_VERSION = '2026-12-31d';
+var CODE_VERSION = '2026-12-31e';
 
 // ホストのLINEユーザーID。この人だけ全員のランキング閲覧・代理記録・個人スポットの閲覧ができる。
 var HOST_USER_ID = 'Ub47dc7fc4f136b8bd1551dbb2df86d68';
@@ -2334,13 +2334,30 @@ var APP_OPEN_URL = 'https://liff.line.me/2010830232-G909qxQO'; // LINEの中で�
  * 記録がある人: 自分の本数はここでは言わず、動画の中で分かるようにする(見たくなるように)。
  * まだ記録がない人: 0本であることには触れず(週間・月間と同じ方針)、チームの動画と「1本目」へ誘う。
  */
-function yearlyPersonalText_(rankingText, year, name, mine) {
+function yearlyPersonalText_(rankingText, year, name, mine, hasVideo) {
   var tease = mine
     ? ['🎬 ' + name + 'さんの' + year + '年が、動画になりました', '',
        'はじまりの1本は、' + Number(mine.first.slice(5, 7)) + '月' + Number(mine.first.slice(8)) + '日。', 'そこから何本打ったかは、動画の中で発表！', 'あなたのシュートタイプも出ます👀']
     : ['🎬 チームの' + year + '年が、動画になりました', '',
        '最初の1本は、いつ打ってもいい。', '入っても、外れても、1本は1本🏀', '動画の最後に、あなたへのメッセージがあります👀'];
-  return appMsg_([rankingText, '', '1年間おつかれさまでした！', '', '━━━━━━━━━━'].concat(tease, ['', '▶ アプリを開いて、黄色いボタンを押してね（音が出ます🔊）', APP_OPEN_URL]).join('\n'));
+  // hasVideo: すぐ下にチーム版の動画そのものが届く時は、アプリを開かなくても見られることを伝える
+  var how = (!mine && hasVideo) ? ['', '👇 すぐ下の動画を押すと見られるよ（音が出ます🔊）', '', '▶ 1本目を記録する時は、ここから'] : ['', '▶ アプリを開いて、黄色いボタンを押してね（音が出ます🔊）'];
+  return appMsg_([rankingText, '', '1年間おつかれさまでした！', '', '━━━━━━━━━━'].concat(tease, how, [APP_OPEN_URL]).join('\n'));
+}
+// 文章と一緒にトークへ直接届ける動画。名前や個人の記録は入れない(置き場所が公開のため)。
+// 記録がない人=チーム版(これだけで完結)、記録がある人=予告編(自分の数字はアプリの中で見る)。
+var YEARLY_VIDEO_BASE = 'https://ishikawa-shuichi.github.io/shot-tracker/assets/';
+function yearlyVideo_(year, hasRecord) {
+  var f = YEARLY_VIDEO_BASE + 'recap-' + year + (hasRecord ? '-teaser' : '-team');
+  return { type: 'video', originalContentUrl: f + '.mp4', previewImageUrl: f + '.jpg' };
+}
+// 動画が置いてあるか確かめる。無い・確かめられない時は、動画を付けずに文章だけ送る
+function yearlyVideoReady_(v) {
+  try {
+    return [v.originalContentUrl, v.previewImageUrl].every(function (u) {
+      return UrlFetchApp.fetch(u, { headers: { Range: 'bytes=0-99' }, muteHttpExceptions: true }).getResponseCode() < 300;
+    });
+  } catch (e) { return false; }
 }
 var YEARLY_POST_ALSO_TO = [HOST_USER_ID, 'U6649616e07ce4ed757c851dab596e6b8', 'Ued2c31e2ef57dbac6865029d145fdda8'];
 function yearlyRecipients_(shots) {
@@ -2420,10 +2437,13 @@ function sendYearlyRankingPost() {
   var mine = {};
   r.ranked.forEach(function (u) { mine[u.userId] = { first: u.first }; });
   var text = yearlyRankingText_(r);
-  var failed = [];
+  var failed = [], videos = [true, false].map(function (has) { var v = yearlyVideo_(t.year, has); return yearlyVideoReady_(v) ? v : null; });
   recipients.forEach(function (m) {
-    var ok = false;
-    try { ok = pushLineMessageTo_(m.userId, yearlyPersonalText_(text, t.year, m.name, mine[m.userId] || null)); } catch (e) { Logger.log('送信失敗: ' + e); }
+    var ok = false, video = videos[mine[m.userId] ? 0 : 1], body = function (v) { return yearlyPersonalText_(text, t.year, m.name, mine[m.userId] || null, v); };
+    try {
+      ok = pushLineMessageTo_(m.userId, body(!!video), video);
+      if (!ok && video) ok = pushLineMessageTo_(m.userId, body(false)); // 動画つきが断られたら文章だけで送り直す(断られた分は届いていないので2通にはならない)
+    } catch (e) { Logger.log('送信失敗: ' + e); }
     if (!ok) failed.push(m.name);
   });
   if (failed.length) Logger.log('送信できなかった人(未フォロー等): ' + failed.join(', '));
@@ -2451,6 +2471,7 @@ function actionYearlyPost_(body) {
   var text = yearlyRankingText_(r), mine = {};
   r.ranked.forEach(function (u) { mine[u.userId] = { first: u.first }; });
   var to = yearlyRecipients_(shots);
+  var ready = [true, false].map(function (has) { return yearlyVideoReady_(yearlyVideo_(t.year, has)); });
   return {
     year: t.year, at: t.at.toISOString(), armedNow: armed,
     triggers: ScriptApp.getProjectTriggers().map(function (tr) { return tr.getHandlerFunction(); }),
@@ -2458,7 +2479,8 @@ function actionYearlyPost_(body) {
     recipients: to.length,
     noRecord: to.filter(function (m) { return !mine[m.userId]; }).map(function (m) { return m.name; }),
     friends: lineFriendCount_(),
-    messages: to.map(function (m) { return { name: m.name, text: yearlyPersonalText_(text, t.year, m.name, mine[m.userId] || null) }; })
+    videoReady: ready,
+    messages: to.map(function (m) { return { name: m.name, video: yearlyVideo_(t.year, !!mine[m.userId]).originalContentUrl.split('/').pop(), text: yearlyPersonalText_(text, t.year, m.name, mine[m.userId] || null, ready[mine[m.userId] ? 0 : 1]) }; })
   };
 }
 /** 公式アカウントの友だちの人数(前日時点)。取れない時は null。アプリもトークも使ったことがない友だちは名簿に載らないので、その差を見るため */
@@ -2681,14 +2703,15 @@ function weeklyMvpPost() {
   if (nextFest && nextFest.daysUntil === 1) sendFestKickoff({ eve: true });
 }
 
-function pushLineMessageTo_(to, text) {
+// extra: 文章のあとに付けるもの(動画など)。1回の送信にまとめるので、通数は1人1通のまま
+function pushLineMessageTo_(to, text, extra) {
   var token = getLineToken_();
   if (!token) { Logger.log('LINE_TOKEN未設定のため送信しません'); return false; }
   var res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
     method: 'post',
     contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + token },
-    payload: JSON.stringify({ to: to, messages: [{ type: 'text', text: text }] }),
+    payload: JSON.stringify({ to: to, messages: [{ type: 'text', text: text }].concat(extra ? [extra] : []) }),
     muteHttpExceptions: true
   });
   if (res.getResponseCode() !== 200) {
