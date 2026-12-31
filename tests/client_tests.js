@@ -1116,12 +1116,12 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
 
   // ----- 1年のふりかえり -----
   const hiddenRecap = (c) => { c.run('syncRecapCard()'); return c.el('recapBtn').classList.contains('hidden'); };
-  await test('1年のふりかえり: 入口は年末年始の運営だけ。1月は前の年、それ以外の時期は出ない', async () => {
+  await test('1年のふりかえり: 入口は年末年始だけ、全員に出る。1月は前の年、それ以外の時期は出ない', async () => {
     const c = await boot({ userId: TESTER });
     assert.deepStrictEqual(['2026-12-19', '2026-12-20', '2026-12-31', '2027-01-01', '2027-01-31', '2027-02-01'].map((d) => c.run('recapYear("' + d + '")')), [null, 2026, 2026, 2026, 2026, null]);
     c.run('todayStr = function(){ return "2027-01-03"; }'); assert.ok(!hiddenRecap(c)); assert.strictEqual(c.el('recapTitle').textContent, '2026年のふりかえり');
     c.run('todayStr = function(){ return "2026-11-03"; }'); assert.ok(hiddenRecap(c));
-    const other = await boot({}); other.run('todayStr = function(){ return "2026-12-31"; }'); assert.ok(hiddenRecap(other), '運営以外に出ている');
+    const other = await boot({}); other.run('todayStr = function(){ return "2026-12-31"; }'); assert.ok(!hiddenRecap(other), '運営以外に出ていない');
   });
   await test('1年のふりかえり: 押すと自分の分だけを1回取りに行って再生する。記録なし・通信失敗では再生せず、また押せる', async () => {
     const c = await boot({ userId: TESTER }); c.run('todayStr = function(){ return "2026-12-31"; }');
@@ -1131,9 +1131,10 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     const sent = c.calls.filter((x) => x.action === 'getYearRecap');
     assert.strictEqual(sent.length, 1, '連打で2回取りに行った'); assert.deepStrictEqual([sent[0].body.userId, sent[0].body.year], [TESTER, 2026]);
     assert.strictEqual(played.length, 1); assert.strictEqual(played[0][0], 120);
-    c.handlers.getYearRecap = () => ({ total: 0 }); await c.fire('recapBtn');
+    c.handlers.getYearRecap = () => ({ total: 0 }); await c.fire('recapBtn'); assert.strictEqual(played.length, 1);
+    c.handlers.getYearRecap = () => ({ total: 0, team: { total: 500, people: 3 } }); await c.fire('recapBtn'); assert.strictEqual(played.length, 2, '記録0本の人にもチーム版を見せる');
     c.handlers.getYearRecap = () => { throw { app: 'x' }; }; await c.fire('recapBtn');
-    assert.strictEqual(played.length, 1); assert.strictEqual(c.el('recapBtn').disabled, false); assert.ok(c.el('toast').textContent.includes('開けません'));
+    assert.strictEqual(played.length, 2); assert.strictEqual(c.el('recapBtn').disabled, false); assert.ok(c.el('toast').textContent.includes('開けません'));
   });
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');

@@ -13,7 +13,7 @@ var API_TOKEN = '';
 
 // 本番に「どの版が貼られているか」を確認するための印。貼り付けのたびに日付を更新する。
 // init の返り値(codeVersion)と、ブラウザで /exec を開いたとき(doGet)の version に出る。
-var CODE_VERSION = '2026-12-31a';
+var CODE_VERSION = '2026-12-31b';
 
 // ホストのLINEユーザーID。この人だけ全員のランキング閲覧・代理記録・個人スポットの閲覧ができる。
 var HOST_USER_ID = 'Ub47dc7fc4f136b8bd1551dbb2df86d68';
@@ -2301,9 +2301,10 @@ function computeYearlyRanking_(shots, year) {
   var byUser = {}, teamTotal = 0;
   shots.forEach(function (s) {
     if (s.date.slice(0, 4) !== String(year) || isViewerHost_(s.userId)) return;
-    var u = byUser[s.userId] || (byUser[s.userId] = { userId: s.userId, name: '', attempts: 0 });
+    var u = byUser[s.userId] || (byUser[s.userId] = { userId: s.userId, name: '', attempts: 0, first: '' });
     u.name = s.displayName || u.name;
     u.attempts += s.attempts;
+    if (s.attempts > 0 && (!u.first || s.date < u.first)) u.first = s.date; // その年に最初に打った日(文面に使う)
     teamTotal += s.attempts;
   });
   var ranked = Object.keys(byUser).map(function (uid) { return byUser[uid]; })
@@ -2327,10 +2328,19 @@ function yearlyRankingText_(r) {
   lines.push('チーム合計: ' + comma(r.teamTotal) + '本');
   return lines.join('\n');
 }
-function yearlyPersonalText_(rankingText, year, myAttempts) {
-  // 0本の人には本人の本数に触れない(週間・月間と同じ方針)
-  var mine = myAttempts > 0 ? 'あなたは' + year + '年、' + String(myAttempts).replace(/\B(?=(\d{3})+$)/g, ',') + '本 シュートを打ちました！\n' : '';
-  return appMsg_(rankingText + '\n\n' + mine + '1年間おつかれさまでした！来年もみんなで打ちまくろう🏀');
+var APP_OPEN_URL = 'https://liff.line.me/2010830232-G909qxQO'; // LINEの中でアプリを開くリンク
+/**
+ * 1人ずつの文面。ランキングの下に、1年のふりかえり動画への誘いを付ける。
+ * 記録がある人: 自分の本数はここでは言わず、動画の中で分かるようにする(見たくなるように)。
+ * まだ記録がない人: 0本であることには触れず(週間・月間と同じ方針)、チームの動画と「1本目」へ誘う。
+ */
+function yearlyPersonalText_(rankingText, year, name, mine) {
+  var tease = mine
+    ? ['🎬 ' + name + 'さんの' + year + '年が、動画になりました', '',
+       'はじまりの1本は、' + Number(mine.first.slice(5, 7)) + '月' + Number(mine.first.slice(8)) + '日。', 'そこから何本打ったかは、動画の中で発表！', 'あなたのシュートタイプも出ます👀']
+    : ['🎬 チームの' + year + '年が、動画になりました', '',
+       '最初の1本は、いつ打ってもいい。', '入っても、外れても、1本は1本🏀', '動画の最後に、あなたへのメッセージがあります👀'];
+  return appMsg_([rankingText, '', '1年間おつかれさまでした！', '', '━━━━━━━━━━'].concat(tease, ['', '▶ アプリを開いて、黄色いボタンを押してね（音が出ます🔊）', APP_OPEN_URL]).join('\n'));
 }
 function yearlyRecipients_(shots) {
   var memberMap = {};
@@ -2404,12 +2414,12 @@ function sendYearlyRankingPost() {
     props.setProperty('YEARLY_POST_SENT_' + t.year, now.toISOString());
   } finally { lock.releaseLock(); }
   var mine = {};
-  r.ranked.forEach(function (u) { mine[u.userId] = u.attempts; });
+  r.ranked.forEach(function (u) { mine[u.userId] = { first: u.first }; });
   var text = yearlyRankingText_(r);
   var failed = [];
   recipients.forEach(function (m) {
     var ok = false;
-    try { ok = pushLineMessageTo_(m.userId, yearlyPersonalText_(text, t.year, mine[m.userId] || 0)); } catch (e) { Logger.log('送信失敗: ' + e); }
+    try { ok = pushLineMessageTo_(m.userId, yearlyPersonalText_(text, t.year, m.name, mine[m.userId] || null)); } catch (e) { Logger.log('送信失敗: ' + e); }
     if (!ok) failed.push(m.name);
   });
   if (failed.length) Logger.log('送信できなかった人(未フォロー等): ' + failed.join(', '));
@@ -2433,13 +2443,28 @@ function actionYearlyPost_(body) {
   var armed = body.arm === true ? armYearlyRanking_(now) : null;
   var shots = getShots_();
   var r = computeYearlyRanking_(shots, t.year);
+  // 届く相手の内訳と、1人ずつの実際の文面(運営の確認用。送信はしない)
+  var text = yearlyRankingText_(r), mine = {};
+  r.ranked.forEach(function (u) { mine[u.userId] = { first: u.first }; });
+  var to = yearlyRecipients_(shots);
   return {
     year: t.year, at: t.at.toISOString(), armedNow: armed,
     triggers: ScriptApp.getProjectTriggers().map(function (tr) { return tr.getHandlerFunction(); }),
     sentAt: PropertiesService.getScriptProperties().getProperty('YEARLY_POST_SENT_' + t.year) || null,
-    recipients: yearlyRecipients_(shots).length,
-    preview: yearlyPersonalText_(yearlyRankingText_(r), t.year, 0)
+    recipients: to.length,
+    noRecord: to.filter(function (m) { return !mine[m.userId]; }).map(function (m) { return m.name; }),
+    friends: lineFriendCount_(),
+    messages: to.map(function (m) { return { name: m.name, text: yearlyPersonalText_(text, t.year, m.name, mine[m.userId] || null) }; })
   };
+}
+/** 公式アカウントの友だちの人数(前日時点)。取れない時は null。アプリもトークも使ったことがない友だちは名簿に載らないので、その差を見るため */
+function lineFriendCount_() {
+  try {
+    var day = Utilities.formatDate(new Date(Date.now() - 24 * 3600 * 1000), 'Asia/Tokyo', 'yyyyMMdd');
+    var res = UrlFetchApp.fetch('https://api.line.me/v2/bot/insight/followers?date=' + day, { headers: { Authorization: 'Bearer ' + getLineToken_() }, muteHttpExceptions: true });
+    var d = JSON.parse(res.getContentText());
+    return { status: d.status || null, followers: d.followers == null ? null : d.followers, blocks: d.blocks == null ? null : d.blocks };
+  } catch (e) { return null; }
 }
 
 /** フェス開始の告知を送る。

@@ -637,6 +637,14 @@ function yearlySetup(now, people) {
   ctx.pushLineMessageTo_ = (to, text) => { sent.push({ to, text }); return true; };
   return { env, ctx, sent, props, triggers: () => triggers };
 }
+test('年間ランキング: まだ記録がない人にも届き、0本には触れずチームの動画に誘う', () => {
+  const { ctx, sent } = yearlySetup('2026-12-31T23:00:20+09:00');
+  ctx.getSheet_('KnownUsers').appendRow(['Unew', '新人', '']);
+  ctx.sendYearlyRankingPost();
+  const m = sent.find((x) => x.to === 'Unew').text;
+  assert.strictEqual(sent.length, 13); assert.ok(m.includes('🎬 チームの2026年が、動画になりました') && m.includes('🥇 選手1 1,300本'));
+  assert.ok(!/新人さんの|はじまりの1本|0本 /.test(m) && !m.includes('undefined') && !m.includes('NaN'));
+});
 test('年間ランキング: 3位までは本数、4〜10位は名前だけ、11位以下は出ない。去年と来年の分は数えない', () => {
   const { ctx, sent } = yearlySetup('2026-12-31T23:00:20+09:00');
   ctx.sendYearlyRankingPost();
@@ -645,7 +653,10 @@ test('年間ランキング: 3位までは本数、4〜10位は名前だけ、11
   assert.strictEqual(head[0], '【シュートログ】🎍 2026年 シュート本数ランキング');
   assert.deepStrictEqual(head.slice(1, 15), ['', '🥇 選手1 1,300本', '🥈 選手2 1,200本', '🥉 選手3 1,100本', '', '4位 選手4', '5位 選手5', '6位 選手6', '7位 選手7', '8位 選手8', '9位 選手9', '10位 選手10', '', 'チーム合計: 9,000本']);
   assert.ok(!/選手1[12]/.test(sent[4].text), '11位以下が出ている');
-  assert.ok(sent.find((m) => m.to === 'Up5').text.includes('あなたは2026年、900本'), '自分の本数');
+  const five = sent.find((m) => m.to === 'Up5').text;
+  assert.ok(five.includes('🎬 選手5さんの2026年が、動画になりました') && five.includes('はじまりの1本は、10月1日。'), '本人の最初の日');
+  assert.ok(!five.includes('900本'), '自分の本数は動画の中で見せるので、文面には出さない');
+  assert.ok(five.endsWith('https://liff.line.me/2010830232-G909qxQO'), 'アプリを開くリンク');
   assert.ok(!sent.find((m) => m.to === 'Up6').text.includes('900本'), '4位以下の本数が他人に見えている');
 });
 test('年間ランキング: 2回動いても1通だけ。時間外と日付違いでは送らない。日付をまたいで遅れても今年の分を送る', () => {
