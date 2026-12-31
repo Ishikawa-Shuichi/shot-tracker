@@ -614,7 +614,7 @@ test('レベル: 表示レベルは保存のたびに差を半分ずつ詰め、
   assert.ok(path.length <= 10, '追いつくのに多すぎる保存回数: ' + path.length);
 });
 
-// ----- 年間ランキング(大晦日23時)-----
+// ----- 年間ランキング(元日の18時)-----
 // 送信・予約・スクリプトプロパティを模擬して、実際に何が誰に送られるかを見る
 function yearlySetup(now, people) {
   const env = makeEnv({ now }); const { ctx } = env;
@@ -639,7 +639,7 @@ function yearlySetup(now, people) {
   return { env, ctx, sent, props, triggers: () => triggers };
 }
 test('年間ランキング: まだ記録がない人にも届き、0本には触れずチームの動画に誘う', () => {
-  const { ctx, sent } = yearlySetup('2026-12-31T23:00:20+09:00');
+  const { ctx, sent } = yearlySetup('2027-01-01T18:00:20+09:00');
   ctx.getSheet_('KnownUsers').appendRow(['Unew', '新人', '']);
   ctx.sendYearlyRankingPost();
   const m = sent.find((x) => x.to === 'Unew').text;
@@ -647,7 +647,7 @@ test('年間ランキング: まだ記録がない人にも届き、0本には�
   assert.ok(!/新人さんの|はじまりの1本|0本 /.test(m) && !m.includes('undefined') && !m.includes('NaN'));
 });
 test('年間ランキング: 3位までは本数、4〜10位は名前だけ、11位以下は出ない。去年と来年の分は数えない', () => {
-  const { ctx, sent } = yearlySetup('2026-12-31T23:00:20+09:00');
+  const { ctx, sent } = yearlySetup('2027-01-01T18:00:20+09:00');
   ctx.sendYearlyRankingPost();
   assert.strictEqual(sent.length, 15, '宛先の人数(選手12人+ふだんは外している3人)');
   const head = sent[4].text.split('\n');
@@ -661,35 +661,35 @@ test('年間ランキング: 3位までは本数、4〜10位は名前だけ、11
   assert.ok(!sent.find((m) => m.to === 'Up6').text.includes('900本'), '4位以下の本数が他人に見えている');
 });
 test('年間ランキング: 2回動いても1通だけ。時間外と日付違いでは送らない。日付をまたいで遅れても今年の分を送る', () => {
-  const a = yearlySetup('2026-12-31T23:00:20+09:00'); a.ctx.sendYearlyRankingPost(); a.ctx.sendYearlyRankingPost();
+  const a = yearlySetup('2027-01-01T18:00:20+09:00'); a.ctx.sendYearlyRankingPost(); a.ctx.sendYearlyRankingPost();
   assert.strictEqual(a.sent.length, 15, '二重送信');
-  for (const now of ['2026-12-31T21:50:00+09:00', '2026-12-30T23:00:00+09:00', '2027-01-01T09:00:00+09:00', '2026-10-05T23:00:00+09:00']) {
+  for (const now of ['2026-12-31T21:50:00+09:00', '2026-12-31T23:00:20+09:00', '2027-01-01T00:20:00+09:00', '2026-12-30T23:00:00+09:00', '2027-01-01T10:00:00+09:00', '2027-01-02T09:00:00+09:00', '2026-10-05T23:00:00+09:00']) {
     const x = yearlySetup(now); x.ctx.sendYearlyRankingPost(); assert.strictEqual(x.sent.length, 0, now); assert.deepStrictEqual(x.props, {}, now);
   }
-  const late = yearlySetup('2027-01-01T00:20:00+09:00'); late.ctx.sendYearlyRankingPost();
+  const late = yearlySetup('2027-01-01T19:20:00+09:00'); late.ctx.sendYearlyRankingPost();
   assert.strictEqual(late.sent.length, 15); assert.ok(late.sent[0].text.includes('2026年') && late.sent[0].text.includes('選手1 1,300本'));
 });
-test('年間ランキング: 予約は大晦日の23時前だけ、何度呼んでも1つ。ほかの予約は消さない。確認用の呼び出しではLINEを送らない', () => {
+test('年間ランキング: 予約は大晦日から元日の18時前だけで、元日の18時に入る、何度呼んでも1つ。ほかの予約は消さない。確認用の呼び出しではLINEを送らない', () => {
   const a = yearlySetup('2026-12-31T14:00:00+09:00');
   const r1 = a.ctx.actionYearlyPost_({ userId: HOST });
   assert.deepStrictEqual(a.triggers().map((t) => t.fn), ['weeklyMvpPost'], '確認だけで予約が入った');
   assert.strictEqual(r1.recipients, 15);
   a.ctx.actionYearlyPost_({ userId: HOST, arm: true }); const r2 = a.ctx.actionYearlyPost_({ userId: HOST, arm: true });
-  assert.deepStrictEqual(a.triggers(), [{ fn: 'weeklyMvpPost' }, { fn: 'sendYearlyRankingPost', at: '2026-12-31T14:00:00.000Z' }]);
+  assert.deepStrictEqual(a.triggers(), [{ fn: 'weeklyMvpPost' }, { fn: 'sendYearlyRankingPost', at: '2027-01-01T09:00:00.000Z' }]);
   assert.strictEqual(r2.armedNow, true); assert.strictEqual(a.sent.length, 0);
   assert.throws(() => a.ctx.actionYearlyPost_({ userId: 'Up1', arm: true }));
-  for (const now of ['2026-12-31T23:10:00+09:00', '2026-12-30T12:00:00+09:00', '2027-01-01T01:00:00+09:00']) {
+  for (const now of ['2027-01-01T18:10:00+09:00', '2026-12-30T12:00:00+09:00', '2027-01-02T01:00:00+09:00']) {
     const x = yearlySetup(now); assert.strictEqual(x.ctx.armYearlyRanking_(new Date(now)), false, now); assert.strictEqual(x.triggers().length, 1);
   }
 });
 test('年間ランキング: 同じ本数は同じ順位。代理の仮メンバーとテスト用には送らないが、順位には出る。ふだんの配信で外している3人には送る', () => {
-  const { ctx, sent } = yearlySetup('2026-12-31T23:01:00+09:00', [[HOST, '運営', 500], ['proxy-x', '代理', 400], ['Up1', 'い', 300], ['Up2', 'ろ', 300], ['Up3', 'は', 200], ['U6882c6acc6c7e206fd4baefad8af74e3', 'テスト', 100]]);
+  const { ctx, sent } = yearlySetup('2027-01-01T18:01:00+09:00', [[HOST, '運営', 500], ['proxy-x', '代理', 400], ['Up1', 'い', 300], ['Up2', 'ろ', 300], ['Up3', 'は', 200], ['U6882c6acc6c7e206fd4baefad8af74e3', 'テスト', 100]]);
   ctx.sendYearlyRankingPost();
   assert.deepStrictEqual(sent.map((m) => m.to).sort(), ['U6649616e07ce4ed757c851dab596e6b8', 'Ued2c31e2ef57dbac6865029d145fdda8', HOST, 'Up1', 'Up2', 'Up3'].sort());
   const t = sent[0].text; ['🥇 運営 500本', '🥈 代理 400本', '🥉 い 300本', '🥉 ろ 300本', '5位 は\n'].forEach((l) => assert.ok(t.includes(l), l));
 });
 test('年間ランキング: 記録がある人には予告編、ない人にはチーム版の動画が1通にまとまって付く。名前や個人の記録はURLに入らない', () => {
-  const { ctx, sent } = yearlySetup('2026-12-31T23:00:20+09:00');
+  const { ctx, sent } = yearlySetup('2027-01-01T18:00:20+09:00');
   ctx.getSheet_('KnownUsers').appendRow(['Unew', '新人', '']);
   ctx.sendYearlyRankingPost();
   assert.strictEqual(sent.length, 16);
@@ -700,10 +700,10 @@ test('年間ランキング: 記録がある人には予告編、ない人には
 });
 test('年間ランキング: 動画が置いてない・確かめられない時は文章だけ届く。動画つきが断られた人には文章だけで送り直す', () => {
   for (const fetch of [() => ({ getResponseCode: () => 404 }), () => { throw new Error('x'); }]) {
-    const a = yearlySetup('2026-12-31T23:00:20+09:00'); a.ctx.UrlFetchApp = { fetch }; a.ctx.sendYearlyRankingPost();
+    const a = yearlySetup('2027-01-01T18:00:20+09:00'); a.ctx.UrlFetchApp = { fetch }; a.ctx.sendYearlyRankingPost();
     assert.strictEqual(a.sent.length, 15); assert.ok(a.sent.every((m) => !m.extra && m.text.includes('🥇') && !m.text.includes('すぐ下')));
   }
-  const b = yearlySetup('2026-12-31T23:00:20+09:00'); const got = [];
+  const b = yearlySetup('2027-01-01T18:00:20+09:00'); const got = [];
   b.ctx.pushLineMessageTo_ = (to, text, extra) => { if (extra) return false; got.push(to); return true; };
   b.ctx.sendYearlyRankingPost();
   assert.strictEqual(got.length, 15); assert.strictEqual(new Set(got).size, 15);

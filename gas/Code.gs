@@ -13,7 +13,7 @@ var API_TOKEN = '';
 
 // 本番に「どの版が貼られているか」を確認するための印。貼り付けのたびに日付を更新する。
 // init の返り値(codeVersion)と、ブラウザで /exec を開いたとき(doGet)の version に出る。
-var CODE_VERSION = '2026-12-31e';
+var CODE_VERSION = '2026-12-31g';
 
 // ホストのLINEユーザーID。この人だけ全員のランキング閲覧・代理記録・個人スポットの閲覧ができる。
 var HOST_USER_ID = 'Ub47dc7fc4f136b8bd1551dbb2df86d68';
@@ -2242,7 +2242,7 @@ function computeMonthlyRanking_(shots, ym) {
 function sendMonthlyRankingPost() {
   var todayStr = dateOf_(new Date());
   if (!isLastDayOfMonth_(todayStr)) return;
-  // 大晦日は、このあと23時に送る年間ランキングも予約する(予約済みなら1つに保つ)。失敗しても月間ランキングは送る
+  // 大晦日は、翌日(元日18時)に送る年間ランキングも予約する(予約済みなら1つに保つ)。失敗しても月間ランキングは送る
   try { armYearlyRanking_(new Date()); } catch (e) { Logger.log('年間ランキングの予約に失敗: ' + e); }
   var ym = todayStr.slice(0, 7);
   var shots = getShots_();
@@ -2286,16 +2286,16 @@ function setupMonthlyTrigger() {
   Logger.log('毎日21:50頃にチェックし、月末だけ月間ランキングを自動送信するトリガーを設定しました');
 }
 
-// ===== 年間ランキング(大晦日23時)====================================
+// ===== 年間ランキング(元日の18時)====================================
 // 1〜3位は名前と本数、4〜10位は名前だけ。自分の本数は本人にだけ見せる。
-// 時刻は「その日の23時に1回だけ動くトリガー」で決める(毎日のトリガーは前後15分ずれるため)。
+// 時刻は「元日の18時に1回だけ動くトリガー」で決める(毎日のトリガーは前後15分ずれるため)。
 var YEARLY_NAMES_MAX = 10;
 var YEARLY_COUNTS_MAX = 3;
 var YEARLY_TRIGGER_FN = 'sendYearlyRankingPost';
-// now が属する年の大晦日23時(JST)。日付をまたいで遅れて動いた時も、前の年として扱う(朝6時まで)
+// 送る時刻は元日の夕方18時(JST)。みんなが起きていて、夕飯で集まる家族の話題になる時間をねらう(2026-12-31に運営が決定)。1月2日の昼までは、前の年のランキングとして扱う
 function yearlyPostTarget_(now) {
-  var y = Number(dateOf_(new Date(now.getTime() - 6 * 3600 * 1000)).slice(0, 4));
-  return { year: y, at: new Date(y + '-12-31T23:00:00+09:00') };
+  var y = Number(dateOf_(new Date(now.getTime() - 36 * 3600 * 1000)).slice(0, 4));
+  return { year: y, at: new Date((y + 1) + '-01-01T18:00:00+09:00') };
 }
 function computeYearlyRanking_(shots, year) {
   var byUser = {}, teamTotal = 0;
@@ -2342,7 +2342,7 @@ function yearlyPersonalText_(rankingText, year, name, mine, hasVideo) {
        '最初の1本は、いつ打ってもいい。', '入っても、外れても、1本は1本🏀', '動画の最後に、あなたへのメッセージがあります👀'];
   // hasVideo: すぐ下にチーム版の動画そのものが届く時は、アプリを開かなくても見られることを伝える
   var how = (!mine && hasVideo) ? ['', '👇 すぐ下の動画を押すと見られるよ（音が出ます🔊）', '', '▶ 1本目を記録する時は、ここから'] : ['', '▶ アプリを開いて、黄色いボタンを押してね（音が出ます🔊）'];
-  return appMsg_([rankingText, '', '1年間おつかれさまでした！', '', '━━━━━━━━━━'].concat(tease, how, [APP_OPEN_URL]).join('\n'));
+  return appMsg_([rankingText, '', 'あけましておめでとう！今年も打とう🏀', '', '━━━━━━━━━━'].concat(tease, how, [APP_OPEN_URL]).join('\n'));
 }
 // 文章と一緒にトークへ直接届ける動画。名前や個人の記録は入れない(置き場所が公開のため)。
 // 記録がない人=チーム版(これだけで完結)、記録がある人=予告編(自分の数字はアプリの中で見る)。
@@ -2416,12 +2416,12 @@ function computeYearRecap_(spots, shots, userId, year) {
   if (out.total > 0) { var lv = getShownLevel_(userId, career); out.level = lv && lv.num ? lv.num : null; }
   return out;
 }
-/** 大晦日23時の1回だけのトリガーから呼ばれる。時間外に実行しても、2回目に実行しても、何も送らない */
+/** 元日の18時の1回だけのトリガーから呼ばれる。時間外に実行しても、2回目に実行しても、何も送らない */
 function sendYearlyRankingPost() {
   var now = new Date();
   var t = yearlyPostTarget_(now);
   var diffMin = (now.getTime() - t.at.getTime()) / 60000;
-  if (diffMin < -5 || diffMin > 240) { Logger.log('大晦日23時ではないので送りません'); return; }
+  if (diffMin < -5 || diffMin > 240) { Logger.log('元日の18時ではないので送りません'); return; }
   var shots = getShots_();
   var r = computeYearlyRanking_(shots, t.year);
   if (!r.ranked.length) return;
@@ -2449,10 +2449,10 @@ function sendYearlyRankingPost() {
   if (failed.length) Logger.log('送信できなかった人(未フォロー等): ' + failed.join(', '));
   Logger.log(t.year + '年の年間ランキングを' + recipients.length + '人に送信しました');
 }
-/** 大晦日の23時より前なら、その日の23時に1回だけ動く予約を入れる。何度呼んでも予約は1つ */
+/** 大晦日(または元日の18時前)なら、元日の18時に1回だけ動く予約を入れる。何度呼んでも予約は1つ */
 function armYearlyRanking_(now) {
   var t = yearlyPostTarget_(now);
-  if (dateOf_(now) !== t.year + '-12-31' || now.getTime() >= t.at.getTime()) return false;
+  if ([t.year + '-12-31', (t.year + 1) + '-01-01'].indexOf(dateOf_(now)) === -1 || now.getTime() >= t.at.getTime()) return false;
   ScriptApp.getProjectTriggers().forEach(function (tr) {
     if (tr.getHandlerFunction() === YEARLY_TRIGGER_FN) ScriptApp.deleteTrigger(tr);
   });
