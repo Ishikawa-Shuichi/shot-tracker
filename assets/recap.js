@@ -68,8 +68,9 @@ function buildScenes(d, name){
     draw:function(t,el){ el.querySelector('.rc-count').textContent=Math.round(d.days.length*inOut((t-.8)/1.9)); var on=el.querySelectorAll('.rc-cal .on'), m=on.length; on.forEach(function(c,i){ var p=clamp((t-.8-1.9*i/m)/.25); c.style.backgroundColor=p>0?O:''; c.style.transform='scale('+(p>0?1+.7*Math.sin(p*Math.PI):1)+')'; });
       var bx=el.querySelector('.rc-cal .best'), q=outBack((t-3)/.5); if(bx&&t>3){ bx.style.backgroundColor=K; bx.style.transform='scale('+(1+.55*q)+')'; } }});
 
-  if(d.favorite) { var f=d.favorite, hot=d.sure&&d.sure.name!==f.name?d.sure:null;
-    S.push({bg:O,fg:K,dur:6,mood:2,sfx:shotSfx(),html:'<div class="rc-top"><div class="rc-h" data-a="up,.35">いちばん通った場所</div><div class="rc-spot'+(f.name.length>7?' rc-long':'')+'" data-a="up,.65">'+esc(f.name)+'</div><div class="rc-pair" data-a="up,1.1"><span><b style="'+fit(comma(f.attempts)+f.pct,13,58)+'">'+comma(f.attempts)+'</b>本</span><span><b style="'+fit(comma(f.attempts)+f.pct,13,58)+'">'+f.pct+'</b>%</span></div>'+(hot?'<p data-a="up,3.6">いちばん入ったのは、'+esc(hot.name)+'<br><strong>'+hot.pct+'%</strong></p>':'')+'</div>'+courtHtml(f),
+  // 動画やスクショは人に見せることがあるので、確率と「いちばん入る場所」は出さない(相手に対策されないように。本数だけ)
+  if(d.favorite) { var f=d.favorite;
+    S.push({bg:O,fg:K,dur:6,mood:2,sfx:shotSfx(),html:'<div class="rc-top"><div class="rc-h" data-a="up,.35">いちばん通った場所</div><div class="rc-spot'+(f.name.length>7?' rc-long':'')+'" data-a="up,.65">'+esc(f.name)+'</div><div class="rc-pair" data-a="up,1.1"><span><b style="'+fit(comma(f.attempts),16,58)+'">'+comma(f.attempts)+'</b>本</span></div>'+'</div>'+courtHtml(f),
       draw:function(t,el){ drawShots(el,t,f); }}); }
 
   if(d.team.people>=2&&d.team.total>d.total) S.push({bg:K,fg:'#fff',dur:5.5,mood:1,sfx:[[2.6,'ding',.9]],html:'<div class="rc-top"><div class="rc-h" data-a="up,.35">チームみんなで</div><div class="rc-num" data-a="up,.6"><b class="rc-count" style="'+fit(comma(d.team.total),25,72)+'"></b><i>本</i></div><p data-a="up,2.6">そのうち<strong style="color:'+Y+'">'+comma(d.total)+'本</strong>は、<br>'+n+'が打った。</p></div>'+teamHtml(d),
@@ -84,7 +85,7 @@ function buildScenes(d, name){
   if(d.bestStreak>=2) cells.push(['最長の連続',d.bestStreak,'日']);
   if(d.level) cells.push(['レベル','Lv.'+d.level,'']);
   if(d.days.length>=2) cells.push(['1日の最多',comma(best.attempts),'本']);
-  if(d.favorite) cells.push([d.favorite.name,d.favorite.pct,'%']);
+  if(d.first) cells.push(['はじまりの1本',Number(d.first.date.slice(5,7))+'/'+Number(d.first.date.slice(8)),'']);
   S.push({bg:W,fg:K,dur:4.5,mood:4,last:true,html:'<div class="rc-card">'+logo()+'<div class="rc-cname" data-a="up,.5">'+n+'の'+d.year+'年</div><div class="rc-ctype" data-a="up,.6">'+esc(ty[0])+'</div><dl>'+cells.map(function(c,i){return '<div data-a="up,'+(.7+i*.09).toFixed(2)+'"><dt>'+esc(c[0])+'</dt><dd><b style="'+fit(c[1],9.4,29)+'">'+esc(c[1])+'</b>'+c[2]+'</dd></div>';}).join('')+'</dl><div class="rc-bye" data-a="up,1.6">'+(d.year+1)+'年も、打とう。</div></div><div class="rc-end" data-a="up,2.1"><span>この画面をスクショして、仲間に見せよう</span><div><button type="button" class="rc-again">もう一度見る</button><button type="button" class="rc-close2">とじる</button></div></div>'});
   return S;
 }
