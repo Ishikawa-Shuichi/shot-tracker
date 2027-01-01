@@ -31,7 +31,7 @@ function initData(isHost) {
 async function boot(opts) {
   opts = opts || {};
   // 新年の「全員を一度だけ切り替える」処理は済んだ端末として起動する(初回の動きは専用のテストで見る)
-  const c = makeClient({ userId: opts.userId || ME, localStorage: opts.firstSkinSwitch ? opts.localStorage : Object.assign({ skin_xmas2026_forced_v1: '1', skin_shinnen2027_forced_v1: '1' }, opts.localStorage) });
+  const c = makeClient({ userId: opts.userId || ME, localStorage: opts.firstSkinSwitch ? opts.localStorage : Object.assign({ skin_ganjitsu2027_forced_v1: '1' }, opts.localStorage) });
   c.handlers.init = (b) => { const d = initData(opts.isHost); return opts.patchInit ? opts.patchInit(d, b) : d; };
   c.handlers.getMyStats = (b) => {
     const who = b.targetUserId || ME;
@@ -382,11 +382,11 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
   });
 
   // ---- フェスのカウントダウン(開催前も「次の山」が見える) ----
-  const nextFest = { name: 'シュートフェス', monday: '2026-10-19', sunday: '2026-10-25', daysUntil: 17, tiers: [1000, 2000, 3000] };
-  await test('フェス開催前: カードに「次のシュートフェス・あと17日・10/19(月)〜10/25(日)」が出て、メーターは隠れる。開催中の値が来たら戻る', async () => {
+  const nextFest = { name: 'シュートフェス', monday: '2026-10-19', sunday: '2026-10-25', daysUntil: 7, tiers: [1000, 2000, 3000] };
+  await test('フェス開催前: 7日前からカードに「次のシュートフェス・あと7日・10/19(月)〜10/25(日)」が出て、メーターは隠れる。開催中の値が来たら戻る', async () => {
     const c = await boot({ patchInit: (d) => { d.fest = { enabled: false, next: nextFest }; return d; } });
     assert.ok(!c.el('festCard').classList.contains('hidden'), 'カードが隠れている');
-    assert.strictEqual(c.el('festTierBadge').textContent, 'あと17日');
+    assert.strictEqual(c.el('festTierBadge').textContent, 'あと7日');
     assert.strictEqual(c.el('festSub').textContent, '10/19(月)〜10/25(日)');
     assert.ok(c.el('festMeterWrap').classList.contains('hidden'), 'メーターが見えている');
     assert.ok(/3000/.test(c.el('festNextBody').textContent));
@@ -403,6 +403,9 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(c.el('festTierBadge').textContent, '明日から！');
     c.run('applyFestStatus({enabled:false})');
     assert.ok(c.el('festCard').classList.contains('hidden'));
+    c.run('applyFestStatus(' + JSON.stringify(fest()) + ')');
+    c.run('applyFestStatus({enabled:false, next:' + JSON.stringify(Object.assign({}, nextFest, { daysUntil: 8 })) + '})');
+    assert.ok(c.el('festCard').classList.contains('hidden'), '開催の8日前なのにフェスのカードが出ている');
   });
 
   // ---- Google側の一時的な不調(doGetの返事が混ざる・エラーページ)で記録を失わない ----
@@ -675,11 +678,30 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(toneAttr(c), null);
   });
 
-  await test('着せ替え: 新年の初回だけ全員が新春2027に切り替わり、その後に選び直した分は次の起動でも残る', async () => {
-    const c = await boot({ userId: TESTER, firstSkinSwitch: true, localStorage: { skin_v1: 'arcade', tone_v1: 'red' } });
-    assert.strictEqual(c.ctx.currentSkinId, 'shinnen');
-    const again = await boot({ userId: TESTER, firstSkinSwitch: true, localStorage: Object.assign(Object.fromEntries(c.store), { skin_v1: 'arcade', tone_v1: 'red' }) });
-    assert.strictEqual(again.ctx.currentSkinId, 'arcade');
+  await test('着せ替え: お正月の初回だけ「お正月」に切り替わる。新春2027への切り替え後に自分で選んだ人と、その後に選び直した人の選択は残る', async () => {
+    const start = (localStorage) => boot({ userId: TESTER, firstSkinSwitch: true, localStorage });
+    const c = await start({ skin_v1: 'arcade', tone_v1: 'red' });
+    assert.strictEqual(c.ctx.currentSkinId, 'ganjitsu');
+    assert.strictEqual(toneAttr(c), null);
+    const again = await start(Object.assign(Object.fromEntries(c.store), { skin_v1: 'arcade', tone_v1: 'red' }));
+    assert.strictEqual(again.ctx.currentSkinId, 'arcade', '選び直した着せ替えが次の起動で戻された');
+    assert.strictEqual((await start({})).ctx.currentSkinId, 'ganjitsu', '初めて開いた人');
+    assert.strictEqual((await start({ skin_shinnen2027_forced_v1: '1', skin_v1: 'shinnen', tone_v1: 'kohaku' })).ctx.currentSkinId, 'ganjitsu', '自動で新春2027になっていた人');
+    const own = await start({ skin_shinnen2027_forced_v1: '1', skin_v1: 'manga', tone_v1: 'standard' });
+    assert.strictEqual(own.ctx.currentSkinId, 'manga', '元日の昼のあと自分で選んだ着せ替えを上書きした');
+  });
+
+  await test('着せ替え: 記録がある場所だけに印(has-rec)が付く。見本の絵の指定が style の途中で切れない。使う絵のファイルが全部ある', async () => {
+    const c = await boot({ userId: TESTER });
+    const marks = c.el('courtWrap')._children.filter((e) => /^spot/.test(e.className)).map((e) => /記録<\/div>/.test(e.innerHTML) === !/has-rec/.test(e.className));
+    assert.ok(marks.length > 1 && marks.every(Boolean), '印と本数が合っていない: ' + marks.join());
+    await tapEl(c.el('skinOpenBtn'));
+    const html = genreBtn(c, 'ganjitsu').innerHTML;
+    assert.ok(/url\('assets\/ganjitsu-daruma-red/.test(html) && !/url\("/.test(html), html.slice(0, 300));
+    const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+    const files = new Set((fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/assets\/ganjitsu-[a-z-]+\.svg/g)) || []);
+    assert.ok(files.size >= 16, '絵の数: ' + files.size);
+    files.forEach((f) => assert.ok(fs.existsSync(path.join(root, f)), f + ' がない'));
   });
 
   await test('着せ替え: 保存済みの「ネオンアーケード/レッド」は起動直後に当たり、その着せ替え用のフォントだけ1回読み込む', async () => {

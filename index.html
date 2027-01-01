@@ -27,10 +27,10 @@ var TONE_STORAGE_KEY = 'tone_v1';   // ジャンルの中の色違い
 // IDはサーバー側の運営IDと同じ(すでに公開リポジトリにある値)。
 // 起動時の控え描画はこのスクリプトより前の位置では走らないよう、必ずここ(<head>)に置く
 var SKIN_TESTER_IDS = ['Ub47dc7fc4f136b8bd1551dbb2df86d68'];
-// きせかえを選んでいない人のデフォルトは「新春2027」
-var DEFAULT_SKIN_ID = 'shinnen';
-// 新年は新春2027を全員使えるようにし、一般ユーザーが選べるのはこの7択だけ(クリスマス系も選べるまま)
-var PUBLIC_SKIN_IDS = ['shinnen', 'xmashybrid', 'christmas', 'xmascard', 'advent', 'hardwood', 'classic'];
+// きせかえを選んでいない人のデフォルトは「お正月」
+var DEFAULT_SKIN_ID = 'ganjitsu';
+// 一般ユーザーが選べるのはこの8択だけ(新春2027・クリスマス系も選べるまま)
+var PUBLIC_SKIN_IDS = ['ganjitsu', 'shinnen', 'xmashybrid', 'christmas', 'xmascard', 'advent', 'hardwood', 'classic'];
 // シュートフェスの段階報酬は候補プール3種からの選択方式。1000本で3つから1つ、2000本で残り2つから1つ、
 // 3000本で最後の1つを選んで解放する(選ばなかった候補は次の段階に残るので取り逃しなし)。
 // 達成するまでは名前を伏せて「？」で見せる
@@ -97,6 +97,7 @@ var SKIN_TONE_IDS = {
   neko: ['chatora', 'kuro', 'mike', 'shiro'],
   kappan: ['sumi', 'ai', 'shu'],
   piano: ['ivory', 'mahogany', 'brass'],
+  ganjitsu: ['daruma', 'mochi'],
   shinnen: ['kohaku', 'seigaiha', 'kinpaku'],
   snowflake: ['koori'],
   ceramic: ['standard'],
@@ -139,6 +140,7 @@ var SKIN_FONTS = {
   neko: 'family=M+PLUS+Rounded+1c:wght@400;700;800',
   kappan: 'family=Shippori+Mincho:wght@500;700;800',
   piano: 'family=Zen+Old+Mincho:wght@700;900',
+  ganjitsu: 'family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;700;800',
   shinnen: 'family=Shippori+Mincho:wght@500;700;800',
   snowflake: 'family=Shippori+Mincho:wght@500;700;800',
   ceramic: 'family=Shippori+Mincho:wght@500;700;800',
@@ -165,19 +167,13 @@ function setSkinAttr(id, tone){
 (function(){
   var s = DEFAULT_SKIN_ID, t = '';
   try{
-    // クリスマス期間の初回だけ、保存済みの選択があっても全員「クリスマス」に切り替える。
-    // その後に自分で別のきせかえへ変えた場合は、その選択を尊重する。
-    if(!localStorage.getItem('skin_xmas2026_forced_v1')){
-      localStorage.setItem(SKIN_STORAGE_KEY, 'xmashybrid');
-      localStorage.setItem(TONE_STORAGE_KEY, 'standard');
-      localStorage.setItem('skin_xmas2026_forced_v1', '1');
-    }
-    // 新年の初回だけ、保存済みの選択があっても全員「新春2027」に切り替える。
-    // その後に自分で別のきせかえへ変えた場合は、その選択を尊重する。
-    if(!localStorage.getItem('skin_shinnen2027_forced_v1')){
-      localStorage.setItem(SKIN_STORAGE_KEY, 'shinnen');
-      localStorage.setItem(TONE_STORAGE_KEY, 'kohaku');
-      localStorage.setItem('skin_shinnen2027_forced_v1', '1');
+    // 2027年のお正月の初回だけ、保存済みの選択があっても「お正月」に切り替える。その後に自分で変えた人の選択は尊重する。
+    // 元日の昼に一度「新春2027」へ切り替え済みで、そこから自分で別のきせかえに変えた人は、もう切り替えない
+    if(!localStorage.getItem('skin_ganjitsu2027_forced_v1')){
+      var saved = localStorage.getItem(SKIN_STORAGE_KEY);
+      var choseAfterNoon = localStorage.getItem('skin_shinnen2027_forced_v1') && saved && saved !== 'shinnen';
+      if(!choseAfterNoon){ localStorage.setItem(SKIN_STORAGE_KEY, 'ganjitsu'); localStorage.setItem(TONE_STORAGE_KEY, 'daruma'); }
+      localStorage.setItem('skin_ganjitsu2027_forced_v1', '1');
     }
     s = localStorage.getItem(SKIN_STORAGE_KEY) || DEFAULT_SKIN_ID; t = localStorage.getItem(TONE_STORAGE_KEY) || '';
   }catch(e){}
@@ -1377,6 +1373,36 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
     --nav-bg:#4A2418; --nav-border:3px double #D8B28E; --nav-fg:#F3DFC8; --nav-active:#FFD98A;
     --toast-bg:#38241C; --chart-grid:#ECD8BC; --goal-low:#A98A68;
   }
+  /* お正月: 朱の地に青海波と金の雲、富士山の横から昇るバスケットボール。スポットはだるま(お腹の札に本数。打つと両目が入る)。
+     カードは焦げ茶の太い輪郭と紅白金の水引。--bg は文字の読みやすさの基準にするカード外の紙の色で、朱は --bg-image の一番下に敷く
+     (ヘッダーなど朱の上に出る文字の色は、下の部品の指定で白に変えている) */
+  html[data-skin="ganjitsu"]{
+    --bg:#FFF6E2; --card:#FFFBF0; --card2:#FFEFCB; --line:#C99A55;
+    --fg:#3B1410; --muted:#74483A; --accent:#BE2A1C; --accent2:#23519F;
+    --good:#1B7040; --bad:#B3203F; --court:#BE2A1C;
+    --on-accent:#FFFDF6; --on-accent-chip:#FFFDF6;
+    --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+    --font-head:"Mochiy Pop One","M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
+    --bg-image:url("assets/ganjitsu-fuji.svg?v=20270101a"), url("assets/ganjitsu-ume.svg?v=20270101a"), url("assets/ganjitsu-kite.svg?v=20270101a"), url("assets/ganjitsu-kadomatsu.svg?v=20270101a"), url("assets/ganjitsu-wave.svg?v=20270101a");
+    --bg-size:168px auto, 118px auto, 84px auto, 112px auto, 56px 28px;
+    --bg-position:right -14px top 34px, left -26px top 40%, right -12px top 52%, right 6px bottom 74px, 0 0;
+    --bg-repeat:no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    --radius:16px; --radius-sm:12px; --card-border:3px solid #4A1A10; --card-shadow:0 4px 0 #6E130B;
+    --spot-bg:transparent; --spot-border:0; --spot-fg:#3B1410; --spot-shadow:none; --spot-text-shadow:none;
+    --label-shadow:0 0 3px #FFF6E2, 0 0 3px #FFF6E2, 0 0 2px #FFF6E2;
+    --court-paint:#FFDC8F; --court-line:#8A4B2A; --court-3p:#BE2A1C; --court-board:#23519F; --court-rim:#BE2A1C;
+    --court-plank:rgba(201,122,42,.10);
+    --nav-bg:#3A0E0A; --nav-border:4px double #F2B632; --nav-fg:#F6D9B8; --nav-active:#FFD24A;
+    --toast-bg:#3A0E0A; --toast-fg:#FFF8E7; --chart-grid:#EBD3A2;
+    --gold:#8A5A00; --tier-green:#1B7040; --tier-purple:#6B3FA8; --goal-low:#A08060;
+  }
+  html[data-skin="ganjitsu"][data-tone="mochi"]{ /* 鏡餅: 藍の地に白い鏡餅。みかんの代わりにバスケットボール */
+    --accent:#23519F; --accent2:#BE2A1C; --court:#23519F;
+    --bg-image:url("assets/ganjitsu-fuji.svg?v=20270101a"), url("assets/ganjitsu-ume.svg?v=20270101a"), url("assets/ganjitsu-kite.svg?v=20270101a"), url("assets/ganjitsu-kadomatsu.svg?v=20270101a"), url("assets/ganjitsu-wave-ai.svg?v=20270101a");
+    --card-shadow:0 4px 0 #0F2350;
+    --court-paint:#F9C9B0; --court-3p:#23519F; --court-board:#3B1410;
+    --nav-bg:#12234A; --toast-bg:#12234A;
+  }
   /* 新春2027: 青海波と金箔、水引の紅白。虎屋(純白#fff・文字#111・深紺#27455c・季節パステル・
      角丸0・影なし・見出し明朝/本文游ゴシック・行間1.6・palt無効・CTAピル23px)と
      AKOMEYA(米色クリーム#efebdd/#f6f4ef・本文#444・朱赤・角丸0-2px・影なし・行間1.5)を参照。
@@ -2560,6 +2586,52 @@ var LAYOUT_STORAGE_KEY = 'layout_v1'; // 'new' | 'old'。未設定の運営は�
   html[data-skin="kappan"] .btn{border:2px solid #2B2620; letter-spacing:.18em; line-height:1.6;
     box-shadow:3px 3px 0 rgba(43,38,32,.85); transition:transform .12s ease, box-shadow .12s ease;}
   html[data-skin="kappan"] .btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(43,38,32,.85);}
+  /* お正月: 部品 */
+  html[data-skin="ganjitsu"] header{align-items:flex-start; min-height:102px; color:#FFF8E7; text-shadow:0 1px 0 #6E130B, 0 0 4px rgba(74,14,8,.55);}
+  html[data-skin="ganjitsu"] header .who{color:#FFF8E7;}
+  html[data-skin="ganjitsu"] header .pill{color:#3B1410; border:2px solid #4A1A10; text-shadow:none;}
+  html[data-skin="ganjitsu"] #ymSel{padding:5px 8px; font-size:14px; font-weight:700; background-color:#FFF6E2; border:2px solid #4A1A10; text-shadow:none;}
+  html[data-skin="ganjitsu"][data-tone="mochi"] header{text-shadow:0 1px 0 #0F2350, 0 0 4px rgba(10,24,60,.55);}
+  html[data-skin="ganjitsu"] h1{font-family:var(--font-head); font-weight:400; letter-spacing:.02em;}
+  html[data-skin="ganjitsu"] .card{background-image:linear-gradient(180deg,#E5332A 0 3px,#F2B632 3px 5px,#FFFFFF 5px 7px,#4A1A10 7px 8px); background-size:100% 8px; background-repeat:no-repeat; padding-top:20px;}
+  html[data-skin="ganjitsu"] #courtCard, html[data-skin="ganjitsu"] #monthSummary{position:relative;}
+  html[data-skin="ganjitsu"] #courtCard::after{content:''; position:absolute; right:14px; top:-14px; width:76px; height:28px; pointer-events:none; background:url("assets/ganjitsu-mizuhiki.svg?v=20270101a") center/contain no-repeat;}
+  html[data-skin="ganjitsu"][data-layout="v2"] #levelMeterCard:not(.hidden){padding-top:16px;}
+  html[data-skin="ganjitsu"][data-layout="v2"] #festCard{padding-top:8px;}
+  html[data-skin="ganjitsu"][data-layout="v2"] #courtCard{padding-top:18px;}
+  html[data-skin="ganjitsu"] .btn{font-family:var(--font-head); font-weight:400; letter-spacing:.04em; border:3px solid #4A1A10; box-shadow:0 3px 0 #4A1A10; transition:transform .1s ease, box-shadow .1s ease;}
+  html[data-skin="ganjitsu"] .btn.sub{border:2px solid #4A1A10;}
+  html[data-skin="ganjitsu"] .btn:active{transform:translateY(3px); box-shadow:0 0 0 #4A1A10;}
+  html[data-skin="ganjitsu"] .pagebtn{border:3px solid #4A1A10; border-radius:999px;}
+  html[data-skin="ganjitsu"] #recapBtn{border:3px solid #4A1A10; border-radius:16px; box-shadow:0 4px 0 #6E130B;}
+  html[data-skin="ganjitsu"] .level-meter-track{border:2px solid #4A1A10; background:#FFF6E2; overflow:hidden;}
+  html[data-skin="ganjitsu"] .level-meter-bar{border-radius:0; background:repeating-linear-gradient(115deg,#E5332A 0 9px,#FFFFFF 9px 15px); border-right:2px solid #4A1A10;} /* 紅白幕 */
+  html[data-skin="ganjitsu"][data-tone="mochi"] .level-meter-bar{background:repeating-linear-gradient(115deg,#2F62C4 0 9px,#FFFFFF 9px 15px);}
+  html[data-skin="ganjitsu"] .level-meter-pill, html[data-skin="ganjitsu"] .level-meter-remain{font-family:var(--font-head); font-weight:400 !important;}
+  html[data-skin="ganjitsu"] .fest-rewards{background:#FFEFCB;}
+  html[data-skin="ganjitsu"] .sheet{border-top:4px solid #4A1A10;}
+  html[data-skin="ganjitsu"] .toast{border:2px solid #F2B632;}
+  html[data-skin="ganjitsu"] nav button.active{font-weight:700;}
+  /* コート: 下の空いた所に羊と門松 */
+  html[data-skin="ganjitsu"] svg.court{background:url("assets/ganjitsu-sheep.svg?v=20270101a") left 5% bottom 3.5%/27% auto no-repeat, url("assets/ganjitsu-kadomatsu.svg?v=20270101a") right 6% bottom 3.5%/17% auto no-repeat, linear-gradient(#FFF3D6,#FFF3D6) center/96% 96% no-repeat;}
+  /* スポット: だるま。本数はお腹の札の真ん中に合わせて少し下げる。記録がある場所(.has-rec)は右目にも墨が入る */
+  html[data-skin="ganjitsu"] .spot .dot{position:relative; z-index:0; padding-top:12px; letter-spacing:-.03em; background:transparent; border:0; box-shadow:none; font-variant-numeric:tabular-nums;}
+  html[data-skin="ganjitsu"] .spot .dot::before{content:''; position:absolute; left:-9%; top:-18%; width:118%; height:119.2%; z-index:-1; pointer-events:none;
+    background:url("assets/ganjitsu-daruma-red.svg?v=20270101a") center/100% 100% no-repeat; filter:drop-shadow(0 2px 0 rgba(74,26,16,.28));}
+  html[data-skin="ganjitsu"] .court-wrap .spot:nth-of-type(8n+2) .dot::before{background-image:url("assets/ganjitsu-daruma-gold.svg?v=20270101a");}
+  html[data-skin="ganjitsu"] .court-wrap .spot:nth-of-type(8n+3) .dot::before{background-image:url("assets/ganjitsu-daruma-indigo.svg?v=20270101a");}
+  html[data-skin="ganjitsu"] .court-wrap .spot:nth-of-type(8n+4) .dot::before{background-image:url("assets/ganjitsu-daruma-green.svg?v=20270101a");}
+  html[data-skin="ganjitsu"] .court-wrap .spot:nth-of-type(8n+5) .dot::before{background-image:url("assets/ganjitsu-daruma-pink.svg?v=20270101a");}
+  html[data-skin="ganjitsu"] .court-wrap .spot:nth-of-type(8n+6) .dot::before{background-image:url("assets/ganjitsu-daruma-purple.svg?v=20270101a");}
+  html[data-skin="ganjitsu"] .court-wrap .spot:nth-of-type(8n+7) .dot::before{background-image:url("assets/ganjitsu-daruma-orange.svg?v=20270101a");}
+  html[data-skin="ganjitsu"] .court-wrap .spot:nth-of-type(8n+8) .dot::before{background-image:url("assets/ganjitsu-daruma-sky.svg?v=20270101a");}
+  html[data-skin="ganjitsu"] .spot.has-rec .dot::after{content:''; position:absolute; left:60%; top:12.5%; width:12.8%; height:12.8%; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle at 30% 28%, #FFFFFF 0 17%, #1B0A06 22%);}
+  html[data-skin="ganjitsu"] .spot .lab{font-weight:700; letter-spacing:-.06em;}
+  html[data-skin="ganjitsu"] .spot .lab b{letter-spacing:0;}
+  html[data-skin="ganjitsu"] .spot.small .dot{padding-top:10px;}
+  html[data-skin="ganjitsu"][data-tone="mochi"] .court-wrap .spot .dot::before{background-image:url("assets/ganjitsu-mochi.svg?v=20270101a");}
+  html[data-skin="ganjitsu"][data-tone="mochi"] .spot .dot::after{display:none;}
   /* 新春2027: カードは金の二重枠+上辺の水引帯(紅・白・金)。スポットは鏡餅(案B採用)で
      数字は下の餅の正面の無地面。タイポ: 行間1.6、本文字間.04em、見出し明朝字間.1em・行間1.5、
      palt無効、禁則strict、数字tabular。ボタンは虎屋のピル23px */
@@ -3619,7 +3691,7 @@ var LIFF_ID = '2010830232-G909qxQO';          // LINE Developers の LIFF ID
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbzPTkVAbbZZqNdctGd8bi-GVE2MGaTbhLpmOQCqHZ2vyjO4q3ngSM96mB2jZoFmPFpw/exec';          // GASウェブアプリの /exec URL
 var API_TOKEN = '';                           // GAS側 API_TOKEN と一致(未使用なら空)
 // 画面側の版。利用状況の記録に載せて「選手の端末が新しい版を使っているか」を確かめる(GitHub Pagesは反映に時間がかかるため)
-var APP_VERSION = '2027-01-01c';
+var APP_VERSION = '2027-01-01e';
 // 初めて開いた端末(前回の控えが無い)でも、サーバーの返事を待たずに記録を始められるように内蔵している共通スポット。
 // 2026-10-08に本番から読み取った値。サーバーの返事が届いたら本物に置き換わる。
 // スポットを追加・削除しても壊れはしない(サーバーは見つからないIDを名前で今のスポットに付け替える)が、ずれたら更新する
@@ -4490,7 +4562,7 @@ function renderCourt(){
   pageSpots.forEach(function(sp){
     var st = my[sp.id];
     var el = document.createElement('div');
-    el.className='spot';
+    el.className = 'spot' + (st && st.attempts > 0 ? ' has-rec' : ''); // has-rec: 集計中の期間に記録がある場所(だるまの両目など、着せ替えの絵に使う)
     el.dataset.spot = sp.id;
     el.style.left = sp.x + '%'; el.style.top = sp.y + '%';
     var label = st && st.attempts>0 ? (st.makes+'/'+st.attempts) : '記録';
@@ -5315,16 +5387,18 @@ function applyFestStatus(fest){
   state.fest = fest;
   renderFestCard(fest);
 }
+var FEST_TEASER_DAYS = 7;
 function renderFestCard(fest){
   var card = document.getElementById('festCard');
   var meter = document.getElementById('festMeterWrap');
   var totals = document.getElementById('festTotalsRow');
   var nextBody = document.getElementById('festNextBody');
-  if(!fest || (!fest.enabled && !fest.next)){ card.classList.add('hidden'); return; }
+  // 開催していない間は出さない。予告(カウントダウン)は次の開催の7日前から
+  if(!fest || (!fest.enabled && !(fest.next && fest.next.daysUntil <= FEST_TEASER_DAYS))){ card.classList.add('hidden'); return; }
   card.classList.remove('hidden');
   if(!fest.enabled){
     // 開催前: 次のフェスまでのカウントダウンだけを出す(メーター・貢献・倍チャンス・エクストラは隠す)。
-    // フェス週以外の3週間にも「次の山」が見えるようにするため(2026-09は「この週フェスだったのか」という声があった)
+    // 2026-09は「この週フェスだったのか」という声があったので、始まる前に気づけるようにする
     var nx = fest.next;
     renderFestStrip(fest);
     document.getElementById('festTitle').textContent = '📅 次の' + nx.name;
@@ -7103,6 +7177,12 @@ var SKINS = [
     'left:14px;top:32px;width:30px;height:30px;background:url("assets/piano-key.svg?v=20261225a") center/contain no-repeat',
     'left:54px;top:38px;width:30px;height:30px;background:url("assets/piano-key.svg?v=20261225a") center/contain no-repeat' ] },
     tones: [{ id: 'ivory', name: '象牙白鍵盤', sw: ['#F3EDE0', '#2A2118', '#FFFCF4'] }, { id: 'mahogany', name: 'マホガニー', sw: ['#F0DFCE', '#6E3520', '#FFF7EC'] }, { id: 'brass', name: '真鍮', sw: ['#F4ECD4', '#75560F', '#FFFBEC'] }] },
+  { id: 'ganjitsu', name: 'お正月', prev: { bg: 'url("assets/ganjitsu-wave.svg?v=20270101a") 0 0/42px 21px, #BE2A1C', parts: [
+    'left:6px;right:6px;bottom:5px;height:30px;background:#FFF3D6;border:2px solid #4A1A10;border-radius:5px',
+    'right:-2px;top:1px;width:58px;height:29px;background:url("assets/ganjitsu-fuji.svg?v=20270101a") center/contain no-repeat',
+    'left:12px;bottom:10px;width:26px;height:26px;background:url("assets/ganjitsu-daruma-red.svg?v=20270101a") center/contain no-repeat',
+    'left:42px;bottom:8px;width:26px;height:26px;background:url("assets/ganjitsu-daruma-gold.svg?v=20270101a") center/contain no-repeat' ] },
+    tones: [{ id: 'daruma', name: 'だるま', sw: ['#BE2A1C', '#F2B632', '#FFF3D6'] }, { id: 'mochi', name: '鏡餅', sw: ['#1F3B7A', '#23519F', '#FFF3D6'] }] },
   { id: 'shinnen', name: '新春2027', prev: { bg: 'linear-gradient(180deg, #F6F4EF 70%, #EFEBDD 100%)', parts: [
     'left:6px;right:6px;top:6px;height:16px;background:#FFFFFF;border:1.5px solid #C89F3A;border-top:5px solid #B53939',
     'right:8px;bottom:8px;width:16px;height:26px;background:#B53939;border-radius:2px',
@@ -7135,7 +7215,7 @@ function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].i
 function skinIsTester(){
   return SKIN_TESTER_IDS === null || !!(state.user && SKIN_TESTER_IDS.indexOf(state.user.userId) !== -1);
 }
-// ピッカーに出すジャンル。運営は全ジャンル、一般ユーザーは PUBLIC_SKIN_IDS の7択だけ
+// ピッカーに出すジャンル。運営は全ジャンル、一般ユーザーは PUBLIC_SKIN_IDS の8択だけ
 function unlockedSkinIds(){
   // 候補プールに加え、旧方式で解放済みのもの(round/notebook)も使えるままにする
   var keep = FEST_REWARD_SKIN_IDS.concat(FEST_LEGACY_REWARD_SKIN_IDS);
@@ -7205,9 +7285,9 @@ function visibleSkins(){
 }
 function syncSkinAccess(){
   var card = document.getElementById('skinCard');
-  if(card) card.classList.remove('hidden'); // きせかえカードは全員に出す(一般ユーザーは7択)
+  if(card) card.classList.remove('hidden'); // きせかえカードは全員に出す(一般ユーザーは8択)
   if(!state.user || skinIsTester()) return; // 本人確認前と運営は、保存済みの選択に触らない
-  // 一般ユーザーの端末に7択以外の着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)デフォルト(新春2027)に戻す。
+  // 一般ユーザーの端末に8択以外の着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)デフォルト(お正月)に戻す。
   // 「いつもの」の色違いが残っていたら、黒×オレンジの標準色に寄せる
   if(allowedSkinIds().indexOf(currentSkinId) === -1){
     setSkinAttr(DEFAULT_SKIN_ID, '');
@@ -7276,6 +7356,7 @@ var SKIN_MINI_PROFILES = {
   neko: { rx: 3, dot: 'fill', line: '#8A6A58', bgPrev: true },
   kappan: { rx: 1, dot: 'type', line: '#4A4033', bgPrev: true },
   piano: { rx: 2, dot: 'key', line: '#4A3A28', bgPrev: true },
+  ganjitsu: { rx: 3, dot: 'daruma', line: '#4A1A10' },
   shinnen: { rx: 1, dot: 'newyear', line: '#5C5344', bgPrev: true },
   snowflake: { rx: 0, dot: 'snowcrystal', line: '#4A6572', bgPrev: true },
   ceramic: { rx: 1, dot: 'dish', line: '#6B7F96', bgPrev: true },
@@ -7291,6 +7372,8 @@ var PROTEAM_PAINT = {
   lac: '#12173F', mem: '#5D76A9', min: '#0C2340', nop: '#0C2340', okc: '#007AC1',
   phx: '#1D1160', por: '#E03A3E', sac: '#5A2D81', sas: '#000000', uta: '#4E008E'
 };
+// style="…" の中に入れるので、url("…") の引用符を ' に替える(そのままだと属性が途中で切れて絵が出ない)
+function styleAttr(v){ return v.replace(/"/g, "'"); }
 function skinMiniBg(sk, t){
   var p = SKIN_MINI_PROFILES[sk.id] || {};
   return p.bgPrev ? sk.prev.bg : t.sw[0]; // 床や夕焼けなど背景自体が絵のジャンルは、ジャンル見本の背景を使う
@@ -7348,6 +7431,7 @@ function skinMiniSvg(sk, t){
     steampunk: '<image href="assets/steampunk-gear.svg?v=20261218b" x="88" y="28" width="38" height="38" opacity=".9"/>',
     kappan: '<image href="assets/letterpress-marks.svg?v=20261224b" x="72" y="-6" width="58" height="67" opacity=".9"/>',
     piano: '<image href="assets/piano-keys.svg?v=20261225a" x="58" y="2" width="64" height="64" opacity=".95"/>',
+    ganjitsu: '<image href="assets/ganjitsu-fuji.svg?v=20270101a" x="70" y="-4" width="52" height="26"/><rect x="5" y="20" width="110" height="31" rx="3" fill="#FFF3D6"/>',
     shinnen: '<image href="assets/newyear-seigaiha.svg?v=20261227a" x="56" y="-4" width="68" height="51" opacity=".95"/>',
     snowflake: '<image href="assets/snowflake-bg.svg?v=20261227a" x="52" y="-6" width="72" height="54" opacity=".95"/>',
     ceramic: '<image href="assets/ceramic-bg.svg?v=20261227a" x="52" y="-6" width="72" height="54" opacity=".95"/>'
@@ -7401,7 +7485,7 @@ function skinMiniSvg(sk, t){
         oct: [[-2,-5.5],[2,-5.5],[5.5,-2],[5.5,2],[2,5.5],[-2,5.5],[-5.5,2],[-5.5,-2]],
         star: [[0.0,-6.5],[1.0,-3.9],[3.3,-5.6],[2.8,-2.8],[5.6,-3.2],[3.9,-1.0],[6.5,0.0],[3.9,1.0],[5.6,3.2],[2.8,2.8],[3.3,5.6],[1.0,3.9],[0.0,6.5],[-1.0,3.9],[-3.2,5.6],[-2.8,2.8],[-5.6,3.2],[-3.9,1.0],[-6.5,0.0],[-3.9,-1.0],[-5.6,-3.3],[-2.8,-2.8],[-3.3,-5.6],[-1.0,-3.9]] }[p.shape];
       s += '<polygon points="'+rel.map(function(q){ return (pt[0]+q[0])+','+(pt[1]+q[1]); }).join(' ')+'" '+dotAttr+'/>';
-    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo' || p.dot === 'enso' || p.dot === 'type' || p.dot === 'onsenbucket' || p.dot === 'key' || p.dot === 'newyear' || p.dot === 'snowcrystal' || p.dot === 'dish'){
+    } else if(p.dot === 'chip' || p.dot === 'ornament' || p.dot === 'snowball' || p.dot === 'ember' || p.dot === 'cookie' || p.dot === 'kirie' || p.dot === 'sakuraflower' || p.dot === 'swirl' || p.dot === 'planet' || p.dot === 'ball' || p.dot === 'sun' || p.dot === 'retrosun' || p.dot === 'origamiflower' || p.dot === 'iceorb' || p.dot === 'stainedmedal' || p.dot === 'hunterorb' || p.dot === 'isevenemblem' || p.dot === 'guildcoin' || p.dot === 'yoyo' || p.dot === 'enso' || p.dot === 'type' || p.dot === 'onsenbucket' || p.dot === 'key' || p.dot === 'newyear' || p.dot === 'daruma' || p.dot === 'snowcrystal' || p.dot === 'dish'){
       // 画像生成アートのスポット(チップ/オーナメント/雪玉/熾火/クッキー/結晶/桜の花/渦巻きキャンディ/惑星/ボール/夕日)をスポット位置に置く
       var dotImg = {
         chip: ['assets/casino-chip-red.svg?v=20261210c', 'assets/casino-chip-blue.svg?v=20261210c'],
@@ -7414,7 +7498,7 @@ function skinMiniSvg(sk, t){
         origamiflower: ['assets/origami-flower.svg?v=20261210e'], iceorb: ['assets/ice-orb.svg?v=20261210e'],
         stainedmedal: ['assets/stained-medallion.svg?v=20261210e'], hunterorb: ['assets/hunter-orb.svg?v=20261210e'],
         isevenemblem: ['assets/iseven-emblem.svg?v=20261210g'],
-        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a'], enso: ['assets/sumie-enso.svg?v=20261218a'], type: ['assets/letterpress-type.svg?v=20261224b'], onsenbucket: ['assets/onsen-bucket.svg?v=20261225a'], key: ['assets/piano-key.svg?v=20261225a'], newyear: ['assets/newyear-spot.svg?v=20261227a'], snowcrystal: ['assets/snowflake-spot.svg?v=20261227a'], dish: ['assets/ceramic-spot.svg?v=20261227a']
+        guildcoin: ['assets/guild-coin.svg?v=20261211a'], yoyo: ['assets/matsuri-yoyo.svg?v=20261211a'], enso: ['assets/sumie-enso.svg?v=20261218a'], type: ['assets/letterpress-type.svg?v=20261224b'], onsenbucket: ['assets/onsen-bucket.svg?v=20261225a'], key: ['assets/piano-key.svg?v=20261225a'], newyear: ['assets/newyear-spot.svg?v=20261227a'], daruma: t.id === 'mochi' ? ['assets/ganjitsu-mochi.svg?v=20270101a'] : ['assets/ganjitsu-daruma-red.svg?v=20270101a', 'assets/ganjitsu-daruma-gold.svg?v=20270101a', 'assets/ganjitsu-daruma-indigo.svg?v=20270101a'], snowcrystal: ['assets/snowflake-spot.svg?v=20261227a'], dish: ['assets/ceramic-spot.svg?v=20261227a']
       }[p.dot];
       var di = dotImg[idx % dotImg.length];
       if(p.dot === 'ornament') s += '<image href="'+di+'" x="'+(pt[0]-5.06)+'" y="'+(pt[1]-7.85)+'" width="10.11" height="13.1"/>';
@@ -7433,6 +7517,7 @@ function skinMiniSvg(sk, t){
       else if(p.dot === 'onsenbucket') s += '<image href="'+di+'" x="'+(pt[0]-7.4)+'" y="'+(pt[1]-7.4)+'" width="14.8" height="14.8"/>';
       else if(p.dot === 'type') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
       else if(p.dot === 'key') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
+      else if(p.dot === 'daruma') s += '<image href="'+di+'" x="'+(pt[0]-7.5)+'" y="'+(pt[1]-7.5)+'" width="15" height="15"/>';
       else if(p.dot === 'newyear') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
       else if(p.dot === 'snowcrystal') s += '<image href="'+di+'" x="'+(pt[0]-8)+'" y="'+(pt[1]-8)+'" width="16" height="16"/>';
       else if(p.dot === 'dish') s += '<image href="'+di+'" x="'+(pt[0]-7)+'" y="'+(pt[1]-7)+'" width="14" height="14"/>';
@@ -7452,7 +7537,7 @@ function skinMiniSvg(sk, t){
   return s + '</svg>';
 }
 function skinMiniHtml(sk, t){
-  return '<span class="skin-prev skin-mini tone-mini" aria-hidden="true" style="background:'+skinMiniBg(sk, t)+'">'+skinMiniSvg(sk, t)+'</span>';
+  return '<span class="skin-prev skin-mini tone-mini" aria-hidden="true" style="background:'+styleAttr(skinMiniBg(sk, t))+'">'+skinMiniSvg(sk, t)+'</span>';
 }
 function skinLabel(sk, t){ return sk.tones.length > 1 && skinIsTester() ? sk.name + '／' + t.name : sk.name; }
 // 設定のカード: いまの見た目の見本と名前
@@ -7481,8 +7566,8 @@ function renderSkinSheet(){
       // 色違いを選べるのは運営だけ。一般ユーザーは2択をタップでそのまま切り替える
       var canPickTone = sk.tones.length > 1 && skinIsTester();
       var sub = on ? '✓ 使用中' : (canPickTone ? '色 ' + sk.tones.length + '種' : 'タップで変える');
-      b.innerHTML = '<span class="skin-prev" aria-hidden="true" style="background:'+sk.prev.bg+'">'
-        + sk.prev.parts.map(function(p){ return '<i style="'+p+'"></i>'; }).join('') + '</span>'
+      b.innerHTML = '<span class="skin-prev" aria-hidden="true" style="background:'+styleAttr(sk.prev.bg)+'">'
+        + sk.prev.parts.map(function(p){ return '<i style="'+styleAttr(p)+'"></i>'; }).join('') + '</span>'
         + '<span class="skin-name">'+esc(sk.name)+'</span>'
         + '<span class="skin-state">'+sub+(on && canPickTone ? '(' + esc(toneById(sk, currentToneId).name) + ')' : '')+'</span>';
       onTap(b, function(){
