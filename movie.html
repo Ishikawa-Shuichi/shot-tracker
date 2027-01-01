@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>柊一の2026年 | シュートログ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<meta property="og:type" content="website"><meta property="og:title" content="柊一の2026年"><meta property="og:description" content="1年のシュート練習が、1分の動画になりました。音が出ます。">
+<meta property="og:image" content="https://ishikawa-shuichi.github.io/shot-tracker/assets/movie-2026.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#0B0C0F;color:#fff;font:700 16px/1.6 "Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;display:grid;place-items:center}
+#go{font:inherit;position:relative;display:block;height:min(100svh,calc(100vw*16/9));aspect-ratio:9/16;padding:0;border:0;color:#fff;cursor:pointer;background:#FFD400 url(assets/movie-2026-start.jpg) center/cover}
+#go:focus-visible{outline:4px solid #6EA0FF;outline-offset:-4px}#go:disabled{cursor:default}
+#go b{position:absolute;left:50%;top:82%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:#FFD400;display:grid;place-items:center}#go svg{width:42px;height:42px;fill:#0B0C0F;margin-left:6px}
+#msg{position:absolute;left:0;right:0;bottom:2.5%;text-align:center;font-size:14px}#msg span{padding:6px 0}
+</style></head><body>
+<button type="button" id="go" aria-label="柊一の2026年の動画を再生する"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2L21 12L5 22Z"/></svg></b><div id="msg" role="status"><span>押すと始まります 約1分・音あり</span></div></button>
+<script src="assets/film/year.js?v=20270101i"></script>
+<script src="assets/film/player.js?v=20270101i"></script>
+<script>
+{ // 運営の柊一が、自分の2026年の動画だけを人に見せるためのページ(本人の了承ずみ。ほかの人の記録やチームの数字は入れない)
+const DATA={"year":2026,"total":4717,"days":[{"date":"2026-07-25","attempts":0},{"date":"2026-08-04","attempts":0},{"date":"2026-08-07","attempts":0},{"date":"2026-08-08","attempts":0},{"date":"2026-08-09","attempts":0},{"date":"2026-08-14","attempts":0},{"date":"2026-08-16","attempts":0},{"date":"2026-08-22","attempts":0},{"date":"2026-08-23","attempts":0},{"date":"2026-08-24","attempts":0},{"date":"2026-08-25","attempts":0},{"date":"2026-08-26","attempts":0},{"date":"2026-08-28","attempts":0},{"date":"2026-08-29","attempts":0},{"date":"2026-08-30","attempts":0},{"date":"2026-08-31","attempts":0},{"date":"2026-09-04","attempts":0},{"date":"2026-09-05","attempts":0},{"date":"2026-09-13","attempts":0},{"date":"2026-09-15","attempts":0},{"date":"2026-09-21","attempts":0},{"date":"2026-09-23","attempts":0},{"date":"2026-09-27","attempts":0},{"date":"2026-09-29","attempts":0},{"date":"2026-10-03","attempts":0},{"date":"2026-10-04","attempts":0},{"date":"2026-10-06","attempts":0},{"date":"2026-10-07","attempts":0},{"date":"2026-10-10","attempts":0},{"date":"2026-10-16","attempts":0},{"date":"2026-10-19","attempts":0},{"date":"2026-10-21","attempts":0},{"date":"2026-10-24","attempts":0},{"date":"2026-11-01","attempts":0},{"date":"2026-11-13","attempts":0},{"date":"2026-11-20","attempts":0},{"date":"2026-11-23","attempts":0},{"date":"2026-11-25","attempts":262},{"date":"2026-11-27","attempts":0},{"date":"2026-11-28","attempts":0},{"date":"2026-11-29","attempts":0},{"date":"2026-11-30","attempts":0},{"date":"2026-12-01","attempts":0},{"date":"2026-12-02","attempts":0},{"date":"2026-12-04","attempts":0},{"date":"2026-12-05","attempts":0},{"date":"2026-12-06","attempts":0},{"date":"2026-12-09","attempts":0},{"date":"2026-12-11","attempts":0},{"date":"2026-12-12","attempts":0},{"date":"2026-12-18","attempts":0},{"date":"2026-12-19","attempts":0},{"date":"2026-12-21","attempts":0},{"date":"2026-12-23","attempts":0},{"date":"2026-12-25","attempts":0},{"date":"2026-12-27","attempts":0}],"bestStreak":6,"months":[0,0,0,0,0,0,170,1277,593,581,956,1140],"first":{"date":"2026-07-25","spot":"右コーナー"},"team":{"total":4717,"people":1},"level":95,"favorite":{"name":"フリースロー","x":50,"y":42,"attempts":1648}};
+const go=document.getElementById('go'), msg=go.querySelector('#msg span'), first=msg.textContent;
+go.onclick=async()=>{ go.disabled=true; let audio=null; try{ audio=new (window.AudioContext||window.webkitAudioContext)(); audio.resume().catch(()=>{}); }catch(e){} // 音は、押した瞬間に用意しないと鳴らせない
+  const onClose=()=>{ go.disabled=false; msg.textContent=first; go.focus({preventScroll:true}); };
+  try{ window.film=await ShotFilm.play(DATA,{name:'柊一',audio,onClose}); }
+  catch(e){ console.error(e); if(audio)audio.close(); onClose(); msg.textContent='読み込めませんでした。もう一度押してください'; } };
+}
+</script></body></html>
