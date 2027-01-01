@@ -1,7 +1,7 @@
 /* 1年のふりかえり動画の全画面プレーヤー。index.html から、押した人にだけ読み込まれる。
    使い方: await ShotFilm.play(記録, {name, audio, onShare})。動画の中身は year.js の makeShotFilm が作る。
    - 準備に失敗したら画面を片付けてエラーを返す(呼んだ側が、前の動画 recap.js に切り替える)。
-   - onShare を渡した時だけ、最後に「友だちに共有する」を出す。 */
+   - onShare を渡した時だけ「友だちに共有する」を出す。見終わらなくても押せるよう、再生中も右上に出す。 */
 (function () {
 'use strict';
 var FONT = 'https://fonts.googleapis.com/css2?family=Anton&family=Dela+Gothic+One&display=swap';
@@ -11,7 +11,8 @@ var CSS = '#shotFilm{position:fixed;inset:0;z-index:99999;background:#0B0C0F;col
 + '#shotFilm button{font:inherit;color:#fff;border:0;box-shadow:none;text-shadow:none;clip-path:none;margin:0;cursor:pointer}#shotFilm button:focus-visible{outline:3px solid #6EA0FF;outline-offset:2px}'
 + '#shotFilm .sf-ui{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}#shotFilm .sf-bar{height:3px;border-radius:2px;background:rgba(11,12,15,.45);overflow:hidden}#shotFilm .sf-bar i{display:block;height:100%;background:#fff;transform-origin:0 50%;transform:scaleX(0)}'
 + '#shotFilm .sf-ctl{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}#shotFilm .sf-ctl button{pointer-events:auto;width:44px;height:44px;padding:11px;border-radius:50%;background:rgba(11,12,15,.62)}#shotFilm .sf-ctl svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}'
-+ '#shotFilm.sf-load .sf-bar,#shotFilm.sf-load .sf-ctl button:not(.sf-x){visibility:hidden}#shotFilm .sf-ctl button:not(.sf-x){transition:opacity .25s}#shotFilm.sf-quiet .sf-ctl button:not(.sf-x):not(:focus-visible){opacity:0;pointer-events:none}'
++ '#shotFilm .sf-ctl .sf-topshare{width:auto;height:44px;padding:0 16px;border-radius:22px;background:#FFD400;color:#0B0C0F;font-weight:900}'
++ '#shotFilm.sf-load .sf-bar,#shotFilm.sf-load .sf-ctl button:not(.sf-x):not(.sf-topshare){visibility:hidden}#shotFilm .sf-ctl button:not(.sf-x):not(.sf-topshare){transition:opacity .25s}#shotFilm.sf-quiet .sf-ctl button:not(.sf-x):not(.sf-topshare):not(:focus-visible){opacity:0;pointer-events:none}'
 + '#shotFilm .sf-end{position:absolute;left:0;right:0;bottom:0;padding:48px 20px max(20px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(11,12,15,.92) 34%)}#shotFilm .sf-end div{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:0 auto}#shotFilm .sf-end button{min-height:50px;border-radius:8px;background:#2A2D34}#shotFilm .sf-end .sf-share{grid-column:1/-1;background:#FFD400;color:#0B0C0F}';
 var ICON = {
   pause: '<path d="M8 5V19M16 5V19"/>', play: '<path d="M8 5L19 12L8 19Z" fill="currentColor"/>', x: '<path d="M5 5L19 19M19 5L5 19"/>',
@@ -55,7 +56,7 @@ async function play(d, opts) {
     if (running()) { T += dt; if (T >= film.len) { T = film.len - .01; finish(); } paint(T); if (playing) try { music(); } catch (e) { muted = true; } }
     root.classList.toggle('sf-quiet', running() && now > quiet); raf = requestAnimationFrame(tick);
   }
-  function finish() { playing = false; ended = true; cue(); q('.sf-end').hidden = false; q('.sf-share').hidden = !opts.onShare; buttons(); }
+  function finish() { playing = false; ended = true; try { localStorage.setItem('recap_seen_' + d.year, '1'); } catch (e) {} cue(); q('.sf-end').hidden = false; q('.sf-share').hidden = !opts.onShare; buttons(); }
   function buttons() { var p = q('.sf-pause'), m = q('.sf-mute'); p.innerHTML = svg(playing ? 'pause' : 'play'); p.setAttribute('aria-label', playing ? '一時停止' : '再生'); m.innerHTML = svg(muted ? 'mute' : 'sound'); m.setAttribute('aria-label', muted ? '音を出す' : '音を消す'); m.hidden = !actx; }
   function show() { quiet = performance.now() + 2500; }
   function seek(t) { T = Math.max(0, Math.min(film.len - .01, t)); ended = false; q('.sf-end').hidden = true; cue(); paint(T); }
@@ -84,7 +85,9 @@ async function play(d, opts) {
   q('.sf-again').addEventListener('click', function () { setPlaying(true); });
   q('.sf-pause').addEventListener('click', function () { setPlaying(!playing); });
   q('.sf-mute').addEventListener('click', function () { muted = !muted; try { localStorage.setItem('recap_mute', muted ? '1' : '0'); } catch (e) {} cue(); wake(); buttons(); show(); });
-  q('.sf-share').addEventListener('click', function () { opts.onShare({ year: d.year, total: d.total }); });
+  q('.sf-topshare').hidden = !opts.onShare;
+  var doShare = function () { try { localStorage.setItem('recap_seen_' + d.year, '1'); } catch (e) {} opts.onShare({ year: d.year, total: d.total }); };
+  q('.sf-share').addEventListener('click', doShare); q('.sf-topshare').addEventListener('click', doShare);
   document.addEventListener('keydown', key); document.addEventListener('visibilitychange', vis);
   try { root.focus({ preventScroll: true }); } catch (e) {}
   seek(0); setPlaying(true); prev = performance.now(); raf = requestAnimationFrame(tick);

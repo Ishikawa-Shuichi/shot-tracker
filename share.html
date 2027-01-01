@@ -23,11 +23,13 @@ p{margin:0;width:100%}#note,#info{font-size:13px;color:#A9ACB6;overflow-wrap:any
 <label id="nm" for="name">名前<input id="name" maxlength="14" autocomplete="off" placeholder="入れなくてもOK" enterkeyhint="done"></label>
 <button id="make" class="go" disabled>準備しています</button>
 <div id="bar" hidden><i></i></div>
-<button id="share" class="go" hidden>共有する</button>
+<button id="share" class="go" hidden>動画とリンクを共有する</button>
+<button id="xpost" hidden>Xにポストする</button>
+<button id="copytext" hidden>ストーリー用の文字をコピー</button>
 <button id="link" hidden>シュートログのリンクをコピー</button>
 <a id="save" class="b" hidden download="shootlog.mp4">動画を保存する</a>
 <a id="ext" class="b" hidden>いつものブラウザで開く</a>
-<p id="msg" role="status"></p><p id="tip" hidden>リンクは、インスタならリンクスタンプに、LINEなら動画のあとに貼り付けてください。</p><p id="note">載るのは、年と本数と、並べた長さだけです。確率や得意な場所は載りません。シュートが飛んでくる場所は、全員同じ見本です。動画はこのスマホの中で作り、どこにも送りません。</p><p id="info" hidden></p>
+<p id="msg" role="status"></p><p id="tip" hidden>共有先のアプリによっては、文字やリンクが付かないことがあります。その時は下のボタンでコピーして貼り付けてください。Xは動画を自動で付けられないので、保存した動画をポスト画面で添付してください。ストーリーの文字は、コピーした文を貼り付けてください。</p><p id="note">載るのは、年と本数と、並べた長さだけです。確率や得意な場所は載りません。シュートが飛んでくる場所は、全員同じ見本です。動画はこのスマホの中で作り、どこにも送りません。</p><p id="info" hidden></p>
 </main>
 <script src="assets/film/mp4-muxer.js?v=20270101d"></script>
 <script src="assets/film/export.js?v=20270101d"></script>
@@ -38,20 +40,26 @@ const $=i=>document.getElementById(i), HP=new URLSearchParams(location.hash.slic
 const say=m=>$('msg').textContent=m, line=/ Line\//i.test(navigator.userAgent);
 async function load(){ ready=false; $('make').disabled=true; $('make').textContent='準備しています'; const f=makeShareFilm(DATA,$('name').value.trim()?{name:$('name').value.trim()}:{}); f.vol=.8; const tx=[...new Set((document.documentElement.textContent+String(makeShareFilm)+$('name').value+'0123456789').match(/[^\x00-\x1f]/g))].join('');
   await Promise.race([Promise.all(f.fonts.map(x=>document.fonts.load(x,tx))),new Promise(r=>setTimeout(r,12000))]).catch(()=>{}); await f.init(); F=f; t0=performance.now(); ready=true; $('make').disabled=false; $('make').textContent='動画を作る'; }
-function reset(){ file=null; $('out').hidden=true; $('out').removeAttribute('src'); cv.hidden=false; $('share').hidden=$('link').hidden=$('tip').hidden=$('save').hidden=$('ext').hidden=true; $('make').hidden=false; $('bar').hidden=true; say(''); $('info').textContent=''; }
+function reset(){ file=null; $('out').hidden=true; $('out').removeAttribute('src'); cv.hidden=false; $('share').hidden=$('xpost').hidden=$('copytext').hidden=$('link').hidden=$('tip').hidden=$('save').hidden=$('ext').hidden=true; $('make').hidden=false; $('bar').hidden=true; say(''); $('info').textContent=''; }
 function loop(){ if(F&&!cv.hidden&&!busy){ const w=Math.min(1080,Math.round(cv.clientWidth*Math.min(3,devicePixelRatio||1)))||1,h=Math.round(w*16/9); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} c.setTransform(w/1080,0,0,h/1920,0,0); c.clearRect(0,0,1080,1920); c.save(); F.draw(c,((performance.now()-t0)/1000)%F.len); c.restore(); } requestAnimationFrame(loop); }
 let nameTimer=0; $('name').oninput=()=>{ clearTimeout(nameTimer); nameTimer=setTimeout(()=>{ if(!busy){ reset(); load(); } },500); };
 $('make').onclick=async()=>{ if(!ready||busy)return; busy=true; let ac=null; try{ ac=new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){} $('make').disabled=$('name').disabled=true; $('make').textContent='作っています'; $('bar').hidden=false; say('この画面のまま待ってください'); const s=performance.now();
   try{ const r=await ShotShare.make(F,{audioContext:ac,onProgress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';},onSlow:n=>say('約'+Math.ceil(n)+'秒かかります。この画面のまま待ってください')});
-    file=new File([r.blob],'shootlog.mp4',{type:'video/mp4'}); const u=URL.createObjectURL(file),k=cv.width/1080; c.setTransform(k,0,0,k,0,0); c.clearRect(0,0,1080,1920); c.save(); F.draw(c,F.len-.3); c.restore(); $('out').poster=cv.toDataURL('image/jpeg',.85); $('out').src=u; $('out').hidden=false; cv.hidden=true; $('make').hidden=true; $('bar').hidden=true; $('save').href=u; const ok=ShotShare.canShare(file); $('share').hidden=!ok; $('link').hidden=$('tip').hidden=false; $('save').hidden=line; $('ext').hidden=ok||!line; if(line){ const x=new URL(location.href); x.searchParams.set('openExternalBrowser','1'); $('ext').href=x.href; }
+    file=new File([r.blob],'shootlog.mp4',{type:'video/mp4'}); const u=URL.createObjectURL(file),k=cv.width/1080; c.setTransform(k,0,0,k,0,0); c.clearRect(0,0,1080,1920); c.save(); F.draw(c,F.len-.3); c.restore(); $('out').poster=cv.toDataURL('image/jpeg',.85); $('out').src=u; $('out').hidden=false; cv.hidden=true; $('make').hidden=true; $('bar').hidden=true; $('save').href=u; const ok=ShotShare.canShare(file); $('share').hidden=!ok; $('xpost').hidden=$('copytext').hidden=$('link').hidden=$('tip').hidden=false; $('save').hidden=line; $('ext').hidden=ok||!line; if(line){ const x=new URL(location.href); x.searchParams.set('openExternalBrowser','1'); $('ext').href=x.href; }
     say(r.how==='silent'?'できました。このスマホでは音を入れられませんでした':ok?'できました':line?'LINEの中では共有できないので、いつものブラウザで開いてください':'できました。保存してから共有してください');
     $('info').textContent='作り方 '+{codecs:'A',recorder:'B',silent:'C'}[r.how]+' / '+((performance.now()-s)/1000).toFixed(1)+'秒 / '+(file.size/1e6).toFixed(1)+'MB / 共有 '+(ok?'できる':'できない')+' / '+navigator.userAgent;
   }catch(e){ say(e.share?e.message:'動画を作れませんでした。もう一度押してください'); $('info').textContent=String(e&&e.message||e)+' / '+navigator.userAgent; $('bar').hidden=true; }
   busy=false; $('name').disabled=false; $('make').disabled=false; $('make').textContent='もう一度作る'; if(ac)setTimeout(()=>ac.close(),500); };
-$('share').onclick=async()=>{ try{ await navigator.share({files:[file]}); say('共有の画面を開きました'); }catch(e){ if(e.name!=='AbortError'){ say('共有の画面を開けませんでした'); $('info').textContent=e.name+': '+e.message+' / '+$('info').textContent; } } };
+const TEXT=YEAR+'年は'+TOTAL.toLocaleString('ja-JP')+'本打った🏀 #シュートログ #バスケ';
+$('share').onclick=async()=>{ const tries=[{files:[file],title:'シュートログ',text:TEXT,url:HOME},{files:[file]},{title:'シュートログ',text:TEXT,url:HOME}];
+  for(const data of tries){ if(data.files&&navigator.canShare&&!navigator.canShare(data)) continue;
+    try{ await navigator.share(data); say('共有の画面を開きました'); return; }catch(e){ if(e.name==='AbortError') return; } }
+  say('共有の画面を開けませんでした。保存してから共有してください'); };
+$('xpost').onclick=()=>{ window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(TEXT+'\n'+HOME),'_blank','noopener'); say('Xのポスト画面を開きました。保存した動画を添付してください'); };
+$('copytext').onclick=async()=>{ try{ await navigator.clipboard.writeText(TEXT); say('文字をコピーしました。ストーリーに貼り付けてください'); }catch(e){ say('コピーできませんでした。この文字を使ってください '+TEXT); } };
 $('link').onclick=async()=>{ try{ await navigator.clipboard.writeText(HOME); say('リンクをコピーしました'); }catch(e){ say('コピーできませんでした。このリンクを使ってください '+HOME); } };
 $('info').hidden=!HP.has('test');
-if(TOTAL<1||!window.makeShareFilm||!window.ShotShare){ $('stage').hidden=$('nm').hidden=$('make').hidden=true; $('note').textContent=''; say(TOTAL<1?'シュートログの「1年のふりかえり」の最後にある「友だちに共有する」から開いてください':'読み込めませんでした。電波のよい所で、もう一度開いてください'); }
+if(TOTAL<1||!window.makeShareFilm||!window.ShotShare){ $('stage').hidden=$('nm').hidden=$('make').hidden=true; $('note').textContent=''; say(TOTAL<1?'シュートログの「1年のふりかえり」の「共有する」から開いてください':'読み込めませんでした。電波のよい所で、もう一度開いてください'); }
 else load().then(()=>requestAnimationFrame(loop),e=>{ say('読み込めませんでした'); $('info').textContent=String(e); });
 }
 </script></body></html>
