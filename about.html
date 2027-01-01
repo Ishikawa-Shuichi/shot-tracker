@@ -55,10 +55,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid var
 .mini-rank h3{font-size:19px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .mini-rank ol{list-style:none;margin-top:8px;display:grid;gap:2px;font-weight:700}
 .mini-rank li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:2px solid rgba(10,12,15,.15)}
-.mini-form{display:none;gap:8px;margin-top:12px}
+.mini-form{display:none;flex-wrap:wrap;gap:8px;margin-top:12px;scroll-margin-bottom:45vh}
 .mini-form.on{display:flex}
-.mini-form input{flex:1;min-width:0;padding:10px 12px;border:3px solid var(--k);font:700 16px 'Zen Kaku Gothic New',sans-serif;background:var(--w);color:var(--k)}
+.mini-form input{flex:1 1 160px;min-width:0;padding:10px 12px;border:3px solid var(--k);font:700 16px 'Zen Kaku Gothic New',sans-serif;background:var(--w);color:var(--k)}
 .mini-form button{padding:10px 16px;border:3px solid var(--k);background:var(--k);color:var(--w);font:900 16px 'Zen Kaku Gothic New',sans-serif;cursor:pointer}
+.mini-form button.ghost{background:var(--w);color:var(--k)}
+.mini-retry{display:none;margin-top:12px;width:100%;padding:12px 16px;border:3px solid var(--k);background:var(--k);color:var(--y);font:900 17px 'Zen Kaku Gothic New',sans-serif;cursor:pointer}
+.mini-retry.on{display:block}
 .mini-note{font-size:13px;margin-top:8px}
 
 
@@ -151,7 +154,9 @@ footer a{padding:6px 0}
       <form class="mini-form" id="miniForm">
         <input id="miniName" maxlength="10" placeholder="名前（10文字まで・空欄はななし）" autocomplete="off">
         <button type="submit">登録する</button>
+        <button type="button" class="ghost" id="miniSkip">登録しない</button>
       </form>
+      <button type="button" class="mini-retry" id="miniRetry">もう一度チャレンジ</button>
       <p class="mini-note" id="miniNote">30秒で何本打てるか。名前はランキングに出る表示名です。</p>
     </div>
   </div>
@@ -283,9 +288,10 @@ footer a{padding:6px 0}
 {
   // コートのお試し。場所はアプリの共通スポットと同じ。数えるだけで、どこにも送らない
   const cv = document.getElementById('court'), c = cv.getContext('2d'), K = '#0A0C0F', O = '#FF5A1F', Y = '#FFD503', TAU = Math.PI * 2;
-  const SPOTS = [[7, 16], [13, 47], [34, 68], [50, 79], [66, 68], [87, 47], [93, 16], [50, 47]], HOOP = [50, 14];
+  // スポットは3Pライン（中心(50,26)・半径43の円弧と、両脇の直線 x=7 / x=93）の上に置く
+  const SPOTS = [[7, 16], [13, 48], [34, 66], [50, 69], [66, 66], [87, 48], [93, 16], [50, 47]], HOOP = [50, 14];
   const count = document.getElementById('count'), hint = document.getElementById('hint'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, shots = [], trails = [], n = 0, auto = !still, last = 0, turn = 2, pop = 0, raf = 0, seen = true, playing = false, endsAt = 0;
+  let W = 0, shots = [], trails = [], n = 0, auto = !still, last = 0, turn = 2, pop = 0, raf = 0, seen = true, playing = false, endsAt = 0, endedAt = -1e9, awaitReg = false;
   const p = v => v / 100 * W;
   function size() { const r = cv.clientWidth, d = Math.min(3, devicePixelRatio || 1); W = r; cv.width = cv.height = Math.round(r * d); c.setTransform(d, 0, 0, d, 0, 0); draw(performance.now()); }
   function ball(x, y, r, a) {
@@ -300,7 +306,7 @@ footer a{padding:6px 0}
     c.fillStyle = '#FFE24D'; c.fillRect(p(35), p(4), p(30), p(43));
     c.strokeRect(p(1), p(4), p(98), p(94)); c.strokeRect(p(35), p(4), p(30), p(43));
     c.beginPath(); c.arc(p(50), p(47), p(12), 0, TAU); c.stroke();
-    c.beginPath(); c.moveTo(p(7), p(4)); c.lineTo(p(7), p(26)); c.bezierCurveTo(p(13), p(97), p(87), p(97), p(93), p(26)); c.lineTo(p(93), p(4)); c.stroke();
+    c.beginPath(); c.moveTo(p(7), p(4)); c.lineTo(p(7), p(26)); c.arc(p(50), p(26), p(43), Math.PI, 0, true); c.lineTo(p(93), p(4)); c.stroke();
     trails.forEach(t => path(t, 1, Math.max(1.5, W * .005), 'rgba(255,90,31,.55)'));
     c.fillStyle = K; c.fillRect(p(42), p(8), p(16), p(1.4));
     const k = Math.max(0, 1 - (now - pop) / 350); c.strokeStyle = O; c.lineWidth = Math.max(4, W * .013); c.beginPath(); c.arc(p(50), p(14), p(3.6 + k * 2.4), 0, TAU); c.stroke();
@@ -316,19 +322,29 @@ footer a{padding:6px 0}
     draw(now); if (seen && (shots.length || now - pop < 400 || (auto && n < 24))) run();
   }
   function run() { if (!raf) raf = requestAnimationFrame(tick); }
+  function startGame() {
+    if (playing) return;
+    auto = false; awaitReg = false; playing = true; n = 0; trails = []; shots = []; count.textContent = 0;
+    endsAt = performance.now() + 30000;
+    document.getElementById('miniForm').classList.remove('on');
+    document.getElementById('miniRetry').classList.remove('on');
+    tickTimer();
+  }
+  window.miniRetryStart = startGame;
   cv.addEventListener('pointerdown', e => {
+    // 終了直後はタップの勢いで次が始まらないよう、登録待ちの間と終了後1.2秒はコートのタップを無視する
+    if (awaitReg || performance.now() - endedAt < 1200) return;
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
     let b = 0, bd = 1e9; SPOTS.forEach((s, i) => { const d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; b = i; } });
     if (bd > 14) return;
-    if (auto) { auto = false; n = 0; trails = []; shots = []; count.textContent = 0; }
-    if (!playing) { playing = true; n = 0; trails = []; shots = []; count.textContent = 0; endsAt = performance.now() + 30000; document.getElementById('miniForm').classList.remove('on'); tickTimer(); }
+    if (!playing) startGame();
     if (performance.now() < endsAt) shoot(b);
   });
   function tickTimer() {
     if (!playing) return;
     const left = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
     hint.textContent = '残り ' + left + '秒';
-    if (left <= 0) { playing = false; hint.textContent = '終了！' + n + '本'; if (window.miniGameEnd) window.miniGameEnd(n); return; }
+    if (left <= 0) { playing = false; endedAt = performance.now(); awaitReg = true; hint.textContent = '終了！' + n + '本'; if (window.miniGameEnd) window.miniGameEnd(n); return; }
     setTimeout(tickTimer, 200);
   }
   new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) run(); }).observe(cv);
@@ -359,10 +375,21 @@ footer a{padding:6px 0}
   window.miniGameEnd = score => {
     if (score > best()) localStorage.setItem('mini_best', score);
     showBest();
+    document.getElementById('miniRetry').classList.remove('on');
     document.getElementById('miniForm').classList.add('on');
-    note.textContent = score + '本！名前を入れて登録するとランキングに出ます。もう一度タップで再挑戦。';
+    note.textContent = score + '本！名前を入れて登録するとランキングに出ます。';
     window.miniScore = score;
   };
+  const finishReg = msg => {
+    document.getElementById('miniForm').classList.remove('on');
+    document.getElementById('miniRetry').classList.add('on');
+    note.textContent = msg;
+  };
+  document.getElementById('miniSkip').addEventListener('click', () => finishReg('登録しませんでした。再挑戦は下のボタンから。'));
+  document.getElementById('miniRetry').addEventListener('click', () => { if (window.miniRetryStart) window.miniRetryStart(); });
+  document.getElementById('miniName').addEventListener('focus', e => {
+    setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+  });
   document.getElementById('miniForm').addEventListener('submit', async e => {
     e.preventDefault();
     const name = document.getElementById('miniName').value.trim().slice(0, 10) || 'ななし';
@@ -372,8 +399,7 @@ footer a{padding:6px 0}
     try {
       const d = await api('submitMiniScore', { clientId: cid, name, score: window.miniScore });
       render(d.ranking);
-      document.getElementById('miniForm').classList.remove('on');
-      note.textContent = '登録しました。もう一度タップで再挑戦。';
+      finishReg('登録しました。再挑戦は下のボタンから。');
     } catch (err) { note.textContent = '登録できませんでした: ' + err.message; }
   });
 }
