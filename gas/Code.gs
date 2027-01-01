@@ -13,7 +13,7 @@ var API_TOKEN = '';
 
 // 本番に「どの版が貼られているか」を確認するための印。貼り付けのたびに日付を更新する。
 // init の返り値(codeVersion)と、ブラウザで /exec を開いたとき(doGet)の version に出る。
-var CODE_VERSION = '2026-12-31g';
+var CODE_VERSION = '2027-01-01b';
 
 // ホストのLINEユーザーID。この人だけ全員のランキング閲覧・代理記録・個人スポットの閲覧ができる。
 var HOST_USER_ID = 'Ub47dc7fc4f136b8bd1551dbb2df86d68';
@@ -2317,7 +2317,7 @@ function computeYearlyRanking_(shots, year) {
 function yearlyRankingText_(r) {
   var comma = function (n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); };
   var medals = ['🥇', '🥈', '🥉'];
-  var lines = ['🎍 ' + r.year + '年 シュート本数ランキング', ''];
+  var lines = ['🎍 あけましておめでとう！', '', r.year + '年のシュート本数ランキング', ''];
   var split = false;
   r.ranked.forEach(function (u) {
     if (u.rank > YEARLY_NAMES_MAX) return;
@@ -2337,12 +2337,14 @@ var APP_OPEN_URL = 'https://liff.line.me/2010830232-G909qxQO'; // LINEの中で�
 function yearlyPersonalText_(rankingText, year, name, mine, hasVideo) {
   var tease = mine
     ? ['🎬 ' + name + 'さんの' + year + '年が、動画になりました', '',
-       'はじまりの1本は、' + Number(mine.first.slice(5, 7)) + '月' + Number(mine.first.slice(8)) + '日。', 'そこから何本打ったかは、動画の中で発表！', 'あなたのシュートタイプも出ます👀']
+       'はじまりの1本は、' + Number(mine.first.slice(5, 7)) + '月' + Number(mine.first.slice(8)) + '日。',
+       // 3位までの人は、本数が上のランキングに出ているので「動画の中で発表」とは言わない
+       mine.rank <= YEARLY_COUNTS_MAX ? 'そこからの1年を、動画でふりかえろう！' : 'そこから何本打ったかは、動画の中で発表！']
     : ['🎬 チームの' + year + '年が、動画になりました', '',
        '最初の1本は、いつ打ってもいい。', '入っても、外れても、1本は1本🏀', '動画の最後に、あなたへのメッセージがあります👀'];
   // hasVideo: すぐ下にチーム版の動画そのものが届く時は、アプリを開かなくても見られることを伝える
-  var how = (!mine && hasVideo) ? ['', '👇 すぐ下の動画を押すと見られるよ（音が出ます🔊）', '', '▶ 1本目を記録する時は、ここから'] : ['', '▶ アプリを開いて、黄色いボタンを押してね（音が出ます🔊）'];
-  return appMsg_([rankingText, '', 'あけましておめでとう！今年も打とう🏀', '', '━━━━━━━━━━'].concat(tease, how, [APP_OPEN_URL]).join('\n'));
+  var how = (!mine && hasVideo) ? ['', '👇 すぐ下の動画を押すと見られるよ（音が出ます🔊）', '', '▶ 1本目を記録する時は、ここから'] : (hasVideo ? ['', '👇 すぐ下の動画は予告編'] : ['']).concat(['▶ ' + name + 'さんの動画は、アプリの黄色いボタンから（音が出ます🔊）']);
+  return appMsg_([rankingText, '', '今年も打とう🏀', '', '━━━━━━━━━━'].concat(tease, how, [APP_OPEN_URL]).join('\n'));
 }
 // 文章と一緒にトークへ直接届ける動画。名前や個人の記録は入れない(置き場所が公開のため)。
 // 記録がない人=チーム版(これだけで完結)、記録がある人=予告編(自分の数字はアプリの中で見る)。
@@ -2435,7 +2437,7 @@ function sendYearlyRankingPost() {
     props.setProperty('YEARLY_POST_SENT_' + t.year, now.toISOString());
   } finally { lock.releaseLock(); }
   var mine = {};
-  r.ranked.forEach(function (u) { mine[u.userId] = { first: u.first }; });
+  r.ranked.forEach(function (u) { mine[u.userId] = { first: u.first, rank: u.rank }; });
   var text = yearlyRankingText_(r);
   var failed = [], videos = [true, false].map(function (has) { var v = yearlyVideo_(t.year, has); return yearlyVideoReady_(v) ? v : null; });
   recipients.forEach(function (m) {
@@ -2447,7 +2449,9 @@ function sendYearlyRankingPost() {
     if (!ok) failed.push(m.name);
   });
   if (failed.length) Logger.log('送信できなかった人(未フォロー等): ' + failed.join(', '));
-  Logger.log(t.year + '年の年間ランキングを' + recipients.length + '人に送信しました');
+  // 結果を残す(運営が後から、届けられなかった人を確かめるため)
+  try { props.setProperty('YEARLY_POST_RESULT_' + t.year, JSON.stringify({ at: new Date().toISOString(), ok: recipients.length - failed.length, failed: failed })); } catch (e) { Logger.log('結果を残せませんでした: ' + e); }
+  Logger.log(t.year + '年の年間ランキングを' + (recipients.length - failed.length) + '人に送信しました');
 }
 /** 大晦日(または元日の18時前)なら、元日の18時に1回だけ動く予約を入れる。何度呼んでも予約は1つ */
 function armYearlyRanking_(now) {
@@ -2469,13 +2473,14 @@ function actionYearlyPost_(body) {
   var r = computeYearlyRanking_(shots, t.year);
   // 届く相手の内訳と、1人ずつの実際の文面(運営の確認用。送信はしない)
   var text = yearlyRankingText_(r), mine = {};
-  r.ranked.forEach(function (u) { mine[u.userId] = { first: u.first }; });
+  r.ranked.forEach(function (u) { mine[u.userId] = { first: u.first, rank: u.rank }; });
   var to = yearlyRecipients_(shots);
   var ready = [true, false].map(function (has) { return yearlyVideoReady_(yearlyVideo_(t.year, has)); });
   return {
     year: t.year, at: t.at.toISOString(), armedNow: armed,
     triggers: ScriptApp.getProjectTriggers().map(function (tr) { return tr.getHandlerFunction(); }),
     sentAt: PropertiesService.getScriptProperties().getProperty('YEARLY_POST_SENT_' + t.year) || null,
+    result: JSON.parse(PropertiesService.getScriptProperties().getProperty('YEARLY_POST_RESULT_' + t.year) || 'null'),
     recipients: to.length,
     noRecord: to.filter(function (m) { return !mine[m.userId]; }).map(function (m) { return m.name; }),
     friends: lineFriendCount_(),

@@ -1125,7 +1125,8 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
   });
   await test('1年のふりかえり: 押すと自分の分だけを1回取りに行って再生する。記録なし・通信失敗では再生せず、また押せる', async () => {
     const c = await boot({ userId: TESTER }); c.run('todayStr = function(){ return "2026-12-31"; }');
-    const played = []; c.ctx.ShotRecap = { play: (d, o) => played.push([d.total, o.name]) };
+    const played = [], which = []; const P = (k) => ({ play: (d, o) => { which.push(k); played.push([d.total, o.name]); if (k === 'film') shareTo = o.onShare; } }); let shareTo;
+    c.ctx.ShotRecap = P('old'); c.ctx.ShotFilm = P('film'); c.ctx.makeShotFilm = () => {};
     c.handlers.getYearRecap = () => ({ total: 120 });
     c.reset(); await Promise.all([c.fire('recapBtn'), c.fire('recapBtn')]);
     const sent = c.calls.filter((x) => x.action === 'getYearRecap');
@@ -1133,8 +1134,21 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(played.length, 1); assert.strictEqual(played[0][0], 120);
     c.handlers.getYearRecap = () => ({ total: 0 }); await c.fire('recapBtn'); assert.strictEqual(played.length, 1);
     c.handlers.getYearRecap = () => ({ total: 0, team: { total: 500, people: 3 } }); await c.fire('recapBtn'); assert.strictEqual(played.length, 2, '記録0本の人にもチーム版を見せる');
+    assert.deepStrictEqual(which, ['film', 'old'], '記録がある人は新しい動画、ない人はチームの動画');
+    const opened = []; c.ctx.URL = URL; c.ctx.liff.openWindow = (x) => opened.push(x); shareTo({ year: 2026, total: 120 });
+    assert.ok(opened[0].external && opened[0].url.endsWith('share.html#y=2026&t=120'), '共有ページには年と本数だけを渡す');
     c.handlers.getYearRecap = () => { throw { app: 'x' }; }; await c.fire('recapBtn');
     assert.strictEqual(played.length, 2); assert.strictEqual(c.el('recapBtn').disabled, false); assert.ok(c.el('toast').textContent.includes('開けません'));
+  });
+
+  await test('1年のふりかえり: 新しい動画を準備できない時と、動きを減らす設定の人は、前の動画になる。共有ボタンは今は運営だけ', async () => {
+    const c = await boot({ userId: TESTER }); c.run('todayStr = function(){ return "2026-12-31"; }'); const got = [];
+    c.ctx.ShotRecap = { play: () => got.push('old') }; c.ctx.makeShotFilm = () => {}; c.ctx.ShotFilm = { play: async () => { throw new Error('だめ'); } };
+    c.handlers.getYearRecap = () => ({ total: 120 }); await c.fire('recapBtn'); assert.deepStrictEqual(got, ['old']); assert.strictEqual(c.el('recapBtn').disabled, false);
+    c.ctx.ShotFilm = { play: async (d, o) => { got.push(o.onShare ? '共有あり' : '共有なし'); } }; await c.fire('recapBtn');
+    const mm = c.ctx.matchMedia; c.ctx.matchMedia = () => ({ matches: true }); await c.fire('recapBtn'); c.ctx.matchMedia = mm;
+    const u = await boot({}); u.run('todayStr = function(){ return "2026-12-31"; }'); u.ctx.makeShotFilm = () => {}; u.ctx.ShotFilm = c.ctx.ShotFilm; u.handlers.getYearRecap = () => ({ total: 5 }); await u.fire('recapBtn');
+    assert.deepStrictEqual(got, ['old', '共有あり', 'old', '共有なし']);
   });
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');

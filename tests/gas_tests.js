@@ -651,11 +651,12 @@ test('年間ランキング: 3位までは本数、4〜10位は名前だけ、11
   ctx.sendYearlyRankingPost();
   assert.strictEqual(sent.length, 15, '宛先の人数(選手12人+ふだんは外している3人)');
   const head = sent[4].text.split('\n');
-  assert.strictEqual(head[0], '【シュートログ】🎍 2026年 シュート本数ランキング');
-  assert.deepStrictEqual(head.slice(1, 15), ['', '🥇 選手1 1,300本', '🥈 選手2 1,200本', '🥉 選手3 1,100本', '', '4位 選手4', '5位 選手5', '6位 選手6', '7位 選手7', '8位 選手8', '9位 選手9', '10位 選手10', '', 'チーム合計: 9,000本']);
+  assert.deepStrictEqual(head.slice(0, 3), ['【シュートログ】🎍 あけましておめでとう！', '', '2026年のシュート本数ランキング']);
+  assert.deepStrictEqual(head.slice(3, 17), ['', '🥇 選手1 1,300本', '🥈 選手2 1,200本', '🥉 選手3 1,100本', '', '4位 選手4', '5位 選手5', '6位 選手6', '7位 選手7', '8位 選手8', '9位 選手9', '10位 選手10', '', 'チーム合計: 9,000本']);
   assert.ok(!/選手1[12]/.test(sent[4].text), '11位以下が出ている');
   const five = sent.find((m) => m.to === 'Up5').text;
   assert.ok(five.includes('🎬 選手5さんの2026年が、動画になりました') && five.includes('はじまりの1本は、10月1日。'), '本人の最初の日');
+  assert.ok(five.includes('そこから何本打ったかは、動画の中で発表！') && !sent.find((m) => m.to === 'Up3').text.includes('動画の中で発表'), '3位までは本数が上に出ているので「発表」と言わない');
   assert.ok(!five.includes('900本'), '自分の本数は動画の中で見せるので、文面には出さない');
   assert.ok(five.endsWith('https://liff.line.me/2010830232-G909qxQO'), 'アプリを開くリンク');
   assert.ok(!sent.find((m) => m.to === 'Up6').text.includes('900本'), '4位以下の本数が他人に見えている');
@@ -696,7 +697,7 @@ test('年間ランキング: 記録がある人には予告編、ない人には
   const B = 'https://ishikawa-shuichi.github.io/shot-tracker/assets/recap-2026-';
   assert.deepStrictEqual({ ...sent.find((m) => m.to === 'Up1').extra }, { type: 'video', originalContentUrl: B + 'teaser.mp4', previewImageUrl: B + 'teaser.jpg' });
   assert.deepStrictEqual({ ...sent.find((m) => m.to === 'Unew').extra }, { type: 'video', originalContentUrl: B + 'team.mp4', previewImageUrl: B + 'team.jpg' });
-  assert.ok(sent.find((m) => m.to === 'Unew').text.includes('すぐ下の動画') && !sent.find((m) => m.to === 'Up1').text.includes('すぐ下の動画'));
+  assert.ok(sent.find((m) => m.to === 'Unew').text.includes('👇 すぐ下の動画を押すと見られるよ') && sent.find((m) => m.to === 'Up1').text.includes('👇 すぐ下の動画は予告編'));
 });
 test('年間ランキング: 動画が置いてない・確かめられない時は文章だけ届く。動画つきが断られた人には文章だけで送り直す', () => {
   for (const fetch of [() => ({ getResponseCode: () => 404 }), () => { throw new Error('x'); }]) {
@@ -707,6 +708,12 @@ test('年間ランキング: 動画が置いてない・確かめられない時
   b.ctx.pushLineMessageTo_ = (to, text, extra) => { if (extra) return false; got.push(to); return true; };
   b.ctx.sendYearlyRankingPost();
   assert.strictEqual(got.length, 15); assert.strictEqual(new Set(got).size, 15);
+});
+test('年間ランキング: 送ったあと、届けられなかった人が運営の確認で分かる。LINEは送り直さない', () => {
+  const a = yearlySetup('2027-01-01T18:00:20+09:00'); a.ctx.pushLineMessageTo_ = (to, text, extra) => { a.sent.push({ to, extra }); return to !== 'Up5'; };
+  assert.strictEqual(a.ctx.actionYearlyPost_({ userId: HOST }).result, null); a.ctx.sendYearlyRankingPost();
+  const n = a.sent.length, x = a.ctx.actionYearlyPost_({ userId: HOST });
+  assert.strictEqual(x.result.ok, 14); assert.deepStrictEqual([...x.result.failed], ['選手5']); assert.ok(x.sentAt); assert.strictEqual(a.sent.length, n);
 });
 test('月間ランキング: 大晦日は年間の予約も入り、予約に失敗しても月間は届く。ほかの月末では予約しない', () => {
   const a = yearlySetup('2026-12-31T21:50:00+09:00'); a.ctx.sendMonthlyRankingPost();
