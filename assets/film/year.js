@@ -221,23 +221,24 @@ function sSum(c,u){ box(c,0,0,W,H,K); const Z0=Math.max(1.05,250/(PS*.47)), t0=3
 }
 
 /* ---------- 場面8: 1列に並べて、最後の1個まで走る。距離の数字は、走った所までの長さ ---------- */
-const RD=2.03, RIN=.9*b, RHIT=5.1*b, RK=3, RM=TOTAL-RK; // 玉の間隔 / 走り出し / 着く時刻 / 走る個数(最後の3個が見える所で止まる)
+const RD=2.03, RIN=.9*b, RHIT=5.1*b, RK=3, RM=TOTAL-RK; // 玉の間隔 / 走り出し / 着く時刻 / 数え終わる個数
 function ran(u){ const x=clamp((u-RIN)/(RHIT-RIN)); if(RM<=40)return RM-Math.max(4,RM)*(1-(x<.5?2*x*x:1-Math.pow(2-2*x,2)/2)); const R0=Math.min(40,RM/2); if(x<.5){const y=x*2;return (RM-R0)*y*y*(2-y);} return RM-R0*Math.pow(2-2*x,2.4); }
-function road(c,u,hor){ const sw=io((u-1.7*b)/(3.6*b)), F=1000, vx=lerp(330,760,sw), hh=lerp(2.35,3.5,sw), XX=lerp(1.7,-1.75,sw), T=ran(u), v=Math.abs(ran(u+.008)-ran(u-.008))/.016, dist=T*RD, Z=z=>hor+F*hh/z, pr=(X,z)=>vx+F*X/z, zE=.35+(TOTAL-1-T)*RD, fast=clamp((v-16)/16), hit=u-RHIT;
-  cell(c,0,hor,W,H-hor,Y,()=>{ const st=((dist%5)+5)%5; for(let i=0;i<16;i++){ const zz=(i+1)*5-st; if(zz<.6)continue; const y0=Z(zz+1.5),y1=Z(Math.max(.6,zz)); box(c,0,y0,W,y1-y0,YD); }
-    if(fast>0){ c.fillStyle=P; c.globalAlpha=fast; [-9,-5.2,4.6,7.5,12].forEach((X,i)=>{ const o=((u*(5+i)+i*.37)%1),z0=lerp(14,.7,o),z1=z0*2.2; c.beginPath(); c.moveTo(pr(X,z0),Z(z0)); c.lineTo(pr(X+.22,z0),Z(z0)); c.lineTo(pr(X+.1,z1),Z(z1)); c.fill(); }); c.globalAlpha=1; } // 速さの線
-    // 列の終わりの線
-    if(zE<60){ const a=zE+1.7,e=zE+2.5; box(c,0,Z(e),W,Z(a)-Z(e),K); box(c,0,lerp(Z(e),Z(a),.22),W,(Z(a)-Z(e))*.56,P); }
-    const far=Math.min(zE,75), sx=(i,z)=>[pr(XX+.35/1,z),Z(z)]; c.fillStyle='rgba(11,12,15,.9)'; 
-    if(zE>60){ c.fillStyle='#D93F0B'; c.beginPath(); c.moveTo(vx,hor); c.lineTo(pr(XX-.9,60),Z(60)-F*.95/60); c.lineTo(pr(XX+.9,60),Z(60)-F*.9/60); c.fill(); }
-    // 速い間は、玉がつながって1本の帯に見える
-    if(fast>0){ c.globalAlpha=fast; c.fillStyle='rgba(11,12,15,.9)'; c.beginPath(); c.moveTo(pr(XX,far),Z(far)); c.lineTo(pr(XX,.55),Z(.55)); c.lineTo(pr(XX+1.45,.55),Z(.55)); c.lineTo(pr(XX+1.45,far),Z(far)); c.fill(); c.fillStyle=O; c.beginPath(); for(let z=.55;z<far;z*=1.09){ const r=F/z; c.moveTo(pr(XX,z)+r,Z(z)-r); c.arc(pr(XX,z),Z(z)-r,r,0,TAU); } c.fill();
-      [[-.55,.35,K],[.1,.02,K],[.62,.5,K],[-.2,1.75,'#D93F0B'],[.45,1.5,'#D93F0B']].forEach(([X,h,col])=>{ c.fillStyle=col; c.beginPath(); const q=z=>[pr(XX+X,z),Z(z)-F*(h+.12)/z]; const A=q(.55),E=q(far); c.moveTo(A[0],A[1]); c.lineTo(A[0]+F*.09/.55,A[1]); c.lineTo(E[0],E[1]); c.fill(); }); c.globalAlpha=1; }
-    const k0=Math.floor(T+1e-6), off=(T-k0)*RD;
-    if(fast>0){ const o=((u*17)%1)*RD; c.globalAlpha=fast*.55; for(let i=16;i>=0;i--){ const z=.45+i*RD-o; if(z<.4||z>zE)continue; const r=F/z; spr(c,pr(XX,z),Z(z)-r,r,(i*1.7+Math.floor(u*17)*1.7)%TAU); } c.globalAlpha=1; } // 走っている間も、玉の並びが見えるように
-    if(fast<1){ c.globalAlpha=1-fast; for(let i=36;i>=0;i--){ const z=.35+i*RD-off,n=k0+i; if(z<.27||n<0||n>=TOTAL)continue; const r=F/z,X=pr(XX,z),last=n===TOTAL-1, hop=last&&hit>0?Math.abs(Math.sin(clamp(hit/(1.6*b))*Math.PI*2))*r*.45*Math.exp(-hit*2.2):0, y=Z(z)-r; if(y-r>H||X-r>W||X+r<0)continue; c.fillStyle='rgba(11,12,15,.9)'; c.beginPath(); c.ellipse(X+r*.35,Z(z)-r*.06,r*1.1,r*.2,0,0,TAU); c.fill(); if(r>90)ball(c,X,y-hop,r,(n*1.7)%TAU,1); else spr(c,X,y-hop,r,(n*1.7)%TAU); if(last&&hit>0)ring(c,X,y,hit/.5,r,r*2.6,P,40); } c.globalAlpha=1; }
-    // 最後の1個が、何個目か
-    if(hit>0){ const X=pr(XX,zE), s=outB(hit/.28,2.2), wd=clamp((TS.length+2)*118,440,900); cell(c,0,hor,W,300,null,()=>fit(c,TS+'個目',540-wd/2*s,830+80*(1-s),wd*s,150*s,K)); } }); }
+// 列はまっすぐ。最後の1個が0番で、手前へ1, 2, 3…と、打った数だけ続く
+const PN=Math.min(TOTAL,1200), JD=Math.min(TOTAL-1,260);
+// 走りながら最後の1個まで行き、着いたら振り返って、並べた列を奥まで見わたす。x,z=目の位置 h=高さ a=向き vx=列が消えていく点
+function eye(u){ const x=clamp((u-RIN)/(RHIT-RIN)), e=x<.45?.5*Math.pow(x/.45,2.2):1-.5*Math.pow((1-x)/.55,2.6), j=lerp(JD,Math.min(JD,2),e), sw=io((u-1.7*b)/(RHIT-1.5*b)), back=io((u-RHIT-.35*b)/(1.15*b)), g=lerp(1,2.1,1-Math.pow(1-clamp((u-RHIT-1.1*b)/(3*b)),2));
+  return {x:lerp(lerp(-1.7,1.75,sw),1.9*g,back),z:lerp(-j*RD-.35-(1-sw)*1.1,3.5*g,back),h:lerp(lerp(2.35,3.5,sw),2.55*g,back),a:-Math.PI*back,vx:lerp(lerp(330,760,sw),330,back),back,v:x>0&&x<1?Math.min(1,Math.sin(x*Math.PI)*1.6):0}; }
+function road(c,u,hor){ const F=1000, E=eye(u), sa=Math.sin(E.a),ca=Math.cos(E.a), hit=u-RHIT, rel=(x,z)=>{const dx=x-E.x,dz=z-E.z;return[dx*ca-dz*sa,dx*sa+dz*ca];};
+  const quad=(col,z0,z1)=>{ const q=[[-400,z0],[400,z0],[400,z1],[-400,z1]].map(w=>rel(w[0],w[1])),o=[],N0=.6; q.forEach((e,i)=>{const a=q[(i+3)%4],k=(N0-a[1])/(e[1]-a[1]); if((a[1]<N0)!==(e[1]<N0))o.push([lerp(a[0],e[0],k),N0]); if(e[1]>=N0)o.push(e);}); if(o.length<3)return; c.fillStyle=col; c.beginPath(); o.forEach((e,i)=>{const X=E.vx+F*e[0]/e[1],y=hor+F*E.h/e[1];i?c.lineTo(X,y):c.moveTo(X,y);}); c.fill(); };
+  cell(c,0,hor,W,H-hor,Y,()=>{ const z0=Math.floor(E.z/5)*5; for(let i=-16;i<=16;i++)quad(YD,z0+i*5,z0+i*5+1.5);
+    if(E.back<.6){ quad(K,1.7,2.5); quad(P,1.88,2.32); } // 列の終わりの線
+    if(E.v>0){ c.fillStyle=P; c.globalAlpha=E.v; [-9,-5.2,4.6,7.5,12].forEach((X,i)=>{ const o=((u*(5+i)+i*.37)%1),a=lerp(14,.7,o),e=a*2.2,g=(q,s)=>[E.vx+F*(X+s)/q,hor+F*E.h/q]; c.beginPath(); c.moveTo(...g(a,0)); c.lineTo(...g(a,.22)); c.lineTo(...g(e,.1)); c.fill(); }); c.globalAlpha=1; } // 速さの線
+    const L=[]; let far=null; for(let i=0;i<PN;i++){ const q=rel(0,-i*RD); if(q[1]<.27)continue; const r=F/q[1],X=E.vx+F*q[0]/q[1]; if(r<2.2){ far=far?[far[0],far[1],X,hor+F*E.h/q[1]-r]:[X,hor+F*E.h/q[1]-r,X,hor]; continue; } if(r<5&&i%2)continue; L.push([q[1],X,hor+F*E.h/q[1],r,i]); }
+    if(far){ c.strokeStyle='#D93F0B'; c.lineWidth=4; c.beginPath(); c.moveTo(far[0],far[1]); c.lineTo(far[2],far[3]); c.stroke(); } // いちばん遠くは、1本の線に見える
+    L.sort((a,e)=>e[0]-a[0]); const jump=(i,r)=>{ if(hit<=0)return 0; if(hit<1.5*b)return i?0:Math.abs(Math.sin(clamp(hit/(1.6*b))*Math.PI*2))*r*.45*Math.exp(-hit*2.2); const k=hit/b-2-Math.min(i,40)*.07; if(k<0)return 0; const f=k%1; return f<.5?Math.sin(f*TAU)*r*.5:0; }; // 見わたす時は、手前から順に拍に合わせて跳ねる
+    for(const q of L){ const r=q[3],X=q[1],y=q[2]-r,last=!q[4],hop=jump(q[4],r); if(X-r>W||X+r*1.5<0||y-r>H)continue; if(r>6){ c.fillStyle='rgba(11,12,15,.9)'; c.beginPath(); c.ellipse(X+r*.35,q[2]-r*.06,r*1.1,r*.2,0,0,TAU); c.fill(); } if(r>90)ball(c,X,y-hop,r,(q[4]*1.7)%TAU,1); else spr(c,X,y-hop,r,(q[4]*1.7)%TAU); if(last&&hit>0)ring(c,X,y,hit/.5,r,r*2.6,P,40); }
+    const q=(u-RHIT-1.35*b)/.28; if(q>0){ const k=outB(q,1.5), wd=clamp((TS.length+2)*82,330,560), cx=64+wd/2, cy=hor+610; fit(c,TS+'個目',cx-wd/2*k,cy-62*k,wd*k,124*k,K); } // 最後の1個が、何個目か
+  }); }
 function sRoad(c,u){ box(c,0,0,W,H,K); const T0=RB*B, op=outE(u/.4), dr=io((u-T0+.12)/.3), hor=lerp(760,H+4,dr); 
   c.save(); if(op<1){c.beginPath();c.rect(0,lerp(755,0,op),W,lerp(10,H,op));c.clip();} road(c,u,hor); c.restore();
   const k=outE((u-.1)/.35),o=dr; cell(c,0,0,W,Math.min(760,hor),null,()=>{ fit(c,'1列に並べると、',44,70-(1-k)*400-o*760,992,140,P); 
