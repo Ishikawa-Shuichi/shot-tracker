@@ -47,8 +47,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid var
 
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(8px,2vw,28px) max(5vw,20px) clamp(48px,6vw,88px);max-width:1260px;margin:0 auto}
 .hero p{margin-top:20px;max-width:27em}
-.court{position:relative;max-width:560px;width:100%;justify-self:center}
-.court canvas{display:block;width:100%;aspect-ratio:1/1;touch-action:manipulation;cursor:pointer}
+.court{position:relative;max-width:560px;width:100%;justify-self:center;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.court canvas{display:block;width:100%;aspect-ratio:1/1;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.court input{-webkit-user-select:text;user-select:text}
 .score{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px;border-top:5px solid var(--k);padding-top:10px;font-weight:700}
 .score .num{font-size:44px}
 .mini-rank{margin-top:18px;border-top:5px solid var(--k);padding-top:12px}
@@ -332,6 +333,7 @@ footer a{padding:6px 0}
   }
   window.miniRetryStart = startGame;
   cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); // 連打で青い選択表示が出ないようにする
     // 終了直後はタップの勢いで次が始まらないよう、登録待ちの間と終了後1.2秒はコートのタップを無視する
     if (awaitReg || performance.now() - endedAt < 1200) return;
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
