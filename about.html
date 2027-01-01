@@ -101,6 +101,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid var
 
 .start{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
 .start svg{width:clamp(180px,26vw,330px);height:auto}
+.join-btn{display:inline-flex;align-items:center;min-height:64px;margin-top:28px;padding:14px 28px;background:var(--k);color:var(--w);font-weight:900;font-size:20px;text-decoration:none}
+.join-btn:hover{background:#23272e}
+.price{margin-top:28px;font-weight:900;font-size:22px}
+.price .num{font-size:56px}
 .start p{margin-top:18px;max-width:30em}
 footer{font-size:14px;padding:22px max(5vw,20px);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;background:var(--k);color:var(--w)}
 footer a{padding:6px 0}
@@ -120,7 +124,7 @@ footer a{padding:6px 0}
 
 <header class="top">
   <svg role="img" aria-label="シュートログ" viewBox="0 0 328 214"><use href="#logo"/></svg>
-  <nav aria-label="ページ内"><a href="#how">使い方</a><a href="#movie">動画</a><a href="#faq">質問</a></nav>
+  <nav aria-label="ページ内"><a href="#how">使い方</a><a href="#movie">動画</a><a href="#faq">質問</a><a href="#join">はじめ方</a></nav>
 </header>
 
 <main>
@@ -207,7 +211,8 @@ footer a{padding:6px 0}
   <div class="in">
     <h2>よくある質問</h2>
     <div class="faq">
-      <details open><summary>だれが使えますか？</summary><p>いまは、招待した人に使ってもらっています。使ってみたい方は、このページを教えてくれた人に声をかけてください。</p></details>
+      <details open><summary>だれが使えますか？</summary><p>選手1人から使えます。下の「はじめ方」から、公式LINEを友だち追加してください。</p></details>
+      <details><summary>料金はいくらですか？</summary><p>選手1人につき月500円です。</p></details>
       <details><summary>インストールは必要ですか？</summary><p>いりません。LINEから開いて、そのまま使えます。</p></details>
       <details><summary>スマホを持っていない子は？</summary><p>運営が代わりに記録できます。</p></details>
       <details><summary>どんな情報を使いますか？</summary><p>LINEの表示名とユーザーID、練習の記録、アプリの利用状況（開いた日時や通信にかかった時間）です。くわしくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p></details>
@@ -215,9 +220,19 @@ footer a{padding:6px 0}
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="join">
   <div class="in start">
-    <div><h2>あなたのチームでも</h2><p>いろいろなチームで使えるように、準備を進めています。気になる方は、このページを教えてくれた人に声をかけてください。</p><p>もう使っている方は、いつものLINEから開けます。</p></div>
+    <div>
+      <h2>はじめ方</h2>
+      <ol class="steps">
+        <li><div><h3>公式LINEを友だち追加</h3><p>公式LINE「シュートログ」（@264orxtd）を友だち追加してください。</p></div></li>
+        <li><div><h3>LINEから開く</h3><p>インストールはいりません。LINEのトークからそのまま開けます。</p></div></li>
+        <li><div><h3>記録をはじめる</h3><p>打った場所をタップして、本数を入れるだけです。</p></div></li>
+      </ol>
+      <p class="price">選手1人 <span class="num">500</span>円／月</p>
+      <a class="join-btn" href="https://line.me/R/ti/p/@264orxtd">公式LINEを友だち追加する</a>
+      <p style="margin-top:16px">もう使っている方は、いつものLINEから開けます。</p>
+    </div>
     <svg viewBox="0 0 328 214" aria-hidden="true"><use href="#logo"/></svg>
   </div>
 </section>
