@@ -27,10 +27,10 @@ var TONE_STORAGE_KEY = 'tone_v1';   // ジャンルの中の色違い
 // IDはサーバー側の運営IDと同じ(すでに公開リポジトリにある値)。
 // 起動時の控え描画はこのスクリプトより前の位置では走らないよう、必ずここ(<head>)に置く
 var SKIN_TESTER_IDS = ['Ub47dc7fc4f136b8bd1551dbb2df86d68'];
-// きせかえを選んでいない人のデフォルトは「クリスマス」。選んだ人の保存済みの選択は上書きしない
-var DEFAULT_SKIN_ID = 'xmashybrid';
-// クリスマス期間はクリスマス系を全員使えるようにし、一般ユーザーが選べるのはこの6択だけ
-var PUBLIC_SKIN_IDS = ['xmashybrid', 'christmas', 'xmascard', 'advent', 'hardwood', 'classic'];
+// きせかえを選んでいない人のデフォルトは「新春2027」
+var DEFAULT_SKIN_ID = 'shinnen';
+// 新年は新春2027を全員使えるようにし、一般ユーザーが選べるのはこの7択だけ(クリスマス系も選べるまま)
+var PUBLIC_SKIN_IDS = ['shinnen', 'xmashybrid', 'christmas', 'xmascard', 'advent', 'hardwood', 'classic'];
 // シュートフェスの段階報酬は候補プール3種からの選択方式。1000本で3つから1つ、2000本で残り2つから1つ、
 // 3000本で最後の1つを選んで解放する(選ばなかった候補は次の段階に残るので取り逃しなし)。
 // 達成するまでは名前を伏せて「？」で見せる
@@ -171,6 +171,13 @@ function setSkinAttr(id, tone){
       localStorage.setItem(SKIN_STORAGE_KEY, 'xmashybrid');
       localStorage.setItem(TONE_STORAGE_KEY, 'standard');
       localStorage.setItem('skin_xmas2026_forced_v1', '1');
+    }
+    // 新年の初回だけ、保存済みの選択があっても全員「新春2027」に切り替える。
+    // その後に自分で別のきせかえへ変えた場合は、その選択を尊重する。
+    if(!localStorage.getItem('skin_shinnen2027_forced_v1')){
+      localStorage.setItem(SKIN_STORAGE_KEY, 'shinnen');
+      localStorage.setItem(TONE_STORAGE_KEY, 'kohaku');
+      localStorage.setItem('skin_shinnen2027_forced_v1', '1');
     }
     s = localStorage.getItem(SKIN_STORAGE_KEY) || DEFAULT_SKIN_ID; t = localStorage.getItem(TONE_STORAGE_KEY) || '';
   }catch(e){}
@@ -7128,7 +7135,7 @@ function toneById(sk, tid){ for(var i=0;i<sk.tones.length;i++){ if(sk.tones[i].i
 function skinIsTester(){
   return SKIN_TESTER_IDS === null || !!(state.user && SKIN_TESTER_IDS.indexOf(state.user.userId) !== -1);
 }
-// ピッカーに出すジャンル。運営は全ジャンル、一般ユーザーは PUBLIC_SKIN_IDS の6択だけ
+// ピッカーに出すジャンル。運営は全ジャンル、一般ユーザーは PUBLIC_SKIN_IDS の7択だけ
 function unlockedSkinIds(){
   // 候補プールに加え、旧方式で解放済みのもの(round/notebook)も使えるままにする
   var keep = FEST_REWARD_SKIN_IDS.concat(FEST_LEGACY_REWARD_SKIN_IDS);
@@ -7198,9 +7205,9 @@ function visibleSkins(){
 }
 function syncSkinAccess(){
   var card = document.getElementById('skinCard');
-  if(card) card.classList.remove('hidden'); // きせかえカードは全員に出す(一般ユーザーは6択)
+  if(card) card.classList.remove('hidden'); // きせかえカードは全員に出す(一般ユーザーは7択)
   if(!state.user || skinIsTester()) return; // 本人確認前と運営は、保存済みの選択に触らない
-  // 一般ユーザーの端末に6択以外の着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)デフォルト(クリスマス)に戻す。
+  // 一般ユーザーの端末に7択以外の着せ替えが残っていたら(同じスマホで別アカウントを使った場合など)デフォルト(新春2027)に戻す。
   // 「いつもの」の色違いが残っていたら、黒×オレンジの標準色に寄せる
   if(allowedSkinIds().indexOf(currentSkinId) === -1){
     setSkinAttr(DEFAULT_SKIN_ID, '');

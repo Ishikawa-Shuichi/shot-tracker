@@ -30,8 +30,8 @@ function initData(isHost) {
 }
 async function boot(opts) {
   opts = opts || {};
-  // クリスマス期間の「全員を一度だけ切り替える」処理は済んだ端末として起動する(初回の動きは専用のテストで見る)
-  const c = makeClient({ userId: opts.userId || ME, localStorage: opts.firstSkinSwitch ? opts.localStorage : Object.assign({ skin_xmas2026_forced_v1: '1' }, opts.localStorage) });
+  // 新年の「全員を一度だけ切り替える」処理は済んだ端末として起動する(初回の動きは専用のテストで見る)
+  const c = makeClient({ userId: opts.userId || ME, localStorage: opts.firstSkinSwitch ? opts.localStorage : Object.assign({ skin_xmas2026_forced_v1: '1', skin_shinnen2027_forced_v1: '1' }, opts.localStorage) });
   c.handlers.init = (b) => { const d = initData(opts.isHost); return opts.patchInit ? opts.patchInit(d, b) : d; };
   c.handlers.getMyStats = (b) => {
     const who = b.targetUserId || ME;
@@ -675,9 +675,9 @@ const n = (c, action) => c.calls.filter((x) => x.action === action).length;
     assert.strictEqual(toneAttr(c), null);
   });
 
-  await test('着せ替え: クリスマス期間の初回だけ全員が切り替わり、その後に選び直した分は次の起動でも残る', async () => {
+  await test('着せ替え: 新年の初回だけ全員が新春2027に切り替わり、その後に選び直した分は次の起動でも残る', async () => {
     const c = await boot({ userId: TESTER, firstSkinSwitch: true, localStorage: { skin_v1: 'arcade', tone_v1: 'red' } });
-    assert.strictEqual(c.ctx.currentSkinId, 'xmashybrid');
+    assert.strictEqual(c.ctx.currentSkinId, 'shinnen');
     const again = await boot({ userId: TESTER, firstSkinSwitch: true, localStorage: Object.assign(Object.fromEntries(c.store), { skin_v1: 'arcade', tone_v1: 'red' }) });
     assert.strictEqual(again.ctx.currentSkinId, 'arcade');
   });
