@@ -13,7 +13,7 @@ var API_TOKEN = '';
 
 // 本番に「どの版が貼られているか」を確認するための印。貼り付けのたびに日付を更新する。
 // init の返り値(codeVersion)と、ブラウザで /exec を開いたとき(doGet)の version に出る。
-var CODE_VERSION = '2027-01-01b';
+var CODE_VERSION = '2027-01-01c';
 
 // ホストのLINEユーザーID。この人だけ全員のランキング閲覧・代理記録・個人スポットの閲覧ができる。
 var HOST_USER_ID = 'Ub47dc7fc4f136b8bd1551dbb2df86d68';
@@ -78,7 +78,8 @@ var SHEET_SHOTS = 'Shots';
 var SHEET_GOALS = 'Goals';
 var SHEET_FEST_PARTICIPANTS = 'FestParticipants';
 var SHEET_LEVELS = 'Levels'; // 表示レベル(1日1段階ずつ本来のレベルに追いつかせる用)
-var SHEET_USAGE = 'Usage';   // 利用状況(アプリを開いた事実・開いている間の通信の秒数と成否)。打ち手が効いたかを週ごとに判定するため
+var SHEET_USAGE = 'Usage';
+var SHEET_MINIGAME = 'MiniGame'; // 紹介ページのミニゲーム(30秒チャレンジ)全体ランキング   // 利用状況(アプリを開いた事実・開いている間の通信の秒数と成否)。打ち手が効いたかを週ごとに判定するため
 
 // ===== チーム共同ゴール(シュートフェス) ============================
 // 期間限定(1週間)のチーム協力イベント。上限は設けない(頑張るほど得をする設計を貫く)。
@@ -204,6 +205,8 @@ function doPost(e) {
       case 'getUsage':    data = actionGetUsage_(body); break;
       case 'yearlyPost':  data = actionYearlyPost_(body); break;
       case 'getYearRecap': data = actionGetYearRecap_(body); break;
+      case 'getMiniRanking': data = actionGetMiniRanking_(); break;
+      case 'submitMiniScore': data = actionSubmitMiniScore_(body); break;
       default:
         return json_({ ok: false, error: 'unknown action: ' + action });
     }
@@ -2746,4 +2749,44 @@ function pushLineMessageBatch_(userIds, text) {
   results.forEach(function (res, i) {
     if (res.getResponseCode() !== 200) Logger.log('送信失敗(' + userIds[i] + '): ' + res.getContentText());
   });
+}
+
+// ===== 紹介ページのミニゲーム(30秒チャレンジ)ランキング =====
+// 名前は任意の表示名(最大10文字、未入力は「ななし」)。個人情報は持たない。端末ごとのIDでベストだけ残す。
+var MINI_NG_WORDS = ['死ね','殺す','ころす','バカ','ばか','アホ','あほ','クソ','くそ','ゴミ','きもい','キモい','うざい','消えろ','レイプ','セックス','ちんこ','まんこ','おっぱい','エロ','えろ','差別','部落','在日','チョン','ニガー','ホモ','オカマ','障害者','知的障害','精神病','キチガイ','きちがい','ガイジ','池沼','fuck','shit','bitch','sex','porn','nigger','http','www.','.com','.jp','@'];
+function miniNameNg_(name) {
+  var n = String(name).toLowerCase().replace(/[\s　・._-]/g, '');
+  if (/\d{7,}/.test(n)) return true; // 電話番号っぽい数字の並び
+  for (var i = 0; i < MINI_NG_WORDS.length; i++) if (n.indexOf(MINI_NG_WORDS[i]) !== -1) return true;
+  return false;
+}
+function miniRanking_() {
+  var rows = getSheet_(SHEET_MINIGAME).getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var score = Number(rows[i][2]);
+    if (rows[i][1] && score > 0) out.push({ name: String(rows[i][1]), score: score });
+  }
+  out.sort(function(a, b) { return b.score - a.score; });
+  return out.slice(0, 10);
+}
+function actionGetMiniRanking_() { return { ranking: miniRanking_() }; }
+function actionSubmitMiniScore_(body) {
+  var clientId = String(body.clientId || '').slice(0, 64);
+  var name = String(body.name || '').replace(/[<>&"']/g, '').trim().slice(0, 10) || 'ななし';
+  var score = Math.floor(Number(body.score));
+  if (!clientId) throw new Error('登録できませんでした');
+  if (miniNameNg_(name)) throw new Error('その名前は使えません');
+  if (!(score >= 1 && score <= 200)) throw new Error('本数が範囲外です');
+  var sh = getSheet_(SHEET_MINIGAME);
+  if (sh.getLastRow() === 0) sh.appendRow(['clientId', 'name', 'score', 'at']);
+  var rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === clientId) {
+      if (score > Number(rows[i][2])) sh.getRange(i + 1, 2, 1, 3).setValues([[name, score, new Date().toISOString()]]);
+      return { ranking: miniRanking_() };
+    }
+  }
+  sh.appendRow([clientId, name, score, new Date().toISOString()]);
+  return { ranking: miniRanking_() };
 }

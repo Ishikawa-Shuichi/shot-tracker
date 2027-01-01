@@ -51,6 +51,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid var
 .court canvas{display:block;width:100%;aspect-ratio:1/1;touch-action:manipulation;cursor:pointer}
 .score{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px;border-top:5px solid var(--k);padding-top:10px;font-weight:700}
 .score .num{font-size:44px}
+.mini-rank{margin-top:18px;border-top:5px solid var(--k);padding-top:12px}
+.mini-rank h3{font-size:19px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.mini-rank ol{list-style:none;margin-top:8px;display:grid;gap:2px;font-weight:700}
+.mini-rank li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:2px solid rgba(10,12,15,.15)}
+.mini-form{display:none;gap:8px;margin-top:12px}
+.mini-form.on{display:flex}
+.mini-form input{flex:1;min-width:0;padding:10px 12px;border:3px solid var(--k);font:700 16px 'Zen Kaku Gothic New',sans-serif;background:var(--w);color:var(--k)}
+.mini-form button{padding:10px 16px;border:3px solid var(--k);background:var(--k);color:var(--w);font:900 16px 'Zen Kaku Gothic New',sans-serif;cursor:pointer}
+.mini-note{font-size:13px;margin-top:8px}
 
 
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
@@ -135,7 +144,16 @@ footer a{padding:6px 0}
   </div>
   <div class="court">
     <canvas id="court" role="img" aria-label="バスケットコート。場所をタップするとシュートが飛びます"></canvas>
-    <div class="score"><span id="hint">コートの丸をタップしてみて</span><span><span class="num" id="count">0</span> 本</span></div>
+    <div class="score"><span id="hint">30秒チャレンジ。コートの丸をタップ</span><span><span class="num" id="count">0</span> 本</span></div>
+    <div class="mini-rank">
+      <h3>本数ランキング<span id="myBest"></span></h3>
+      <ol id="miniRank"><li><span>読み込み中…</span></li></ol>
+      <form class="mini-form" id="miniForm">
+        <input id="miniName" maxlength="10" placeholder="名前（10文字まで・空欄はななし）" autocomplete="off">
+        <button type="submit">登録する</button>
+      </form>
+      <p class="mini-note" id="miniNote">30秒で何本打てるか。名前はランキングに出る表示名です。</p>
+    </div>
   </div>
 </section>
 
@@ -267,7 +285,7 @@ footer a{padding:6px 0}
   const cv = document.getElementById('court'), c = cv.getContext('2d'), K = '#0A0C0F', O = '#FF5A1F', Y = '#FFD503', TAU = Math.PI * 2;
   const SPOTS = [[7, 16], [13, 47], [34, 68], [50, 79], [66, 68], [87, 47], [93, 16], [50, 47]], HOOP = [50, 14];
   const count = document.getElementById('count'), hint = document.getElementById('hint'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, shots = [], trails = [], n = 0, auto = !still, last = 0, turn = 2, pop = 0, raf = 0, seen = true;
+  let W = 0, shots = [], trails = [], n = 0, auto = !still, last = 0, turn = 2, pop = 0, raf = 0, seen = true, playing = false, endsAt = 0;
   const p = v => v / 100 * W;
   function size() { const r = cv.clientWidth, d = Math.min(3, devicePixelRatio || 1); W = r; cv.width = cv.height = Math.round(r * d); c.setTransform(d, 0, 0, d, 0, 0); draw(performance.now()); }
   function ball(x, y, r, a) {
@@ -302,11 +320,62 @@ footer a{padding:6px 0}
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
     let b = 0, bd = 1e9; SPOTS.forEach((s, i) => { const d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; b = i; } });
     if (bd > 14) return;
-    if (auto) { auto = false; n = 0; trails = []; shots = []; count.textContent = 0; hint.textContent = 'きみが打った本数'; }
-    shoot(b);
+    if (auto) { auto = false; n = 0; trails = []; shots = []; count.textContent = 0; }
+    if (!playing) { playing = true; n = 0; trails = []; shots = []; count.textContent = 0; endsAt = performance.now() + 30000; document.getElementById('miniForm').classList.remove('on'); tickTimer(); }
+    if (performance.now() < endsAt) shoot(b);
   });
+  function tickTimer() {
+    if (!playing) return;
+    const left = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
+    hint.textContent = '残り ' + left + '秒';
+    if (left <= 0) { playing = false; hint.textContent = '終了！' + n + '本'; if (window.miniGameEnd) window.miniGameEnd(n); return; }
+    setTimeout(tickTimer, 200);
+  }
   new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) run(); }).observe(cv);
   new ResizeObserver(size).observe(cv); if (!still) run();
+}
+</script>
+
+<script>
+{
+  const GAS = 'https://script.google.com/macros/s/AKfycbzPTkVAbbZZqNdctGd8bi-GVE2MGaTbhLpmOQCqHZ2vyjO4q3ngSM96mB2jZoFmPFpw/exec';
+  const list = document.getElementById('miniRank'), note = document.getElementById('miniNote');
+  let cid = localStorage.getItem('mini_cid');
+  if (!cid) { cid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('mini_cid', cid); }
+  const best = () => Number(localStorage.getItem('mini_best') || 0);
+  const showBest = () => { document.getElementById('myBest').textContent = best() ? '自分のベスト ' + best() + '本' : ''; };
+  showBest();
+  function render(ranking) {
+    if (!ranking || !ranking.length) { list.innerHTML = '<li><span>まだ記録がありません。最初の1人になろう</span></li>'; return; }
+    list.innerHTML = ranking.map((r, i) => '<li><span>' + (i + 1) + '位 ' + String(r.name).replace(/[<>&]/g, '') + '</span><span class="num">' + r.score + '本</span></li>').join('');
+  }
+  async function api(action, payload) {
+    const res = await fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ action }, payload || {})) });
+    const d = await res.json();
+    if (!d.ok) throw new Error(d.error || '失敗しました');
+    return d.data;
+  }
+  api('getMiniRanking').then(d => render(d.ranking)).catch(() => { list.innerHTML = '<li><span>全体ランキングは準備中です</span></li>'; });
+  window.miniGameEnd = score => {
+    if (score > best()) localStorage.setItem('mini_best', score);
+    showBest();
+    document.getElementById('miniForm').classList.add('on');
+    note.textContent = score + '本！名前を入れて登録するとランキングに出ます。もう一度タップで再挑戦。';
+    window.miniScore = score;
+  };
+  document.getElementById('miniForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = document.getElementById('miniName').value.trim().slice(0, 10) || 'ななし';
+    const ng = ['死ね','殺す','ころす','バカ','ばか','アホ','あほ','クソ','くそ','ゴミ','きもい','キモい','うざい','消えろ','レイプ','セックス','ちんこ','まんこ','おっぱい','エロ','えろ','差別','部落','在日','チョン','ニガー','ホモ','オカマ','障害者','知的障害','精神病','キチガイ','きちがい','ガイジ','池沼','fuck','shit','bitch','sex','porn','nigger','http','www.','.com','.jp','@'];
+    const flat = name.toLowerCase().replace(/[\s　・._-]/g, '');
+    if (/\d{7,}/.test(flat) || ng.some(w => flat.includes(w))) { note.textContent = 'その名前は使えません。別の名前にしてね。'; return; }
+    try {
+      const d = await api('submitMiniScore', { clientId: cid, name, score: window.miniScore });
+      render(d.ranking);
+      document.getElementById('miniForm').classList.remove('on');
+      note.textContent = '登録しました。もう一度タップで再挑戦。';
+    } catch (err) { note.textContent = '登録できませんでした: ' + err.message; }
+  });
 }
 </script>
 </body>
