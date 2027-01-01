@@ -35,7 +35,7 @@ async function play(d, opts) {
   if (!document.getElementById('sfStyle')) { var st = document.createElement('style'); st.id = 'sfStyle'; st.textContent = CSS; document.head.appendChild(st); }
   var root = document.createElement('div'); root.id = 'shotFilm'; root.className = 'sf-load'; root.tabIndex = -1; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', d.year + '年のふりかえり');
   root.innerHTML = '<div class="sf-stage"><canvas role="img" aria-label="1年のふりかえり動画"></canvas></div><div class="sf-wait" role="status">動画を準備しています</div><div class="sf-end" hidden><div><button type="button" class="sf-share" hidden>友だちに共有する</button><button type="button" class="sf-again">もう一度見る</button><button type="button" class="sf-close">とじる</button></div></div>'
-    + '<div class="sf-ui"><div class="sf-bar"><i></i></div><div class="sf-ctl"><button type="button" class="sf-mute"></button><button type="button" class="sf-pause"></button><button type="button" class="sf-x" aria-label="とじる">' + svg('x') + '</button></div></div>';
+    + '<div class="sf-ui"><div class="sf-bar"><i></i></div><div class="sf-ctl"><button type="button" class="sf-topshare" hidden>共有する</button><button type="button" class="sf-mute"></button><button type="button" class="sf-pause"></button><button type="button" class="sf-x" aria-label="とじる">' + svg('x') + '</button></div></div>';
   document.body.appendChild(root);
   var q = function (s) { return root.querySelector(s); }, cv = q('canvas'), c = cv.getContext('2d'), actx = opts.audio || null;
   var T = 0, playing = false, hold = false, closed = false, ended = false, raf = 0, prev = 0, lastA = null, quiet = 0, syn = null, si = 0, muted = false;
