@@ -64,6 +64,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid var
 .mini-retry{display:none;margin-top:12px;width:100%;padding:12px 16px;border:3px solid var(--k);background:var(--k);color:var(--y);font:900 17px 'Zen Kaku Gothic New',sans-serif;cursor:pointer}
 .mini-retry.on{display:block}
 .mini-note{font-size:13px;margin-top:8px}
+.mini-sound{flex:none;padding:4px 10px;border:3px solid var(--k);background:var(--w);color:var(--k);font:900 13px 'Zen Kaku Gothic New',sans-serif;cursor:pointer}
+.mini-sound[aria-pressed="false"]{opacity:.55}
 
 
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
@@ -148,7 +150,7 @@ footer a{padding:6px 0}
   </div>
   <div class="court">
     <canvas id="court" role="img" aria-label="バスケットコート。場所をタップするとシュートが飛びます"></canvas>
-    <div class="score"><span id="hint">30秒チャレンジ。コートの丸をタップ</span><span><span class="num" id="count">0</span> 本</span></div>
+    <div class="score"><span id="hint">30秒チャレンジ。コートの丸をタップ</span><button type="button" class="mini-sound" id="miniSound" aria-pressed="true">音 ON</button><span><span class="num" id="count">0</span> 本</span></div>
     <div class="mini-rank">
       <h3>本数ランキング<span id="myBest"></span></h3>
       <ol id="miniRank"><li><span>読み込み中…</span></li></ol>
@@ -294,6 +296,58 @@ footer a{padding:6px 0}
   const count = document.getElementById('count'), hint = document.getElementById('hint'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W = 0, shots = [], trails = [], n = 0, auto = !still, last = 0, turn = 2, pop = 0, raf = 0, seen = true, playing = false, endsAt = 0, endedAt = -1e9, awaitReg = false;
   const p = v => v / 100 * W;
+  // ===== 音（Web Audio合成・外部ファイルなし）=====
+  let actx = null, master = null, noiseBuf = null, combo = 0, lastMake = 0, lastSnd = 0;
+  let muted = localStorage.getItem('mini_muted') === '1';
+  const sndBtn = document.getElementById('miniSound');
+  function sndLabel() { sndBtn.textContent = muted ? '音 OFF' : '音 ON'; sndBtn.setAttribute('aria-pressed', String(!muted)); }
+  sndLabel();
+  sndBtn.addEventListener('click', () => { muted = !muted; localStorage.setItem('mini_muted', muted ? '1' : '0'); sndLabel(); if (!muted) { initAudio(); tone(880, 0, .12, .1); } });
+  function initAudio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      actx = new AC();
+      const comp = actx.createDynamicsCompressor();
+      master = actx.createGain(); master.gain.value = .9;
+      master.connect(comp); comp.connect(actx.destination);
+      noiseBuf = actx.createBuffer(1, actx.sampleRate * .3, actx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (actx.state === 'suspended') actx.resume();
+  }
+  function tone(freq, delay, dur, vol, type) {
+    if (!actx || muted) return;
+    const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(freq * 1.335, t + dur * .6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+  }
+  function swish(delay) {
+    if (!actx || muted) return;
+    const t = actx.currentTime + delay, src = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain();
+    src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = .9;
+    bp.frequency.setValueAtTime(2400, t); bp.frequency.exponentialRampToValueAtTime(650, t + .16);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t + .22);
+  }
+  const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+  function sndMake() {
+    if (!actx || muted) return;
+    const now = performance.now();
+    if (now - lastSnd < 40) return; // 連打で音が潰れないよう間引く
+    lastSnd = now;
+    combo = now - lastMake < 1100 ? Math.min(combo + 1, SCALE.length - 1) : 0;
+    lastMake = now;
+    const f = 587 * Math.pow(2, SCALE[combo] / 12); // 連続で入るほど音程が上がる
+    swish(0); tone(f, .01, .16, .11); tone(f * 2, .01, .1, .035);
+  }
+  function sndStart() { combo = 0; lastMake = 0; tone(659, 0, .14, .1); tone(988, .1, .2, .11); }
+  function sndEnd() { tone(988, 0, .18, .1, 'triangle'); tone(659, .16, .3, .1, 'triangle'); }
+  function sndRecord() { [659, 880, 1175, 1568].forEach((f, i) => tone(f, i * .09, .22, .11)); swish(.05); }
+  window.miniSoundRecord = () => { initAudio(); sndRecord(); };
   function size() { const r = cv.clientWidth, d = Math.min(3, devicePixelRatio || 1); W = r; cv.width = cv.height = Math.round(r * d); c.setTransform(d, 0, 0, d, 0, 0); draw(performance.now()); }
   function ball(x, y, r, a) {
     c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fillStyle = O; c.fill(); c.clip(); c.strokeStyle = K; c.lineWidth = r * .09; c.beginPath();
@@ -314,7 +368,7 @@ footer a{padding:6px 0}
     SPOTS.forEach(([x, y]) => { c.beginPath(); c.arc(p(x), p(y), p(5.6), 0, TAU); c.fillStyle = K; c.fill(); c.beginPath(); c.arc(p(x), p(y), p(2), 0, TAU); c.fillStyle = Y; c.fill(); });
     shots.forEach(s => { const t = Math.min(1, (now - s.t0) / 800), [x, y] = at(s.i, t); path(s.i, t, Math.max(2, W * .008), O); ball(p(x), p(y), p(5 - 1.6 * t + 2.4 * Math.sin(Math.PI * t)), t * 7); });
   }
-  function score(i) { trails.push(i); if (trails.length > 60) trails.shift(); n++; count.textContent = n; pop = performance.now(); }
+  function score(i) { trails.push(i); if (trails.length > 60) trails.shift(); n++; count.textContent = n; pop = performance.now(); if (playing) sndMake(); }
   function shoot(i) { if (still) { score(i); draw(performance.now()); return; } shots.push({ i, t0: performance.now() }); run(); }
   function tick(now) {
     raf = 0;
@@ -327,6 +381,7 @@ footer a{padding:6px 0}
     if (playing) return;
     auto = false; awaitReg = false; playing = true; n = 0; trails = []; shots = []; count.textContent = 0;
     endsAt = performance.now() + 30000;
+    initAudio(); sndStart();
     document.getElementById('miniForm').classList.remove('on');
     document.getElementById('miniRetry').classList.remove('on');
     tickTimer();
@@ -339,6 +394,7 @@ footer a{padding:6px 0}
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
     let b = 0, bd = 1e9; SPOTS.forEach((s, i) => { const d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; b = i; } });
     if (bd > 14) return;
+    initAudio();
     if (!playing) startGame();
     if (performance.now() < endsAt) shoot(b);
   });
@@ -346,7 +402,7 @@ footer a{padding:6px 0}
     if (!playing) return;
     const left = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
     hint.textContent = '残り ' + left + '秒';
-    if (left <= 0) { playing = false; endedAt = performance.now(); awaitReg = true; hint.textContent = '終了！' + n + '本'; if (window.miniGameEnd) window.miniGameEnd(n); return; }
+    if (left <= 0) { playing = false; sndEnd(); endedAt = performance.now(); awaitReg = true; hint.textContent = '終了！' + n + '本'; if (window.miniGameEnd) window.miniGameEnd(n); return; }
     setTimeout(tickTimer, 200);
   }
   new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) run(); }).observe(cv);
@@ -375,7 +431,7 @@ footer a{padding:6px 0}
   }
   api('getMiniRanking').then(d => render(d.ranking)).catch(() => { list.innerHTML = '<li><span>全体ランキングは準備中です</span></li>'; });
   window.miniGameEnd = score => {
-    if (score > best()) localStorage.setItem('mini_best', score);
+    if (score > best()) { localStorage.setItem('mini_best', score); if (score > 0 && window.miniSoundRecord) setTimeout(window.miniSoundRecord, 450); }
     showBest();
     document.getElementById('miniRetry').classList.remove('on');
     document.getElementById('miniForm').classList.add('on');
